@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28T11:58:47Z",
+ "updated": "2026-11-29T12:10:40Z",
  "country": "eg",
  "sources": [
   "yajny.com/ar-eg"
@@ -43,7 +43,7 @@
    "code": "A69",
    "title": "أحدث كوبون خصم باث اند بودي ووركس في مصر",
    "expires": "2027-12-31",
-   "used": 1,
+   "used": 2,
    "page": "https://yajny.com/ar-eg/store/bath-body-works-egypt",
    "source": "yajny"
   },
@@ -54,6 +54,7 @@
    "code": "02Q",
    "title": "استخدم كود خصم باث اند بودي ووركس ووفّر عند التسوق أونلاين",
    "expires": "2027-12-31",
+   "used": 1,
    "page": "https://yajny.com/ar-eg/store/bath-body-works-egypt",
    "source": "yajny"
   },
@@ -76,26 +77,6 @@
    "expires": "2027-12-31",
    "used": 2,
    "page": "https://yajny.com/ar-eg/store/jumia-egypt",
-   "source": "yajny"
-  },
-  {
-   "store": "حرائر",
-   "logo": "https://yajny.nyc3.digitaloceanspaces.com/public/haraer-website-english-logo-f7d5e74a-99a3-4ffa-a971-d47aab287c98.webp",
-   "link": "https://www.emirates.com/eg/English/special-offers/",
-   "code": "7F",
-   "title": "استخدم كود خصم حرائر ووفّر عند التسوق أونلاين",
-   "expires": "2027-12-31",
-   "page": "https://yajny.com/ar-eg/store/haraer-egypt",
-   "source": "yajny"
-  },
-  {
-   "store": "حرائر",
-   "logo": "https://yajny.nyc3.digitaloceanspaces.com/public/haraer-website-english-logo-f7d5e74a-99a3-4ffa-a971-d47aab287c98.webp",
-   "link": "https://www.emirates.com/eg/English/special-offers/",
-   "code": "MM45",
-   "title": "وفّر مع كوبون حرائر في مصر",
-   "expires": "2027-12-31",
-   "page": "https://yajny.com/ar-eg/store/haraer-egypt",
    "source": "yajny"
   },
   {
@@ -189,16 +170,6 @@
    "title": "استخدم كود خصم سيفورا ووفّر عند التسوق أونلاين",
    "expires": "2027-12-31",
    "page": "https://yajny.com/ar-eg/store/sephora-egypt",
-   "source": "yajny"
-  },
-  {
-   "store": "طيران الجزيرة",
-   "logo": "https://yajny.nyc3.digitaloceanspaces.com/public/jazeera-airways-website-english-logo-8db4ee54-f941-447e-af28-76654335e218.webp",
-   "link": "https://www.jazeeraairways.com/ar-kw/flights",
-   "code": "ARBYJ910",
-   "title": "استخدم كود خصم طيران الجزيرة ووفّر عند التسوق أونلاين",
-   "expires": "2027-12-31",
-   "page": "https://yajny.com/ar-eg/store/jazeera-airways-egypt",
    "source": "yajny"
   },
   {
