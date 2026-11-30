@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T12:10:40Z",
+ "updated": "2026-11-30T13:58:10Z",
  "country": "eg",
  "sources": [
   "yajny.com/ar-eg"
@@ -32,7 +32,7 @@
    "code": "0IL",
    "title": "رمز خصم باث اند بودي ووركس للمتسوقين في مصر",
    "expires": "2027-12-31",
-   "used": 2,
+   "used": 3,
    "page": "https://yajny.com/ar-eg/store/bath-body-works-egypt",
    "source": "yajny"
   },
@@ -239,7 +239,7 @@
    "code": "CSAA",
    "title": "وفّر مع كوبون كارفور في مصر",
    "expires": "2027-12-31",
-   "used": 7,
+   "used": 8,
    "page": "https://yajny.com/ar-eg/store/carrefour-egypt",
    "source": "yajny"
   },
@@ -270,27 +270,6 @@
    "code": "AA102",
    "title": "خصم 20% على أحذية Kizik",
    "page": "https://yajny.com/ar-eg/coupons",
-   "source": "yajny"
-  },
-  {
-   "store": "لايك كارد",
-   "logo": "https://yajny.nyc3.digitaloceanspaces.com/public/store/like-card-20a8267f-7d11-48fd-ba75-91c119a3b2bb.png",
-   "link": "https://www.emirates.com/eg/English/special-offers/",
-   "code": "YJ11",
-   "title": "استخدم كود خصم لايك كارد ووفّر عند التسوق أونلاين",
-   "expires": "2027-12-31",
-   "page": "https://yajny.com/ar-eg/store/like-card-egypt",
-   "source": "yajny",
-   "used": 1
-  },
-  {
-   "store": "لايك كارد",
-   "logo": "https://yajny.nyc3.digitaloceanspaces.com/public/store/like-card-20a8267f-7d11-48fd-ba75-91c119a3b2bb.png",
-   "link": "https://www.emirates.com/eg/English/special-offers/",
-   "code": "YJ10",
-   "title": "وفّر مع كوبون لايك كارد في مصر",
-   "expires": "2027-12-31",
-   "page": "https://yajny.com/ar-eg/store/like-card-egypt",
    "source": "yajny"
   },
   {
