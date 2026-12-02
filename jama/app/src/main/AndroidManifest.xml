@@ -18,6 +18,7 @@
         <package android:name="com.toffaha.rowaremote" />
         <package android:name="com.toffaha.zakaa" />
         <package android:name="com.toffaha.machich" />
+        <package android:name="com.toffaha.ghars" />
     </queries>
 
     <application

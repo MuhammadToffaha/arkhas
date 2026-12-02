@@ -40,6 +40,8 @@ object Store {
             "ألغاز وحاجات ذكية للأطفال — 320 مستوى", "Smart puzzles for kids — 320 levels", tagPrefix = "zakaa-v"),
         ManagedApp("machich", "com.toffaha.machich", "arkhas", "🇩🇪", "ماخ إيش!", "Mach ich!",
             "ألماني A2 في 30 يوم + امتحان جوته", "German A2 in 30 days + Goethe mock exam", tagPrefix = "machich-v"),
+        ManagedApp("ghars", "com.toffaha.ghars", "arkhas", "🌱", "غرس", "Ghars",
+            "متابعة حفظ ومراجعة القرآن للأولاد", "Kids' Quran memorization & daily review", tagPrefix = "ghars-v"),
         ManagedApp("jama", BuildConfig.APPLICATION_ID, "arkhas", "🧩", "جاما", "JAMA",
             "مدير التطبيقات — بيثبّت ويحدّث الكل", "App manager — installs and updates everything", tagPrefix = "jama-v"),
     )
