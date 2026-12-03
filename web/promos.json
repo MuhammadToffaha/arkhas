@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T21:31:16Z",
+ "updated": "2026-12-03T02:38:42Z",
  "country": "eg",
  "sources": [
   "yajny.com/ar-eg"
@@ -12,7 +12,7 @@
    "code": "GLAM10",
    "title": "كود خصم أمازون في مصر: أسبوع الجمال خصم 10% حتى 500 جنيه",
    "expires": "2027-12-31",
-   "used": 12,
+   "used": 13,
    "page": "https://yajny.com/ar-eg/store/amazon",
    "source": "yajny"
   },
@@ -239,7 +239,7 @@
    "code": "CSAA",
    "title": "وفّر مع كوبون كارفور في مصر",
    "expires": "2027-12-31",
-   "used": 9,
+   "used": 10,
    "page": "https://yajny.com/ar-eg/store/carrefour-egypt",
    "source": "yajny"
   },
