@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T02:38:42Z",
+ "updated": "2026-12-04T04:32:20Z",
  "country": "eg",
  "sources": [
   "yajny.com/ar-eg"
@@ -349,7 +349,7 @@
    "code": "B49",
    "title": "استخدم كود خصم نون ووفّر عند التسوق أونلاين",
    "expires": "2027-12-31",
-   "used": 4,
+   "used": 1,
    "page": "https://yajny.com/ar-eg/store/noon-egypt",
    "source": "yajny"
   },
