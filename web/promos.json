@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04T04:32:20Z",
+ "updated": "2026-12-05T12:14:21Z",
  "country": "eg",
  "sources": [
   "yajny.com/ar-eg"
@@ -75,7 +75,7 @@
    "code": "AYJNN6",
    "title": "استخدم كود خصم جوميا ووفّر عند التسوق أونلاين",
    "expires": "2027-12-31",
-   "used": 2,
+   "used": 4,
    "page": "https://yajny.com/ar-eg/store/jumia-egypt",
    "source": "yajny"
   },
@@ -239,7 +239,7 @@
    "code": "CSAA",
    "title": "وفّر مع كوبون كارفور في مصر",
    "expires": "2027-12-31",
-   "used": 10,
+   "used": 11,
    "page": "https://yajny.com/ar-eg/store/carrefour-egypt",
    "source": "yajny"
   },
