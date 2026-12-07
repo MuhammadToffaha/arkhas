@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T12:11:53Z",
+ "updated": "2026-12-07T13:49:09Z",
  "country": "eg",
  "sources": [
   "yajny.com/ar-eg"
@@ -86,7 +86,7 @@
    "code": "DEFA30",
    "title": "كوبون ديفاكتو مصر اون لاين (DEFA20) مع عروض تصل إلى 10% خصم",
    "expires": "2027-06-01",
-   "used": 3,
+   "used": 4,
    "page": "https://yajny.com/ar-eg/store/defacto",
    "source": "yajny"
   },
@@ -239,7 +239,7 @@
    "code": "CSAA",
    "title": "وفّر مع كوبون كارفور في مصر",
    "expires": "2027-12-31",
-   "used": 11,
+   "used": 13,
    "page": "https://yajny.com/ar-eg/store/carrefour-egypt",
    "source": "yajny"
   },
