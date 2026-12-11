@@ -127,6 +127,7 @@ const T = {
 const APPC = { arkhas: "#c8372d", halal: "#1e6b47", english: "#2f6fd6", quran: "#b9811a", bonian: "#9c4126",
   zakaa: "#6e4bd8", machich: "#1c1c1a", ghars: "#5e8c31", jama: "#0f5e63" };
 const ICONS = {};
+const AUTO = new Set();   // apps already auto-updated in this session
 const appIcon = (a) => {
   if (!(a.id in ICONS) && N && N.icon && a.installed) { try { ICONS[a.id] = N.icon(a.id) || ""; } catch (e) { ICONS[a.id] = ""; } }
   return ICONS[a.id] ? `<img src="${ICONS[a.id]}" alt="">` : esc((nm(a) || "?").trim().charAt(0));
@@ -172,13 +173,12 @@ function render() {
       <div class="v">${v}</div>${a.status === "error" && a.error ? `<div class="err">${esc(fmt(t.err, { e: a.error }))}</div>` : ""}</div>${btn(a, t)}${bar}</div>`;
   }).join("");
   // update pop-up once per app start when updates exist
-  if (!popShown && upd.length && S.checkedAt) {
-    popShown = true;
-    $("#popT").textContent = fmt(t.popT, { n: upd.length });
-    $("#popD").textContent = fmt(t.popD, { names: upd.map(nm).join("، ") });
-    $("#popGo").textContent = t.popGo; $("#popLater").textContent = t.later;
-    $("#pop").hidden = false;
-  }
+  // silent: with auto-update on, the other apps update by themselves (JAMA itself after you leave it)
+  if (S.auto && N && S.checkedAt && !S.checking) upd.forEach((a) => {
+    if (a.id === "jama" || AUTO.has(a.id) || ["queued", "downloading", "installing", "confirm"].includes(a.status)) return;
+    AUTO.add(a.id); N.install(a.id);
+  });
+
 }
 
 window.onJama = (s) => { (s.apps || []).forEach((a) => { if (!a.installed || a.status === "installing") delete ICONS[a.id]; }); const was = S && S.checking; S = s; if (was && !s.checkedAt) S.checking = true; render(); };

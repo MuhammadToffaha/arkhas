@@ -1553,6 +1553,7 @@ async function checkUpd(force) {
 // small pop-up on app start when a new version exists (once per app start)
 let popShown = false;
 function updPopup() {
+  return;   // updates are silent now: installed in the background when you leave the app
   if (popShown || !updInfo || !updInfo.available) return;
   popShown = true;
   const t = T[L];

@@ -76,6 +76,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onPause() { super.onPause(); InstallReceiver.foreground = false }
+    override fun onStop() { super.onStop(); AutoUpdate.now(this) }
 
     /** send the current state to the page */
     fun push() {

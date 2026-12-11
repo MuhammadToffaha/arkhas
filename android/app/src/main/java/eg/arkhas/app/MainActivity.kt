@@ -93,6 +93,8 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onStop() { super.onStop(); AutoUpdate.now(this) }
+
     override fun onResume() {
         super.onResume()
         if (lastWebSync > 0 && System.currentTimeMillis() - lastWebSync > 2 * 3600 * 1000) syncWeb()

@@ -91,8 +91,8 @@ async function robot({ game, lvl, useHint }) {
   ok((await p.textContent('#hName')).includes('مالك الصغير'), 'rename from home updates at once');
   await p.evaluate(() => App.settings());
   ok((await p.textContent('#pop')).includes('Designed by Muhammad Toffaha'), 'credit line in settings');
-  await p.evaluate(() => App.onUpdate(JSON.stringify({ code: 9, name: 'x', notes: '', url: 'u' })));
-  ok((await p.textContent('#pop')).includes('1.0.9'), 'update pop-up');
+  await p.evaluate(() => { App._manual = true; App.onUpdate(JSON.stringify({ code: 9, name: 'x', notes: '', url: 'u' })); });
+  ok((await p.textContent('#pop')).includes('1.0.9'), 'update shown when you check yourself (otherwise silent)');
 
   // 1b) 👨‍👧‍👦 family time: charades round + activity ideas
   await p.evaluate(() => { App.unpop(); App.go('who'); });

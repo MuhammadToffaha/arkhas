@@ -75,6 +75,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() { super.onResume(); Prefs.inForeground = true }
     override fun onPause() { super.onPause(); Prefs.inForeground = false }
+    override fun onStop() { super.onStop(); UpdateWorker.now(this) }
     override fun onDestroy() { if (instance === this) instance = null; super.onDestroy() }
 
     fun js(code: String) = runOnUiThread { runCatching { web.evaluateJavascript(code, null) } }

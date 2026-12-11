@@ -43,8 +43,7 @@ class InstallReceiver : BroadcastReceiver() {
 
     override fun onReceive(ctx: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
-            notify(ctx, 900, "✅ JAMA اتحدّث · JAMA updated", "النسخة ${BuildConfig.VERSION_NAME} · version ${BuildConfig.VERSION_NAME}",
-                ctx.packageManager.getLaunchIntentForPackage(ctx.packageName))
+            // silent: no "updated" notification
             AutoUpdate.schedule(ctx)
             return
         }
@@ -73,6 +72,17 @@ class InstallReceiver : BroadcastReceiver() {
 /** 🤫 once a day (Wi-Fi, battery OK): update every installed app that has a newer release, JAMA itself last. */
 object AutoUpdate {
     private const val WORK = "jama-daily-update"
+    /** Silent run right after the user leaves JAMA (at most once an hour): every app, JAMA itself last. */
+    fun now(ctx: Context) {
+        if (!enabled(ctx)) return
+        val p = ctx.getSharedPreferences("silent-update", Context.MODE_PRIVATE)
+        if (System.currentTimeMillis() - p.getLong("at", 0) < 3_600_000) return
+        p.edit().putLong("at", System.currentTimeMillis()).apply()
+        val req = androidx.work.OneTimeWorkRequestBuilder<DailyWorker>()
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setInitialDelay(15, TimeUnit.SECONDS).build()
+        WorkManager.getInstance(ctx).enqueueUniqueWork("jama-update-now", androidx.work.ExistingWorkPolicy.KEEP, req)
+    }
     fun enabled(ctx: Context) = ctx.getSharedPreferences("jama", Context.MODE_PRIVATE).getBoolean("auto", true)
     fun set(ctx: Context, on: Boolean) { ctx.getSharedPreferences("jama", Context.MODE_PRIVATE).edit().putBoolean("auto", on).apply(); schedule(ctx) }
     fun schedule(ctx: Context) {

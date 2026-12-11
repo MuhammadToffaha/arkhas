@@ -105,7 +105,7 @@ test("🤫 silent auto-update switch (on by default) talks to the app", async ()
   assert.match(kt, /USER_ACTION_NOT_REQUIRED/);
 });
 
-test("🎁 update pop-up on start when a new version exists", async () => {
+test("🤫 silent updates: no pop-up on start when a new version exists", async () => {
   const W = new URL("../web/", import.meta.url);
   const html = readFileSync(new URL("index.html", W), "utf8").replace('<script src="engine.js"></script>', () => `<script>${readFileSync(new URL("engine.js", W), "utf8")}</script>`);
   const dom = new JSDOM(html, { runScripts: "dangerously", url: "https://app.local/", beforeParse(w) {
@@ -113,9 +113,6 @@ test("🎁 update pop-up on start when a new version exists", async () => {
       installUpdate() {}, getPref: () => "", setPref() {}, readConfig: () => "", appVersion: () => "1.0.33", isBackground: () => false };
   } });
   const w = dom.window; await new Promise((r) => setTimeout(r, 150));
-  assert.equal(w.document.querySelector("#updpop").hidden, false);
-  assert.match(w.document.querySelector("#up_t").textContent, /1\.0\.99/);
-  w.document.querySelector("#up_later").click();
   assert.equal(w.document.querySelector("#updpop").hidden, true);
 });
 

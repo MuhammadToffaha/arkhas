@@ -554,7 +554,8 @@ var App = (function () {
     var r = null; try { r = json ? JSON.parse(json) : null; } catch (e) { }
     var el = document.getElementById("upd");
     if (!r || !M || r.code <= M.versionCode()) { if (manualCheck && el) el.textContent = "Neueste Version (" + (M ? M.version() : "") + ")"; manualCheck = false; return; }
-    manualCheck = false;
+    var asked = manualCheck; manualCheck = false;
+    if (!asked) return;   // silent: the update installs when you leave the app
     openModal('<h3>Update verfügbar</h3><div class="mut">' + esc(r.name) + '</div><div class="sm entry" style="margin:8px 0">' + esc((r.notes || "").slice(0, 300)) + '</div><div id="prog"></div><div class="row"><button class="btn alt" onclick="App.closeModal()">Später</button><button class="btn" onclick="App.install(' + q(r.url) + ')"><i data-ic=download></i>Aktualisieren</button></div>');
   }
   function onProgress(p) { var e = document.getElementById("prog"); if (e) e.innerHTML = bar(p * 100); }

@@ -511,7 +511,7 @@
     App._upd = u && u.code > Number(N.versionCode()) ? u : null;
     if (App._upd) {
       const inGame = $('v-play').classList.contains('on') || $('chOv').classList.contains('show');                       // never interrupt a puzzle
-      if (App._manual || (!inGame && String(N.getPref('seen', '')) !== String(App._upd.code))) showUpdate();
+      if (App._manual) showUpdate();   // otherwise silent: installed when you leave the app
     } else if (App._manual) toast('✅ عندك أحدث نسخة ' + N.version());
     App._manual = false;
   }
