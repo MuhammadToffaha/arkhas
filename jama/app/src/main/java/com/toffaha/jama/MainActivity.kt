@@ -57,12 +57,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun bars(root: View) {
-        WindowCompat.getInsetsController(window, root).apply { isAppearanceLightStatusBars = false; isAppearanceLightNavigationBars = false }
         val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        root.setBackgroundColor(0xFF6C3BFF.toInt())
-        web.setBackgroundColor(if (dark) 0xFF0F0B1E.toInt() else 0xFFF5F3FF.toInt())
+        val bg = BarsBg(0, 0xFF0F5E63.toInt(), if (dark) 0xFF161615.toInt() else 0xFFF4F4F3.toInt())
+        root.background = bg
+        web.setBackgroundColor(bg.page)
+        WindowCompat.getInsetsController(window, root).apply { isAppearanceLightStatusBars = false; isAppearanceLightNavigationBars = !dark }
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            bg.set(top = b.top)
             v.setPadding(b.left, b.top, b.right, b.bottom); WindowInsetsCompat.CONSUMED
         }
     }

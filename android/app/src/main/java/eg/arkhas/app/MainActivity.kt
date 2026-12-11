@@ -103,6 +103,7 @@ class MainActivity : AppCompatActivity() {
      * Pad the content by the system bars, the display cutout and the keyboard.
      */
     private var rootView: View? = null
+    private val bars = BarsBg(0, 0xFFC8372D.toInt(), 0xFFF5F2EA.toInt())
 
     /** 🔎 Lens sheet -> page: the (JSON-quoted) HTML of the Lens results the user was looking at */
     fun lensPage(quotedHtml: String) { web.evaluateJavascript("window.__lensPage&&window.__lensPage($quotedHtml)", null) }
@@ -110,15 +111,17 @@ class MainActivity : AppCompatActivity() {
     private fun keepClearOfNotch(root: View) {
         rootView = root
         val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        root.setBackgroundColor(if (dark) 0xFF14130F.toInt() else 0xFFF6F3EC.toInt())
+        bars.set(brand = 0xFFC8372D.toInt(), page = if (dark) 0xFF161512.toInt() else 0xFFF5F2EA.toInt())
+        root.background = bars
         WindowCompat.getInsetsController(window, root).apply {
-            isAppearanceLightStatusBars = !dark
+            isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = !dark
         }
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val b = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime()
             )
+            bars.set(top = b.top)
             v.setPadding(b.left, b.top, b.right, b.bottom)
             WindowInsetsCompat.CONSUMED
         }
@@ -203,9 +206,10 @@ class MainActivity : AppCompatActivity() {
             val c = runCatching { android.graphics.Color.parseColor(color) }.getOrNull() ?: return
             runOnUiThread {
                 val r = rootView ?: return@runOnUiThread
-                r.setBackgroundColor(c)
+                // new pages send the header colour (status bar) and !dark (nav bar icons)
+                bars.set(brand = c)
                 WindowCompat.getInsetsController(window, r).apply {
-                    isAppearanceLightStatusBars = lightBars
+                    isAppearanceLightStatusBars = false
                     isAppearanceLightNavigationBars = lightBars
                 }
             }

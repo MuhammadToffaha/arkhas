@@ -47,7 +47,9 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         instance = this
-        val root = FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#F4F6FB")) }
+        val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val bars = BarsBg(0, 0xFF1C1C1A.toInt(), if (dark) 0xFF151514.toInt() else 0xFFF6F5F1.toInt())
+        val root = FrameLayout(this).apply { background = bars }
         web = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -69,8 +71,10 @@ class MainActivity : AppCompatActivity() {
         setContentView(root)
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, ins ->
             val b = ins.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            bars.set(top = b.top)
             v.setPadding(b.left, b.top, b.right, b.bottom); WindowInsetsCompat.CONSUMED
         }
+        androidx.core.view.WindowCompat.getInsetsController(window, root).apply { isAppearanceLightStatusBars = false; isAppearanceLightNavigationBars = !dark }
         web.loadUrl("file:///android_asset/www/index.html")
 
         tts = TextToSpeech(this) { st ->

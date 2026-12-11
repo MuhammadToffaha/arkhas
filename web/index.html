@@ -111,18 +111,18 @@
   src: url(file:///android_asset/web/fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2'), url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2');
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
-/* Direction: an Egyptian market receipt. Paper neutrals, prices in receipt mono, one stamp-red accent.
-   Themes (Settings) only swap the accent. */
+/* Direction: an Egyptian market receipt. The header is the price-tag colour (theme accent),
+   discounts are stamp red, savings are money green, each category family has its own colour. */
 :root,[data-theme=hot]{--acc:#c8372d;--acc-ink:#fff;--acc-text:#b0301f}
 [data-theme=neon]{--acc:#3a3f9a;--acc-ink:#fff;--acc-text:#3a3f9a}
 [data-theme=sun]{--acc:#8a6500;--acc-ink:#fff;--acc-text:#7a5900}
 [data-theme=mint]{--acc:#1f7a55;--acc-ink:#fff;--acc-text:#1b6b4a}
 :root{--bg:#f5f2ea;--card:#fffdf8;--sunk:#ece8de;--ink:#1f1c17;--muted:#6b655a;--ink3:#948d80;--line:rgba(31,28,23,.1);
-  --ok:#2f7a4b;--warn:#9a5b00;--ease:cubic-bezier(.2,.7,.2,1);
+  --ok:#2f7a4b;--warn:#9a5b00;--deal:#c8372d;--c-elec:#2f5e9e;--c-home:#1f7a78;--c-beauty:#b03a6b;--c-fashion:#8a5a2b;--ease:cubic-bezier(.2,.7,.2,1);
   --sans:"Readex Pro",system-ui,"Noto Sans Arabic",sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
   --accent:var(--acc);--accent-ink:var(--acc-ink);--hot:var(--acc-text)}
 @media (prefers-color-scheme:dark){
-  :root{--bg:#161512;--card:#1f1d19;--sunk:#2a2723;--ink:#efebe2;--muted:#a8a194;--ink3:#7c766b;--line:rgba(239,235,226,.09);--ok:#7dbb93;--warn:#e0a85a}
+  :root{--c-elec:#8fb0e3;--c-home:#6cc2bf;--c-beauty:#e58bb3;--c-fashion:#d0a46e;--deal:#e8665a;--bg:#161512;--card:#1f1d19;--sunk:#2a2723;--ink:#efebe2;--muted:#a8a194;--ink3:#7c766b;--line:rgba(239,235,226,.09);--ok:#7dbb93;--warn:#e0a85a}
   :root,[data-theme=hot]{--acc:#e8665a;--acc-ink:#1a0d0b;--acc-text:#ef7d72}
   [data-theme=neon]{--acc:#9da3ef;--acc-ink:#12142e;--acc-text:#aab0f2}
   [data-theme=sun]{--acc:#e0b23a;--acc-ink:#1a1405;--acc-text:#e6bd52}
@@ -134,9 +134,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--sans
 .ic{width:18px;height:18px;flex:none}
 i[data-ic]{display:inline-flex;font-style:normal;vertical-align:-3px;margin-inline-end:6px}
 .wrap{max-width:720px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(96px + env(safe-area-inset-bottom,0px))}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 0 4px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:calc(-12px - env(safe-area-inset-top,0px)) -16px 0;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 16px;background:var(--acc);color:var(--acc-ink)}
 .logo{font-size:24px;font-weight:600;line-height:1.3}
-.logo small{font-size:13px;color:var(--muted);font-weight:400;margin-inline-start:8px}
+.logo small{font-size:13px;color:inherit;opacity:.8;font-weight:400;margin-inline-start:8px}
 /* bottom navigation */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
 .nav button{flex:1;min-width:0;border:0;background:none;color:var(--ink3);font:500 11px/1.4 var(--sans);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;transition:color .15s var(--ease)}
@@ -182,7 +182,7 @@ input:focus{outline:none;border-color:var(--acc)}
 .p{font:500 18px/1.3 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
 .pc.r1 .p{color:var(--acc-text)}
 .old{font:400 12px var(--mono);color:var(--ink3);text-decoration:line-through}
-.save{font-size:12px;color:var(--acc-text);font-weight:500}
+.save{font-size:12px;color:var(--ok);font-weight:500}
 .row{position:relative;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;padding-inline-end:44px;color:inherit;text-decoration:none;margin-bottom:8px;content-visibility:auto;contain-intrinsic-size:84px}
 .row img{width:48px;height:48px}.row .p{font-size:15px}
 .row:has(.cart){padding-inline-end:80px}
@@ -233,7 +233,7 @@ input:focus{outline:none;border-color:var(--acc)}
 .dg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .dc{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;color:inherit;text-decoration:none;content-visibility:auto;contain-intrinsic-size:260px}
 .dc img{width:100%;height:128px;object-fit:contain;border-radius:8px;background:#fff}
-.dc .off{position:absolute;z-index:2;top:8px;inset-inline-start:8px;background:var(--acc);color:var(--acc-ink);font:500 12px/20px var(--mono);padding:0 6px;border-radius:4px}
+.dc .off{position:absolute;z-index:2;top:8px;inset-inline-start:8px;background:var(--deal);color:#fff;font:500 12px/20px var(--mono);padding:0 6px;border-radius:4px}
 .dc .ttl{font-size:13px;margin-top:8px;flex:1}
 .dc .p{font-size:16px;margin-top:4px}
 .dc .src{margin-top:2px}
@@ -314,8 +314,8 @@ table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:ta
 .recents{display:flex;gap:8px;flex-wrap:wrap}
 .recents button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;height:32px;padding:0 12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.cats button{font:inherit;font-size:12px;font-weight:500;border:1px solid var(--line);border-radius:12px;height:72px;padding:8px 4px;background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:background-color .15s var(--ease)}
-.cats button i[data-ic]{margin:0;color:var(--muted)}
+.cats button{font:inherit;font-size:12px;font-weight:500;border:1px solid var(--line);border-radius:12px;height:88px;padding:8px 4px;background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:background-color .15s var(--ease)}
+.cats button i[data-ic]{margin:0;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;color:var(--cc,var(--muted));background:color-mix(in srgb,var(--cc,var(--muted)) 12%,transparent)}
 .cats button:active,.recents button:active{background:var(--sunk)}
 #topfab{position:fixed;z-index:6;inset-inline-end:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 /* loading */
@@ -329,7 +329,7 @@ table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:ta
 .live{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:12px 0 4px}
 .dotlive{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
 .offb,.bfx,.bigb{display:inline-block;font:500 11px/18px var(--mono);border-radius:4px;padding:0 4px;margin-inline-start:4px}
-.offb{color:var(--acc-text);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.offb{color:var(--deal);background:color-mix(in srgb,var(--deal) 10%,transparent)}
 .bfx{color:var(--bg);background:var(--ink)}.bfx i[data-ic]{margin:0;vertical-align:-4px}.bfx .ic{width:14px;height:14px}
 .bigb{color:var(--acc-text);background:color-mix(in srgb,var(--acc) 10%,transparent)}
 /* photo search */
@@ -631,7 +631,7 @@ function applyTheme(th) {
   if (!THEMES[th]) th = "hot";
   document.documentElement.dataset.theme = th;
   for (const b of document.querySelectorAll("#themes button")) b.classList.toggle("on", b.dataset.th === th);
-  try { if (window.Native && Native.setBars) Native.setBars(DARK ? "#161512" : "#f5f2ea", !DARK); } catch (e) {}
+  try { if (window.Native && Native.setBars) Native.setBars(getComputedStyle(document.documentElement).getPropertyValue("--acc").trim() || "#c8372d", !DARK); } catch (e) {}
 }
 $("#themes").onclick = (e) => { const b = e.target.closest("button[data-th]"); if (b) { setPref("theme", b.dataset.th); applyTheme(b.dataset.th); } };
 applyTheme(pref("theme"));
@@ -769,6 +769,8 @@ $("#f").onsubmit = (e) => { e.preventDefault(); run($("#q").value); };
 const CATS = [["smartphone", "موبايلات", "Phones", "mobile phone"], ["laptop", "لابتوب", "Laptops", "laptop"], ["tv", "تلفزيون", "TVs", "smart tv"], ["headphones", "سماعات", "Headphones", "headphones"],
   ["refrigerator", "ثلاجات", "Fridges", "refrigerator"], ["washing-machine", "غسالات", "Washers", "washing machine"], ["air-vent", "تكييف", "AC", "air conditioner"], ["cooking-pot", "اير فراير", "Air fryer", "air fryer"],
   ["watch", "ساعات", "Watches", "smart watch"], ["gamepad-2", "بلايستيشن", "PlayStation", "playstation 5"], ["sparkle", "مكياج", "Makeup", "makeup"], ["footprints", "أحذية", "Shoes", "sneakers"]];
+// category families: electronics blue, home appliances teal, beauty rose, fashion brown
+const CATC = { refrigerator: "home", "washing-machine": "home", "air-vent": "home", "cooking-pot": "home", sparkle: "beauty", footprints: "fashion" };
 const recents = () => { try { return JSON.parse(pref("recent", "[]")) || []; } catch (_) { return []; } };
 function addRecent(q) {
   const r = recents().filter((x) => x.toLowerCase() !== q.toLowerCase()); r.unshift(q);
@@ -789,7 +791,7 @@ function renderHome() {
   if (r.length) h += `<div class="hsec"><span>${t.hRecent}</span><button type="button" id="h_clear">${t.hClear}</button></div>
     <div class="recents">${r.map((q) => `<button type="button" data-hq="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
   h += `<div class="hsec"><span>${t.hCats}</span></div><div class="cats">${CATS.map(([e, ar, en, q]) =>
-    `<button type="button" data-hq="${esc(L === "ar" ? ar : q)}"><i data-ic=${e}></i>${L === "ar" ? ar : en}</button>`).join("")}</div>`;
+    `<button type="button" style="--cc:var(--c-${CATC[e] || "elec"})" data-hq="${esc(L === "ar" ? ar : q)}"><i data-ic=${e}></i>${L === "ar" ? ar : en}</button>`).join("")}</div>`;
   el.innerHTML = h;
 }
 $("#home").onclick = (e) => {

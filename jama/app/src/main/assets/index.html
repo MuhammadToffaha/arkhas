@@ -7,23 +7,23 @@
 <link rel="stylesheet" href="fonts.css">
 <script src="icons.js"></script>
 <style>
-/* Direction: a tidy tool shelf. Graphite neutrals, one rust accent, versions in mono. */
+/* Direction: a tidy tool shelf. JAMA = "gathering": a deep teal band holds the shelf, every app keeps its own colour. */
 :root{--bg:#f4f4f3;--raised:#ffffff;--sunk:#ebebea;--ink:#1c1c1b;--ink2:#5c5c59;--ink3:#8a8a86;--line:rgba(28,28,27,.09);
-  --acc:#b3501c;--acc-ink:#9a4417;--on-acc:#fff;--ok:#3d7a4f;--err:#b23a3a;
+  --acc:#0f5e63;--acc-ink:#0f5e63;--on-acc:#fff;--brand:#0f5e63;--ok:#3d7a4f;--err:#b23a3a;
   --ease:cubic-bezier(.2,.7,.2,1);--sans:"IBM Plex Sans Arabic",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
 @media (prefers-color-scheme:dark){:root{--bg:#161615;--raised:#1f1f1e;--sunk:#2a2a28;--ink:#ededeb;--ink2:#a8a8a4;--ink3:#76766f;--line:rgba(237,237,235,.08);
-  --acc:#d9783f;--acc-ink:#e08a55;--on-acc:#1a0f08;--ok:#7fb48d;--err:#e07a7a}}
+  --acc:#4fb3b0;--acc-ink:#6cc4c1;--on-acc:#06201f;--brand:#0f5e63;--ok:#7fb48d;--err:#e07a7a}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--sans)}
 [hidden]{display:none!important}
 .ic{width:18px;height:18px;flex:none}
 button{font:inherit;cursor:pointer}
-.wrap{max-width:640px;margin:0 auto;padding:16px 16px 32px}
-header{display:flex;align-items:center;justify-content:space-between;padding:8px 0 20px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 32px}
+header{display:flex;align-items:center;justify-content:space-between;margin:0 -16px 16px;padding:16px 16px 20px;background:var(--brand);color:#fff}
 .logo{font-size:22px;font-weight:600;line-height:1.2;letter-spacing:.02em;font-family:var(--mono)}
-.logo small{display:block;font:400 13px/1.5 var(--sans);color:var(--ink2);margin-top:4px}
-.lang{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink2);font-size:14px;transition:background-color .15s var(--ease)}
-.lang:active{background:var(--sunk)}
+.logo small{display:block;font:400 13px/1.5 var(--sans);color:rgba(255,255,255,.78);margin-top:4px}
+.lang{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.25);border-radius:8px;background:rgba(255,255,255,.08);color:#fff;font-size:14px;transition:background-color .15s var(--ease)}
+.lang:active{background:rgba(255,255,255,.16)}
 .status{font-size:13px;color:var(--ink2);margin-bottom:12px}
 .status b{font-weight:500;color:var(--ink)}
 .actions{display:flex;gap:8px;margin-bottom:24px}
@@ -35,6 +35,12 @@ header{display:flex;align-items:center;justify-content:space-between;padding:8px
 .list{background:var(--raised);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .card{position:relative;display:flex;gap:12px;align-items:center;padding:12px 16px;min-height:76px}
 .card+.card{border-top:1px solid var(--line)}
+.card:before{content:"";position:absolute;inset-block:12px;inset-inline-start:0;width:3px;border-radius:0 2px 2px 0;background:var(--app)}
+[dir=rtl] .card:before{border-radius:2px 0 0 2px}
+.card .go:not(.open):not(:disabled){background:var(--app);color:#fff}
+.card .app{background:color-mix(in srgb,var(--app) 14%,var(--raised));color:var(--app)}
+.card .bar i{background:var(--app)}
+.v .to{color:var(--app)}
 .app{width:44px;height:44px;flex:none;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--sunk);color:var(--ink2);font-size:18px;font-weight:500}
 .app img{width:100%;height:100%;display:block}
 .t{flex:1;min-width:0}
@@ -117,6 +123,9 @@ const T = {
     perm: "Allow JAMA to install apps, once", permB: "Allow",
     popT: "{n} new update(s)", popD: "Newer versions of {names}", popGo: "Update all", later: "Later", ver: "JAMA {v}", browser: "Open JAMA on Android to install the apps", langB: "عربي" },
 };
+// every app keeps a colour that says what it is
+const APPC = { arkhas: "#c8372d", halal: "#1e6b47", english: "#2f6fd6", quran: "#b9811a", bonian: "#9c4126",
+  zakaa: "#6e4bd8", machich: "#1c1c1a", ghars: "#5e8c31", jama: "#0f5e63" };
 const ICONS = {};
 const appIcon = (a) => {
   if (!(a.id in ICONS) && N && N.icon && a.installed) { try { ICONS[a.id] = N.icon(a.id) || ""; } catch (e) { ICONS[a.id] = ""; } }
@@ -159,7 +168,7 @@ function render() {
     else if (a.update) v = `<bdi dir="ltr">${esc(a.curName)} → <span class="to">${esc(a.latestName)}</span></bdi>`;
     else v = `<bdi>${esc(a.curName)}</bdi>${a.latest ? ` · <span class="q">${t.upToDate}</span>` : ""}`;
     const bar = a.status === "downloading" ? `<div class="bar"><i style="width:${Math.max(3, a.pct)}%"></i></div>` : "";
-    return `<div class="card"><div class="app">${appIcon(a)}</div><div class="t"><b>${esc(nm(a))}</b><div class="d">${esc(L === "ar" ? a.descAr : a.descEn)}</div>
+    return `<div class="card" style="--app:${APPC[a.id] || "var(--acc)"}"><div class="app">${appIcon(a)}</div><div class="t"><b>${esc(nm(a))}</b><div class="d">${esc(L === "ar" ? a.descAr : a.descEn)}</div>
       <div class="v">${v}</div>${a.status === "error" && a.error ? `<div class="err">${esc(fmt(t.err, { e: a.error }))}</div>` : ""}</div>${btn(a, t)}${bar}</div>`;
   }).join("");
   // update pop-up once per app start when updates exist
