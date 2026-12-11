@@ -90,7 +90,7 @@ var App = (function () {
       '<button class="btn gold" style="margin-top:12px"><i data-ic=rocket></i>ابدأ التعلّم</button>' + E("Start learning — 3-month speaking plan") + "</div>";
     var todo = m.daily, dn = (g.daily[T] || []).length;
     return '<div class="card gstart" onclick="App.guide()"><div class="ar"><div class="mut sm">خطة المحادثة · الأسبوع ' + (w + 1) + "</div><h3 style=\"margin:2px 0\">" +
-      esc(w < GUIDE.months.length * 4 ? m.weeks[w % 4] : "خلّصت الشهور المكتوبة — في انتظار الشهر الثالث") + '</h3><div class="mut sm">تدريب النهارده: ' + dn + " / " + todo.length + "</div></div>" + bar(dn * 100 / todo.length) + E("Speaking plan · today's routine — tap") + "</div>";
+      esc(w < GUIDE.months.length * 4 ? m.weeks[w % 4] : "خلّصت الخطة كلها — برافو، كمّل محادثات حرة") + '</h3><div class="mut sm">تدريب النهارده: ' + dn + " / " + todo.length + "</div></div>" + bar(dn * 100 / todo.length) + E("Speaking plan · today's routine — tap") + "</div>";
   }
   function guide(mi) {
     sub = "guide"; LS = null;
