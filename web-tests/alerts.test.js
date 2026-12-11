@@ -100,7 +100,7 @@ test("telegram setup: token -> find group -> pick -> test message", async () => 
   doc.querySelector("#tg_find").click();
   await until(() => doc.querySelectorAll("#tg_chats button").length === 2);
   assert.match(doc.querySelector("#tg_chats").textContent, /عروض العيلة/);
-  assert.match(doc.querySelector("#tg_chats").textContent, /📩/, "private chat offered too");
+  assert.match(doc.querySelector("#tg_chats").textContent, /الشات الخاص|private chat/, "private chat offered too");
   doc.querySelector("#tg_chats button").click();
   const cfg = JSON.parse(prefs.alerts);
   assert.deepEqual(cfg.tg, { on: true, token: "123:ABC", chat: "-1001234", title: "عروض العيلة", private: false });
@@ -201,7 +201,7 @@ test("🔒 telegram settings hidden until passcode: set (twice), wrong code reje
   assert.equal(doc.querySelector("#tg_sec").hidden, true);
   doc.querySelector("#tg_lock").click();
   doc.querySelector("#tg_pin").value = "1111"; doc.querySelector("#tg_pin_ok").click();
-  await until(() => /❌/.test(doc.querySelector("#tg_pin_msg").textContent));
+  await until(() => /غلط|Wrong/.test(doc.querySelector("#tg_pin_msg").textContent));
   assert.equal(doc.querySelector("#tg_sec").hidden, true);
   doc.querySelector("#tg_pin").value = "2468"; doc.querySelector("#tg_pin_ok").click();
   await until(() => !doc.querySelector("#tg_sec").hidden);

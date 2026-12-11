@@ -1,4 +1,4 @@
-// 🧠 Mach ich! — pure logic (no DOM). Tested by tests/logic.test.js
+// Mach ich! — pure logic (no DOM). Tested by tests/logic.test.js
 var L = (function () {
   // ---------- dates ----------
   function today(d) { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
@@ -72,7 +72,7 @@ var L = (function () {
   function liveStreak(st, t) { return st.last && daysBetween(st.last, t) <= 1 ? (st.streak || 0) : 0; }
   function level(xp) { return Math.floor(Math.sqrt((xp || 0) / 50)) + 1; }
 
-  // ---------- ✍️ Mein Leben checker (hints, not a teacher) ----------
+  // ---------- Mein Leben checker (hints, not a teacher) ----------
   var FINITE = /^(bin|bist|ist|sind|seid|habe|hast|hat|haben|habt|kann|kannst|können|muss|musst|müssen|will|willst|wollen|möchte|möchtest|darf|war|warst|waren|hatte|hattest|hatten|werde|wirst|wird|werden|gehe|gehst|geht|komme|kommst|kommt|arbeite|arbeitest|arbeitet|wohne|wohnt|mache|macht|spiele|spielt|lerne|lernt|fahre|fährt|finde|findet)$/i;
   var MOVE_PART = /\b(gegangen|gefahren|geflogen|gekommen|geblieben|aufgestanden|angekommen|passiert|gelaufen|umgezogen|eingeschlafen|gewesen|geworden)\b/i;
   var PRON = /^(ich|du|er|sie|es|wir|ihr|man)$/i;
@@ -80,21 +80,21 @@ var L = (function () {
   function check(text, task, vocab) {
     var out = [], t = String(text || "").trim(), n = words(t);
     task = task || {};
-    if (!t) return { notes: [{ ok: false, m: "Write something first ✍️" }], used: [], score: 0 };
+    if (!t) return { notes: [{ ok: false, m: "Write something first " }], used: [], score: 0 };
     var target = task.words || 30;
-    out.push(n >= target ? { ok: true, m: "✅ " + n + " words (goal " + target + ")" } : { ok: false, m: "📏 " + n + " / " + target + " words — add a bit more" });
+    out.push(n >= target ? { ok: true, m: "" + n + " words (goal " + target + ")" } : { ok: false, m: "" + n + " / " + target + " words — add a bit more" });
     (task.need || []).forEach(function (p) {
       if (!p) return;
       var re = new RegExp("(^|[^a-zäöüß])(" + p + ")", "i");
-      out.push(re.test(t) ? { ok: true, m: "✅ uses: " + p.split("|")[0] } : { ok: false, m: "🎯 try to use: " + p.split("|").join(" / ") });
+      out.push(re.test(t) ? { ok: true, m: "uses: " + p.split("|")[0] } : { ok: false, m: "try to use: " + p.split("|").join(" / ") });
     });
     if (task.perfekt) {
       var pf = /\b(habe|hast|hat|haben|habt|bin|bist|ist|sind|seid)\b[^.!?]*\b(ge\w{2,}(t|en)|\w+iert|be\w+t|ver\w+(t|en))\b/i.test(t);
-      out.push(pf ? { ok: true, m: "✅ Perfekt found" } : { ok: false, m: "⏮️ Add past: habe … gemacht / bin … gefahren" });
+      out.push(pf ? { ok: true, m: "Perfekt found" } : { ok: false, m: "Add past: habe … gemacht / bin … gefahren" });
     }
     var sents = t.split(/(?<=[.!?])\s+/).filter(Boolean);
     sents.forEach(function (s) {
-      if (/^[a-zäöü]/.test(s)) out.push({ ok: false, m: "🔠 Start sentences with a capital: \"" + s.slice(0, 20) + "…\"" });
+      if (/^[a-zäöü]/.test(s)) out.push({ ok: false, m: "Start sentences with a capital: \"" + s.slice(0, 20) + "…\"" });
     });
     // weil / dass / ob / wenn / als → verb at the end
     var sub = t.match(/\b(weil|dass|ob)\s+(\S+)\s+(\S+)/gi) || [];
@@ -102,23 +102,23 @@ var L = (function () {
       var p = m.split(/\s+/);
       if (PRON.test(p[1]) && FINITE.test(p[2].replace(/[.,!?]/g, ""))) {
         var rest = t.slice(t.indexOf(m) + m.length).split(/[.,!?]/)[0].trim();
-        if (rest.split(/\s+/).filter(Boolean).length >= 1) out.push({ ok: false, m: "🔚 \"" + m + " …\" → after " + p[0] + " the verb goes to the END (" + p[0] + " " + p[1] + " … " + p[2] + ")" });
+        if (rest.split(/\s+/).filter(Boolean).length >= 1) out.push({ ok: false, m: "\"" + m + " …\" → after " + p[0] + " the verb goes to the END (" + p[0] + " " + p[1] + " … " + p[2] + ")" });
       }
     });
-    if (/[^,\s]\s+(weil|dass|obwohl)\b/i.test(t)) out.push({ ok: false, m: "✏️ Put a comma before weil / dass" });
-    if (task.weil && !/\bweil\b/i.test(t)) out.push({ ok: false, m: "🎯 Use weil at least once" });
+    if (/[^,\s]\s+(weil|dass|obwohl)\b/i.test(t)) out.push({ ok: false, m: "Put a comma before weil / dass" });
+    if (task.weil && !/\bweil\b/i.test(t)) out.push({ ok: false, m: "Use weil at least once" });
     // deshalb/trotzdem + pronoun → inversion missing
     (t.match(/\b(deshalb|trotzdem|dann|danach|heute|morgen|gestern)\s+(ich|du|er|sie|wir|ihr|man)\s+\S+/gi) || []).forEach(function (m) {
       var p = m.split(/\s+/);
-      if (FINITE.test(p[2].replace(/[.,!?]/g, ""))) out.push({ ok: false, m: "🔄 \"" + m + "\" → verb comes 2nd: " + p[0] + " " + p[2] + " " + p[1] });
+      if (FINITE.test(p[2].replace(/[.,!?]/g, ""))) out.push({ ok: false, m: "\"" + m + "\" → verb comes 2nd: " + p[0] + " " + p[2] + " " + p[1] });
     });
     // haben + movement participle
     var hm = t.match(/\b(habe|hast|hat|haben|habt)\b[^.!?]*/gi) || [];
-    hm.forEach(function (c) { var mm = c.match(MOVE_PART); if (mm) out.push({ ok: false, m: "🚶 \"" + mm[0] + "\" uses sein, not haben (bin/ist … " + mm[0] + ")" }); });
-    if (/\b(ich habe|er hat|sie hat)\s+\d+\s+jahre/i.test(t)) out.push({ ok: false, m: "🎂 Age uses sein: Ich bin 40 Jahre alt" });
+    hm.forEach(function (c) { var mm = c.match(MOVE_PART); if (mm) out.push({ ok: false, m: "\"" + mm[0] + "\" uses sein, not haben (bin/ist … " + mm[0] + ")" }); });
+    if (/\b(ich habe|er hat|sie hat)\s+\d+\s+jahre/i.test(t)) out.push({ ok: false, m: "Age uses sein: Ich bin 40 Jahre alt" });
     if (task.email) {
-      out.push(/^(sehr geehrte|liebe|lieber|hallo|guten tag)/i.test(t) ? { ok: true, m: "✅ greeting" } : { ok: false, m: "✉️ Start with a greeting (Sehr geehrte …)" });
-      out.push(/(grüßen|grüße|gruß)/i.test(t) ? { ok: true, m: "✅ closing" } : { ok: false, m: "✉️ End with Mit freundlichen Grüßen" });
+      out.push(/^(sehr geehrte|liebe|lieber|hallo|guten tag)/i.test(t) ? { ok: true, m: "greeting" } : { ok: false, m: "Start with a greeting (Sehr geehrte …)" });
+      out.push(/(grüßen|grüße|gruß)/i.test(t) ? { ok: true, m: "closing" } : { ok: false, m: "End with Mit freundlichen Grüßen" });
     }
     // nouns from the course written in lower case
     var used = [];
@@ -130,10 +130,10 @@ var L = (function () {
       if (m) {
         used.push(w[0]);
         if (/^(der|die|das)\s/i.test(w[0]) && m[2][0] === m[2][0].toLowerCase() && base[0] !== base[0].toLowerCase())
-          out.push({ ok: false, m: "🔠 Nouns are capitalised: " + base });
+          out.push({ ok: false, m: "Nouns are capitalised: " + base });
       }
     });
-    if (used.length) out.push({ ok: true, m: "📚 today's words used: " + used.length });
+    if (used.length) out.push({ ok: true, m: "today's words used: " + used.length });
     var bad = out.filter(function (x) { return !x.ok; }).length, good = out.filter(function (x) { return x.ok; }).length;
     return { notes: out, used: used, score: Math.max(0, Math.min(100, Math.round(100 * good / Math.max(1, good + bad)))) };
   }

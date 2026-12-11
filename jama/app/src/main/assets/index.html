@@ -4,87 +4,97 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JAMA</title>
+<link rel="stylesheet" href="fonts.css">
+<script src="icons.js"></script>
 <style>
-:root{--bg:#f5f3ff;--card:#fff;--ink:#17122b;--muted:#6f6a8a;--line:#e6e1fb;--g1:#6c3bff;--g2:#00b4ff;--grad:linear-gradient(120deg,var(--g1),var(--g2));--glow:#6c3bff40;--ok:#10b981;--hot:#ff2d63}
-@media (prefers-color-scheme:dark){:root{--bg:#0f0b1e;--card:#1a1530;--ink:#efeaff;--muted:#a39dc6;--line:#2e2850;--glow:#6c3bff66}}
+/* Direction: a tidy tool shelf. Graphite neutrals, one rust accent, versions in mono. */
+:root{--bg:#f4f4f3;--raised:#ffffff;--sunk:#ebebea;--ink:#1c1c1b;--ink2:#5c5c59;--ink3:#8a8a86;--line:rgba(28,28,27,.09);
+  --acc:#b3501c;--acc-ink:#9a4417;--on-acc:#fff;--ok:#3d7a4f;--err:#b23a3a;
+  --ease:cubic-bezier(.2,.7,.2,1);--sans:"IBM Plex Sans Arabic",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--raised:#1f1f1e;--sunk:#2a2a28;--ink:#ededeb;--ink2:#a8a8a4;--ink3:#76766f;--line:rgba(237,237,235,.08);
+  --acc:#d9783f;--acc-ink:#e08a55;--on-acc:#1a0f08;--ok:#7fb48d;--err:#e07a7a}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo",system-ui,"Noto Sans Arabic",sans-serif;line-height:1.5}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--sans)}
 [hidden]{display:none!important}
-header{background:var(--grad);color:#fff;padding:18px 18px 26px;border-radius:0 0 28px 28px;box-shadow:0 10px 28px var(--glow);position:relative;overflow:hidden}
-header:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:#ffffff22;top:-80px;inset-inline-end:-50px}
-.top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
-.logo{font-size:30px;font-weight:900;letter-spacing:1px}
-.logo small{display:block;font-size:13px;font-weight:500;opacity:.9;letter-spacing:0}
-.lang{border:0;background:#ffffff2e;color:#fff;font:inherit;font-weight:700;border-radius:12px;padding:6px 12px}
-.wrap{max-width:640px;margin:0 auto;padding:0 16px 30px}
-.actions{display:flex;gap:8px;margin:-18px 0 12px;position:relative;z-index:2}
-.btn{font:inherit;font-weight:800;font-size:15px;border:0;border-radius:16px;padding:12px 14px;background:var(--grad);color:#fff;box-shadow:0 6px 18px var(--glow)}
-.btn.alt{background:var(--card);color:var(--ink);box-shadow:0 2px 10px #0000001a}
-.btn:disabled{opacity:.55}
+.ic{width:18px;height:18px;flex:none}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 32px}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 0 20px}
+.logo{font-size:22px;font-weight:600;line-height:1.2;letter-spacing:.02em;font-family:var(--mono)}
+.logo small{display:block;font:400 13px/1.5 var(--sans);color:var(--ink2);margin-top:4px}
+.lang{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink2);font-size:14px;transition:background-color .15s var(--ease)}
+.lang:active{background:var(--sunk)}
+.status{font-size:13px;color:var(--ink2);margin-bottom:12px}
+.status b{font-weight:500;color:var(--ink)}
+.actions{display:flex;gap:8px;margin-bottom:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border:1px solid transparent;border-radius:10px;font-size:15px;font-weight:500;background:var(--acc);color:var(--on-acc);transition:background-color .15s var(--ease),transform .1s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn.alt{background:var(--raised);color:var(--ink);border-color:var(--line)}
+.btn:disabled{background:var(--sunk);color:var(--ink3)}
 .actions .btn{flex:1}
-.sub{color:var(--muted);font-size:13px;text-align:center;margin:4px 0 10px}
-.card{background:var(--card);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 4px 16px #0000000f;display:flex;gap:12px;align-items:center;position:relative}
-.ic{width:58px;height:58px;flex:none;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--bg)}
+.list{background:var(--raised);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card{position:relative;display:flex;gap:12px;align-items:center;padding:12px 16px;min-height:76px}
+.card+.card{border-top:1px solid var(--line)}
+.app{width:44px;height:44px;flex:none;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--sunk);color:var(--ink2);font-size:18px;font-weight:500}
+.app img{width:100%;height:100%;display:block}
 .t{flex:1;min-width:0}
-.t b{display:block;font-size:16px}
-.t .d{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.v{font-size:12px;margin-top:3px;display:flex;flex-wrap:wrap;gap:4px}
-.pill{border-radius:999px;padding:0 8px;font-weight:700;background:var(--bg);color:var(--muted)}
-.pill.new{background:#ff2d6318;color:var(--hot)}.pill.ok{background:#10b98118;color:var(--ok)}
-.go{flex:none;font:inherit;font-weight:800;font-size:13.5px;border:0;border-radius:14px;padding:9px 12px;background:var(--grad);color:#fff;min-width:86px}
-.go.open{background:var(--bg);color:var(--ink)}
-.go.upd{background:linear-gradient(120deg,#ff6a2b,#ff2d75)}
-.bar{position:absolute;inset-inline:14px;bottom:6px;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--grad);width:0;transition:width .3s}
-.err{font-size:11.5px;color:var(--hot)}
-.box{background:var(--card);border-radius:20px;padding:14px;margin-top:16px;box-shadow:0 4px 16px #0000000f}
-.row{display:flex;align-items:center;gap:10px}
-.row .t{font-size:14px}
-.sw{position:relative;display:inline-block;width:48px;height:28px;flex:none}
-.sw input{opacity:0;width:0;height:0}
-.sw i{position:absolute;inset:0;border-radius:14px;background:var(--line);transition:.2s}
-.sw i:before{content:"";position:absolute;width:22px;height:22px;top:3px;inset-inline-start:3px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px #0003}
-.sw input:checked+i{background:var(--grad)}
+.t b{display:block;font-size:15px;font-weight:500;line-height:1.4}
+.t .d{font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v{font:400 12px/1.6 var(--mono);color:var(--ink3);font-variant-numeric:tabular-nums;margin-top:2px}
+.v .to{color:var(--acc-ink);font-weight:500}
+.v .q{font-family:var(--sans)}
+.go{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:36px;min-width:72px;padding:0 12px;border:1px solid transparent;border-radius:8px;font-size:14px;font-weight:500;background:var(--acc);color:var(--on-acc);transition:background-color .15s var(--ease),transform .1s var(--ease)}
+.go:active{transform:scale(.97)}
+.go.open{background:transparent;color:var(--ink);border-color:var(--line)}
+.go:disabled{background:var(--sunk);color:var(--ink2);font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+.bar{position:absolute;inset-inline:16px;bottom:0;height:2px;background:var(--line)}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s var(--ease)}
+.err{font-size:12px;color:var(--err);margin-top:2px}
+.box{display:flex;align-items:center;gap:16px;background:var(--raised);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+.box .t b{font-size:15px}
+.box .d{white-space:normal;margin-top:4px;line-height:1.6}
+.sw{position:relative;display:inline-block;width:44px;height:24px;flex:none}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;border-radius:12px;background:var(--sunk);border:1px solid var(--line);transition:background-color .15s var(--ease)}
+.sw i:before{content:"";position:absolute;width:18px;height:18px;top:2px;inset-inline-start:2px;border-radius:50%;background:var(--raised);box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s var(--ease)}
+.sw input:checked+i{background:var(--acc);border-color:transparent}
 .sw input:checked+i:before{transform:translateX(20px)}
 [dir=rtl] .sw input:checked+i:before{transform:translateX(-20px)}
-.warn{background:#ff2d6312;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:13.5px;display:flex;gap:10px;align-items:center}
-.warn .go{min-width:0}
-.credit{text-align:center;color:var(--muted);font-size:12.5px;margin-top:18px;opacity:.85}
-.pop{position:fixed;inset:0;z-index:20;background:#0007;display:flex;align-items:center;justify-content:center;padding:24px}
-.popbox{background:var(--card);border-radius:24px;padding:20px 18px 16px;max-width:340px;width:100%;text-align:center;box-shadow:0 18px 50px #0006;animation:pin .25s cubic-bezier(.2,1.4,.4,1)}
-.popbox .e{font-size:44px;line-height:1.1}
-.popbox b{display:block;font-size:18px;margin:6px 0 4px}
-.popb{display:flex;gap:8px;margin-top:14px}.popb .btn{flex:1}
-@keyframes pin{from{transform:scale(.85);opacity:0}}
+.sw input:focus-visible+i,.btn:focus-visible,.go:focus-visible,.lang:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.warn{display:flex;gap:12px;align-items:center;background:var(--raised);border:1px solid var(--line);border-inline-start:2px solid var(--acc);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:14px}
+.credit{text-align:center;color:var(--ink3);font-size:12px;margin-top:24px;line-height:1.8}
+.credit #ver{font-family:var(--mono)}
+.pop{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.popbox{background:var(--raised);border-radius:16px;padding:20px;max-width:420px;width:100%;box-shadow:0 8px 24px rgba(0,0,0,.18);animation:rise .2s var(--ease)}
+.popbox b{display:block;font-size:17px;font-weight:600;margin-bottom:4px}
+.popbox .d{font-size:14px;color:var(--ink2)}
+.popb{display:flex;gap:8px;margin-top:16px}.popb .btn{flex:1}
+@keyframes rise{from{transform:translateY(8px);opacity:0}}
 </style>
 </head>
 <body>
-<header>
-  <div class="top">
-    <div class="logo">🧩 JAMA<small id="tagline"></small></div>
-    <button class="lang" id="lang">EN</button>
-  </div>
-</header>
 <div class="wrap">
+<header>
+  <div class="logo" dir="ltr">JAMA<small id="tagline" dir="auto"></small></div>
+  <button class="lang" id="lang"></button>
+</header>
+  <div class="status" id="sub"></div>
   <div class="actions">
     <button class="btn" id="all"></button>
     <button class="btn alt" id="check"></button>
   </div>
-  <div class="sub" id="sub"></div>
   <div class="warn" id="perm" hidden><span id="permT" style="flex:1"></span><button class="go" id="permB"></button></div>
-  <div id="list"></div>
+  <div class="list" id="list"></div>
 
   <div class="box">
-    <div class="row">
-      <div class="t"><b id="autoT"></b><div class="d" id="autoD" style="white-space:normal;font-size:12.5px;color:var(--muted)"></div></div>
-      <label class="sw"><input type="checkbox" id="auto"><i></i></label>
-    </div>
+    <div class="t"><b id="autoT"></b><div class="d" id="autoD"></div></div>
+    <label class="sw"><input type="checkbox" id="auto"><i></i></label>
   </div>
   <div class="credit" dir="ltr"><span id="ver"></span><br>Designed by Muhammad Toffaha</div>
 </div>
 
 <div class="pop" id="pop" hidden><div class="popbox">
-  <div class="e">🎁</div><b id="popT"></b><div class="sub" id="popD" style="margin:0"></div>
+  <b id="popT"></b><div class="d" id="popD"></div>
   <div class="popb"><button class="btn" id="popGo"></button><button class="btn alt" id="popLater"></button></div>
 </div></div>
 
@@ -92,20 +102,25 @@ header:after{content:"";position:absolute;width:190px;height:190px;border-radius
 const N = window.Jama || null;
 const $ = (s) => document.querySelector(s);
 const T = {
-  ar: { tag: "كل تطبيقاتك في مكان واحد", all: "🔄 حدّث الكل", check: "🔍 دوّر على تحديثات", checking: "⏳ بندوّر…",
-    sub: "آخر فحص: {t}", never: "لسه", allGood: "✅ كل التطبيقات محدّثة", nUpd: "🎁 {n} تحديث جديد",
-    install: "⬇️ ثبّت", update: "🔄 حدّث", open: "▶️ افتح", queued: "⏳ في الدور", downloading: "⬇️ {p}%", installing: "📦 بيثبّت…", confirm: "👆 وافق",
-    notInst: "مش متثبّت", cur: "عندك {v}", latest: "الجديد {v}", upToDate: "✓ أحدث نسخة", err: "⚠️ {e}",
-    autoT: "🤫 تحديث تلقائي صامت للكل", autoD: "مرة كل يوم على الواي فاي: JAMA بيحدّث كل التطبيقات ونفسه لوحده. أول مرة لكل تطبيق أندرويد ممكن يطلب موافقة واحدة.",
-    perm: "🔓 اسمح لـ JAMA بتثبيت التطبيقات مرة واحدة", permB: "اسمح",
-    popT: "{n} تحديث جديد 🎉", popD: "في نسخ أحدث من: {names}", popGo: "🔄 حدّث الكل", later: "بعدين", ver: "JAMA {v}", browser: "افتح JAMA على أندرويد عشان تثبّت التطبيقات." },
-  en: { tag: "All your apps in one place", all: "🔄 Update all", check: "🔍 Check for updates", checking: "⏳ Checking…",
-    sub: "Last check: {t}", never: "never", allGood: "✅ All apps are up to date", nUpd: "🎁 {n} new update(s)",
-    install: "⬇️ Install", update: "🔄 Update", open: "▶️ Open", queued: "⏳ Queued", downloading: "⬇️ {p}%", installing: "📦 Installing…", confirm: "👆 Confirm",
-    notInst: "Not installed", cur: "You have {v}", latest: "New {v}", upToDate: "✓ Up to date", err: "⚠️ {e}",
-    autoT: "🤫 Silent auto-update for all", autoD: "Once a day on Wi-Fi: JAMA updates every app and itself. The first time per app Android may ask once.",
-    perm: "🔓 Allow JAMA to install apps (once)", permB: "Allow",
-    popT: "{n} new update(s) 🎉", popD: "Newer versions of: {names}", popGo: "🔄 Update all", later: "Later", ver: "JAMA {v}", browser: "Open JAMA on Android to install the apps." },
+  ar: { tag: "كل تطبيقاتك في مكان واحد", all: "حدّث الكل", check: "دوّر على تحديثات", checking: "بندوّر…",
+    sub: "آخر فحص {t}", never: "لسه", allGood: "كل التطبيقات محدّثة", nUpd: "{n} تحديث جديد",
+    install: "ثبّت", update: "حدّث", open: "افتح", queued: "في الدور", downloading: "<bdi dir=\"ltr\">{p}%</bdi>", installing: "بيثبّت…", confirm: "وافق",
+    notInst: "مش متثبّت", upToDate: "أحدث نسخة", err: "{e}",
+    autoT: "تحديث تلقائي صامت", autoD: "مرة كل يوم على الواي فاي، JAMA بيحدّث كل التطبيقات ونفسه. أول مرة لكل تطبيق ممكن أندرويد يطلب موافقة واحدة.",
+    perm: "اسمح لـ JAMA يثبّت التطبيقات، مرة واحدة بس", permB: "اسمح",
+    popT: "{n} تحديث جديد", popD: "في نسخ أحدث من {names}", popGo: "حدّث الكل", later: "بعدين", ver: "JAMA {v}", browser: "افتح JAMA على أندرويد عشان تثبّت التطبيقات", langB: "English" },
+  en: { tag: "All your apps in one place", all: "Update all", check: "Check for updates", checking: "Checking…",
+    sub: "Last check {t}", never: "never", allGood: "All apps are up to date", nUpd: "{n} new update(s)",
+    install: "Install", update: "Update", open: "Open", queued: "Queued", downloading: "<bdi dir=\"ltr\">{p}%</bdi>", installing: "Installing…", confirm: "Confirm",
+    notInst: "Not installed", upToDate: "Up to date", err: "{e}",
+    autoT: "Silent auto-update", autoD: "Once a day on Wi-Fi, JAMA updates every app and itself. The first time per app Android may ask once.",
+    perm: "Allow JAMA to install apps, once", permB: "Allow",
+    popT: "{n} new update(s)", popD: "Newer versions of {names}", popGo: "Update all", later: "Later", ver: "JAMA {v}", browser: "Open JAMA on Android to install the apps", langB: "عربي" },
+};
+const ICONS = {};
+const appIcon = (a) => {
+  if (!(a.id in ICONS) && N && N.icon && a.installed) { try { ICONS[a.id] = N.icon(a.id) || ""; } catch (e) { ICONS[a.id] = ""; } }
+  return ICONS[a.id] ? `<img src="${ICONS[a.id]}" alt="">` : esc((nm(a) || "?").trim().charAt(0));
 };
 let L = "ar", S = null, popShown = false;
 try { L = localStorage.getItem("lang") || "ar"; } catch (e) {}
@@ -124,9 +139,9 @@ function btn(a, t) {
 function render() {
   const t = T[L];
   document.documentElement.lang = L; document.documentElement.dir = L === "ar" ? "rtl" : "ltr";
-  $("#lang").textContent = L === "ar" ? "EN" : "ع";
+  $("#lang").innerHTML = ic("languages") + t.langB;
   $("#tagline").textContent = t.tag; $("#all").textContent = t.all;
-  $("#check").textContent = S && S.checking ? t.checking : t.check;
+  $("#check").innerHTML = ic("refresh-cw") + (S && S.checking ? t.checking : t.check);
   $("#autoT").textContent = t.autoT; $("#autoD").textContent = t.autoD;
   $("#permT").textContent = t.perm; $("#permB").textContent = t.permB;
   if (!S) { $("#sub").textContent = N ? "" : t.browser; return; }
@@ -136,15 +151,18 @@ function render() {
   const upd = S.apps.filter((a) => a.update);
   $("#all").disabled = !upd.length;
   const when = S.checkedAt ? new Date(S.checkedAt).toLocaleTimeString(L === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { hour: "2-digit", minute: "2-digit" }) : t.never;
-  $("#sub").textContent = (upd.length ? fmt(t.nUpd, { n: upd.length }) : S.checkedAt ? t.allGood : "") + " · " + fmt(t.sub, { t: when });
+  const head = upd.length ? `<b>${fmt(t.nUpd, { n: upd.length })}</b>` : S.checkedAt ? `<b>${t.allGood}</b>` : "";
+  $("#sub").innerHTML = (head ? head + " · " : "") + fmt(t.sub, { t: `<bdi>${when}</bdi>` });
   $("#list").innerHTML = S.apps.map((a) => {
-    const v = a.installed ? `<span class="pill ${a.update ? "" : "ok"}">${fmt(t.cur, { v: esc(a.curName) })}</span>` : `<span class="pill">${t.notInst}</span>`;
-    const n = a.latest ? (a.update || !a.installed ? `<span class="pill new">${fmt(t.latest, { v: a.latestName })}</span>` : `<span class="pill ok">${t.upToDate}</span>`) : "";
+    let v;
+    if (!a.installed) v = `<span class="q">${t.notInst}</span>${a.latest ? ` · <bdi>${esc(a.latestName)}</bdi>` : ""}`;
+    else if (a.update) v = `<bdi dir="ltr">${esc(a.curName)} → <span class="to">${esc(a.latestName)}</span></bdi>`;
+    else v = `<bdi>${esc(a.curName)}</bdi>${a.latest ? ` · <span class="q">${t.upToDate}</span>` : ""}`;
     const bar = a.status === "downloading" ? `<div class="bar"><i style="width:${Math.max(3, a.pct)}%"></i></div>` : "";
-    return `<div class="card"><div class="ic">${a.emoji}</div><div class="t"><b>${esc(nm(a))}</b><div class="d">${esc(L === "ar" ? a.descAr : a.descEn)}</div>
-      <div class="v">${v}${n}</div>${a.status === "error" && a.error ? `<div class="err">${esc(fmt(t.err, { e: a.error }))}</div>` : ""}</div>${btn(a, t)}${bar}</div>`;
+    return `<div class="card"><div class="app">${appIcon(a)}</div><div class="t"><b>${esc(nm(a))}</b><div class="d">${esc(L === "ar" ? a.descAr : a.descEn)}</div>
+      <div class="v">${v}</div>${a.status === "error" && a.error ? `<div class="err">${esc(fmt(t.err, { e: a.error }))}</div>` : ""}</div>${btn(a, t)}${bar}</div>`;
   }).join("");
-  // 🎁 pop-up once per app start when updates exist
+  // update pop-up once per app start when updates exist
   if (!popShown && upd.length && S.checkedAt) {
     popShown = true;
     $("#popT").textContent = fmt(t.popT, { n: upd.length });
@@ -154,7 +172,7 @@ function render() {
   }
 }
 
-window.onJama = (s) => { const was = S && S.checking; S = s; if (was && !s.checkedAt) S.checking = true; render(); };
+window.onJama = (s) => { (s.apps || []).forEach((a) => { if (!a.installed || a.status === "installing") delete ICONS[a.id]; }); const was = S && S.checking; S = s; if (was && !s.checkedAt) S.checking = true; render(); };
 $("#list").onclick = (e) => {
   const i = e.target.closest("[data-i]"), o = e.target.closest("[data-o]");
   if (i && N) N.install(i.dataset.i);

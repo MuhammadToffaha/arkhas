@@ -56,7 +56,7 @@ android {
 // At runtime the app also pulls the newest copy of these files from GitHub.
 val webAssets = layout.buildDirectory.dir("generated/webassets")
 val copyWeb by tasks.registering(Copy::class) {
-    from(rootProject.file("../web")) { include("*.html", "*.js", "*.json", "*.svg") }
+    from(rootProject.file("../web")) { include("*.html", "*.js", "*.json", "*.svg", "fonts/*.woff2") }
     into(webAssets.map { it.dir("web") })
 }
 android.sourceSets.getByName("main").assets.srcDir(webAssets)

@@ -1,4 +1,4 @@
-// 🏆 Goethe-Zertifikat A2 — practice mock (own texts, real format). Hören texts are read by the German voice, twice.
+// Goethe-Zertifikat A2 — practice mock (own texts, real format). Hören texts are read by the German voice, twice.
 var EXAM = {
   lesen: [
     { teil: "Teil 1 — Zeitungsartikel", info: "Read the article. Choose a, b or c.",
@@ -63,13 +63,13 @@ var EXAM = {
       m: "Sehr geehrte Frau Schulz, leider kann ich am ersten Kurstag nicht kommen, weil ich eine Dienstreise nach München habe. Könnten Sie mir bitte sagen, welche Hausaufgaben wir machen sollen? Ich komme am Mittwoch zum ersten Mal. Mit freundlichen Grüßen, Muhammad Toffaha" }
   ],
   sprechen: [
-    { teil: "Teil 1 — Fragen zur Person", info: "Make a question from each card, then answer the partner's question. Tap 🎤 and ask aloud.",
+    { teil: "Teil 1 — Fragen zur Person", info: "Make a question from each card, then answer the partner's question. Tap the mic and ask aloud.",
       cards: [["Geburtstag?", "Wann haben Sie Geburtstag?"], ["Wohnort?", "Wo wohnen Sie?"], ["Beruf?", "Was sind Sie von Beruf?"], ["Hobby?", "Was machen Sie in Ihrer Freizeit?"], ["Sprachen?", "Welche Sprachen sprechen Sie?"], ["Wochenende?", "Was haben Sie am Wochenende gemacht?"]] },
-    { teil: "Teil 2 — Über sich sprechen", info: "Talk 1–2 minutes. Use all 4 prompts. Tap 🎤 and speak.",
+    { teil: "Teil 2 — Über sich sprechen", info: "Talk 1–2 minutes. Use all 4 prompts. Tap the mic and speak.",
       topic: "Was machen Sie am Wochenende?", prompts: ["Freunde / Familie?", "Sport?", "Ausflüge?", "Essen?"],
       m: "Am Wochenende bin ich meistens mit meiner Familie zusammen. Samstags spiele ich mit meinen Kindern Fußball im Park. Manchmal machen wir einen Ausflug an den See oder nach Düsseldorf. Am Sonntag kocht meine Frau oft ägyptisches Essen, und manchmal kommen Freunde zu uns. Das finde ich sehr schön, weil ich unter der Woche viel arbeite." },
     { teil: "Teil 3 — Etwas planen", info: "You and your partner want to visit a sick colleague together. Find a time. YOUR calendar is below. Practise your part aloud.",
-      cal: ["Sa 8–10 Uhr: Einkaufen", "Sa 14–16 Uhr: Fußball mit den Kindern", "Sa ab 19 Uhr: Essen bei Freunden", "So 10–12 Uhr: Deutsch lernen", "So 13–15 Uhr: frei ✅", "So ab 17 Uhr: Oma anrufen (Video)"],
+      cal: ["Sa 8–10 Uhr: Einkaufen", "Sa 14–16 Uhr: Fußball mit den Kindern", "Sa ab 19 Uhr: Essen bei Freunden", "So 10–12 Uhr: Deutsch lernen", "So 13–15 Uhr: frei ", "So ab 17 Uhr: Oma anrufen (Video)"],
       lines: ["Wann hast du am Wochenende Zeit?", "Am Samstagvormittag kann ich leider nicht, da kaufe ich ein.", "Wie wäre es mit Sonntag um 13 Uhr?", "Sollen wir etwas mitbringen? Vielleicht Blumen?", "Gut, einverstanden! Treffen wir uns vor dem Krankenhaus?"] }
   ]
 };

@@ -98,6 +98,20 @@ class MainActivity : AppCompatActivity() {
             val a = runCatching { Store.app(id) }.getOrNull() ?: return
             packageManager.getLaunchIntentForPackage(a.pkg)?.let { runOnUiThread { startActivity(it) } }
         }
+        /** Real launcher icon of an installed app as a PNG data URI, "" if not installed. */
+        @JavascriptInterface fun icon(id: String): String {
+            val a = runCatching { Store.app(id) }.getOrNull() ?: return ""
+            return runCatching {
+                val d = packageManager.getApplicationIcon(a.pkg)
+                val px = (48 * resources.displayMetrics.density).toInt()
+                val bmp = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888)
+                val c = android.graphics.Canvas(bmp)
+                d.setBounds(0, 0, px, px); d.draw(c)
+                val out = java.io.ByteArrayOutputStream()
+                bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+                "data:image/png;base64," + android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP)
+            }.getOrDefault("")
+        }
         @JavascriptInterface fun setAuto(on: Boolean) { AutoUpdate.set(this@MainActivity, on); push() }
         @JavascriptInterface fun allowInstalls() = askPermission()
         @JavascriptInterface fun releases(id: String) {

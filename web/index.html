@@ -6,335 +6,384 @@
 <!-- bump when this page needs new native bridge methods; old apps then keep their bundled copy -->
 <meta name="arkhas-bridge" content="1">
 <title>أرخص · Arkhas</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f3ec;--card:#fffdf8;--ink:#1d1a16;--muted:#6f685d;--line:#e4ddcf;--accent:#0e7a5f;--accent-ink:#fff;--warn:#b25b00;--gold:#c9961a;--silver:#8d949c;--bronze:#a8673a}
-@media (prefers-color-scheme:dark){:root{--bg:#14130f;--card:#1e1c17;--ink:#f1ece2;--muted:#a59d8f;--line:#33302a;--accent:#2fb38c;--accent-ink:#0b1410;--warn:#f0a24a}}
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-display: block;
+  font-weight: 400;
+  src: url(file:///android_asset/web/fonts/readex-pro-arabic-400-normal.woff2) format('woff2'), url(fonts/readex-pro-arabic-400-normal.woff2) format('woff2');
+  unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-display: block;
+  font-weight: 400;
+  src: url(file:///android_asset/web/fonts/readex-pro-latin-ext-400-normal.woff2) format('woff2'), url(fonts/readex-pro-latin-ext-400-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-display: block;
+  font-weight: 400;
+  src: url(file:///android_asset/web/fonts/readex-pro-latin-400-normal.woff2) format('woff2'), url(fonts/readex-pro-latin-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-display: block;
+  font-weight: 500;
+  src: url(file:///android_asset/web/fonts/readex-pro-arabic-500-normal.woff2) format('woff2'), url(fonts/readex-pro-arabic-500-normal.woff2) format('woff2');
+  unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-display: block;
+  font-weight: 500;
+  src: url(file:///android_asset/web/fonts/readex-pro-latin-ext-500-normal.woff2) format('woff2'), url(fonts/readex-pro-latin-ext-500-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-display: block;
+  font-weight: 500;
+  src: url(file:///android_asset/web/fonts/readex-pro-latin-500-normal.woff2) format('woff2'), url(fonts/readex-pro-latin-500-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-display: block;
+  font-weight: 600;
+  src: url(file:///android_asset/web/fonts/readex-pro-arabic-600-normal.woff2) format('woff2'), url(fonts/readex-pro-arabic-600-normal.woff2) format('woff2');
+  unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-display: block;
+  font-weight: 600;
+  src: url(file:///android_asset/web/fonts/readex-pro-latin-ext-600-normal.woff2) format('woff2'), url(fonts/readex-pro-latin-ext-600-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-display: block;
+  font-weight: 600;
+  src: url(file:///android_asset/web/fonts/readex-pro-latin-600-normal.woff2) format('woff2'), url(fonts/readex-pro-latin-600-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-display: block;
+  font-weight: 400;
+  src: url(file:///android_asset/web/fonts/ibm-plex-mono-latin-ext-400-normal.woff2) format('woff2'), url(fonts/ibm-plex-mono-latin-ext-400-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-display: block;
+  font-weight: 400;
+  src: url(file:///android_asset/web/fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2'), url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-display: block;
+  font-weight: 500;
+  src: url(file:///android_asset/web/fonts/ibm-plex-mono-latin-ext-500-normal.woff2) format('woff2'), url(fonts/ibm-plex-mono-latin-ext-500-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-display: block;
+  font-weight: 500;
+  src: url(file:///android_asset/web/fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2'), url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+/* Direction: an Egyptian market receipt. Paper neutrals, prices in receipt mono, one stamp-red accent.
+   Themes (Settings) only swap the accent. */
+:root,[data-theme=hot]{--acc:#c8372d;--acc-ink:#fff;--acc-text:#b0301f}
+[data-theme=neon]{--acc:#3a3f9a;--acc-ink:#fff;--acc-text:#3a3f9a}
+[data-theme=sun]{--acc:#8a6500;--acc-ink:#fff;--acc-text:#7a5900}
+[data-theme=mint]{--acc:#1f7a55;--acc-ink:#fff;--acc-text:#1b6b4a}
+:root{--bg:#f5f2ea;--card:#fffdf8;--sunk:#ece8de;--ink:#1f1c17;--muted:#6b655a;--ink3:#948d80;--line:rgba(31,28,23,.1);
+  --ok:#2f7a4b;--warn:#9a5b00;--ease:cubic-bezier(.2,.7,.2,1);
+  --sans:"Readex Pro",system-ui,"Noto Sans Arabic",sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
+  --accent:var(--acc);--accent-ink:var(--acc-ink);--hot:var(--acc-text)}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#161512;--card:#1f1d19;--sunk:#2a2723;--ink:#efebe2;--muted:#a8a194;--ink3:#7c766b;--line:rgba(239,235,226,.09);--ok:#7dbb93;--warn:#e0a85a}
+  :root,[data-theme=hot]{--acc:#e8665a;--acc-ink:#1a0d0b;--acc-text:#ef7d72}
+  [data-theme=neon]{--acc:#9da3ef;--acc-ink:#12142e;--acc-text:#aab0f2}
+  [data-theme=sun]{--acc:#e0b23a;--acc-ink:#1a1405;--acc-text:#e6bd52}
+  [data-theme=mint]{--acc:#5fc497;--acc-ink:#07160f;--acc-text:#6fcca2}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans Arabic",sans-serif;line-height:1.5}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--sans)}
+[hidden]{display:none!important}
+.ic{width:18px;height:18px;flex:none}
+i[data-ic]{display:inline-flex;font-style:normal;vertical-align:-3px;margin-inline-end:6px}
 .wrap{max-width:720px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(96px + env(safe-area-inset-bottom,0px))}
-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.logo{font-size:26px;font-weight:800}
-.logo small{font-size:13px;color:var(--muted);font-weight:400;margin-inline-start:6px}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);
-  padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 12px #0001}
-.nav button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0;border-radius:12px}
-.nav button b{font-size:21px;line-height:1.2;font-weight:400}
-.nav button:active{background:var(--line)}
-.nav button.on{color:var(--accent);font-weight:600}
-form{display:flex;gap:8px;margin:16px 0 6px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 0 4px}
+.logo{font-size:24px;font-weight:600;line-height:1.3}
+.logo small{font-size:13px;color:var(--muted);font-weight:400;margin-inline-start:8px}
+/* bottom navigation */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+.nav button{flex:1;min-width:0;border:0;background:none;color:var(--ink3);font:500 11px/1.4 var(--sans);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;transition:color .15s var(--ease)}
+.nav button span{white-space:nowrap}
+.nav button b{position:relative;display:grid;place-items:center;width:52px;height:28px;border-radius:14px;font-weight:400;transition:background-color .15s var(--ease)}
+.nav button b i[data-ic]{margin:0}
+.nav button.on{color:var(--acc-text)}
+.nav button.on b{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.cnt{position:absolute;top:-2px;inset-inline-end:2px;min-width:16px;height:16px;border-radius:8px;background:var(--acc);color:var(--acc-ink);font:500 10px/16px var(--mono);font-style:normal;padding:0 4px}
+.dot{position:absolute;top:2px;inset-inline-end:12px;width:8px;height:8px;border-radius:50%;background:var(--acc);border:2px solid var(--card)}
+/* search */
+form{display:flex;gap:8px;margin:16px 0 8px}
 .qbox{flex:1;min-width:0;position:relative;display:flex}
-.qbox input{padding-inline-end:40px}
 .qbox input::-webkit-search-cancel-button{display:none}
-.qx{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:var(--line);color:var(--ink);font-size:14px}
-input{flex:1;min-width:0;font:inherit;font-size:17px;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
-input:focus{outline:none;border-color:var(--accent)}
-.go{font:inherit;font-weight:700;font-size:16px;padding:0 18px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink)}
+.qx{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--muted);display:grid;place-items:center}
+.qx i[data-ic]{margin:0}
+.qbox input{padding-left:12px;padding-right:12px}
+[dir=rtl] .qbox:not(.ltr) input{padding-left:44px}
+.qbox.ltr input,[dir=ltr] .qbox input{padding-right:44px}
+[dir=rtl] .qbox:not(.ltr) .qx{left:6px;right:auto}
+.qbox.ltr .qx,[dir=ltr] .qbox:not(.ltr) .qx{right:6px;left:auto}
+[dir=rtl] #q:placeholder-shown{direction:rtl;text-overflow:ellipsis}
+input{flex:1;min-width:0;font:inherit;font-size:16px;height:48px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);transition:border-color .15s var(--ease)}
+input:focus{outline:none;border-color:var(--acc)}
+.go{font:inherit;font-weight:500;font-size:15px;height:48px;padding:0 16px;border:0;border-radius:10px;background:var(--acc);color:var(--acc-ink);transition:transform .1s var(--ease)}
+.go:active,.dref:active{transform:scale(.98)}
+.cam{flex:none;width:48px;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);display:grid;place-items:center}
+.cam i[data-ic]{margin:0}
 .muted{color:var(--muted);font-size:13px}
-.bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin:10px 0}
-.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
-.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin:2px;background:var(--card);font-size:13px}
-.podium{display:flex;flex-direction:column;gap:10px;margin:12px 0}
-.pc{display:flex;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px;color:inherit;text-decoration:none}
-.pc.r1{border-color:var(--accent);box-shadow:0 2px 0 var(--accent)}
-.medal{font-size:26px;flex:none;width:30px;text-align:center}
-.pc img,.row img{width:64px;height:64px;object-fit:contain;border-radius:10px;background:#fff;flex:none}
-.pc .t{flex:1;min-width:0}
-.ttl{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:14px}
-.src{font-size:12.5px;color:var(--muted)}
-.p{font-weight:800;font-size:19px;white-space:nowrap;color:var(--accent)}
-.old{font-size:12px;color:var(--muted);text-decoration:line-through}
-.save{font-size:12px;color:var(--accent);font-weight:600}
-.row{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;color:inherit;text-decoration:none;margin-bottom:6px}
-.row img{width:46px;height:46px}.row .t{flex:1;min-width:0}.row .p{font-size:15px;color:var(--ink)}
-.nav button.flash b{filter:drop-shadow(0 0 4px #ffb300aa)}
-.nav button.flash.on{color:#d97706}
-.dh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
-.dt{margin:0;font-size:22px;font-weight:800}
-.bolt{display:inline-block;animation:zap 1.6s ease-in-out infinite}
-@keyframes zap{0%,100%{transform:scale(1)}50%{transform:scale(1.18) rotate(-8deg)}}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
-.chips button{flex:none;font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#d_range button.on{background:#e0412f;border-color:#e0412f;color:#fff}
-#d_range button.mega{border-color:#f5c400}
-#d_range button.mega.on{background:#feee00;border-color:#feee00;color:#1d1a16}
-.dc.is-mega{border-color:#f5c400;box-shadow:0 0 0 1px #f5c40066}
-.megab{position:absolute;top:8px;inset-inline-start:8px;margin-top:26px;background:#feee00;color:#1d1a16;font-weight:800;font-size:11px;padding:2px 7px;border-radius:8px}
-.dref{display:flex;align-items:center;gap:6px;font:inherit;font-weight:700;font-size:16px;padding:10px 18px;border-radius:14px;border:0;background:var(--accent);color:var(--accent-ink);min-height:48px}
-.dref b{font-size:24px;line-height:1;display:inline-block}
-.dref:disabled b{animation:spin 1s linear infinite}.dref:disabled{opacity:.75}
+.bar{height:2px;background:var(--line);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s var(--ease);margin:0}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 8px;margin:2px;background:var(--card);font-size:13px}
+/* results: the top 3 read like receipt lines */
+.podium{display:flex;flex-direction:column;margin:12px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pc{position:relative;display:flex;gap:12px;align-items:center;padding:12px 16px;color:inherit;text-decoration:none}
+.pc+.pc{border-top:1px dashed var(--line)}
+.medal{flex:none;width:24px;font:500 13px/1 var(--mono);color:var(--ink3);text-align:center}
+.pc.r1 .medal{color:var(--acc-text)}
+.pc img,.row img,.fr img{width:64px;height:64px;object-fit:contain;border-radius:8px;background:#fff;flex:none}
+.pc .t,.row .t,.fr .t{flex:1;min-width:0}
+.ttl{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:14px;line-height:1.5}
+.src{font-size:12px;color:var(--muted)}
+.p{font:500 18px/1.3 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+.pc.r1 .p{color:var(--acc-text)}
+.old{font:400 12px var(--mono);color:var(--ink3);text-decoration:line-through}
+.save{font-size:12px;color:var(--acc-text);font-weight:500}
+.row{position:relative;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;padding-inline-end:44px;color:inherit;text-decoration:none;margin-bottom:8px;content-visibility:auto;contain-intrinsic-size:84px}
+.row img{width:48px;height:48px}.row .p{font-size:15px}
+.row:has(.cart){padding-inline-end:80px}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.dt{margin:0;font-size:20px;font-weight:600;line-height:1.3;min-width:0}
+.chips,.sfil{display:flex;gap:8px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar,.sfil::-webkit-scrollbar{display:none}
+.chips button,.sfil button{flex:none;font:inherit;font-size:13px;font-weight:500;height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);transition:background-color .15s var(--ease)}
+.chips button.on,.sfil button.on,#al_min button.on,#al_st button.on,#al_h button.on,#d_range button.on,#bf_kind button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#d_range button.mega,#d_range button.bf,#d_range button.beauty,#d_quick button.big{font-weight:600}
+#d_range button.mega.on{background:var(--ink);color:var(--bg)}
+.dc.is-mega{border-color:color-mix(in srgb,var(--acc) 35%,transparent)}
+.megab{position:absolute;z-index:2;top:8px;inset-inline-start:8px;margin-top:28px;background:var(--ink);color:var(--bg);font:500 11px/18px var(--sans);padding:0 6px;border-radius:4px}
+.megab.flb,.megab.bfb,.k1111{background:var(--ink)!important;color:var(--bg)!important}
+.dref{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:500;font-size:14px;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);flex:none;transition:transform .1s var(--ease)}
+.dref b{display:inline-flex;font-weight:400}.dref b i[data-ic]{margin:0}
+.dref:disabled b{animation:spin 1s linear infinite}.dref:disabled{opacity:.6}
 @keyframes spin{to{transform:rotate(360deg)}}
-.dref.wa{background:#25d366;color:#fff}
-.share{position:absolute;z-index:2;top:44px;inset-inline-end:6px;width:34px;height:34px;border-radius:50%;border:0;background:#25d366;color:#fff;font-size:15px;line-height:34px;padding:0;box-shadow:0 1px 4px #0002}
-.dd{position:relative;margin-top:10px}
-.dd-btn{width:100%;display:flex;justify-content:space-between;align-items:center;font:inherit;font-size:15px;font-weight:600;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.dref.wa{color:var(--ink)}
+.share,.fav,.cart{position:absolute;z-index:2;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--muted);display:grid;place-items:center;padding:0;font-size:15px;line-height:1}
+.share i[data-ic],.cart i[data-ic],.fav i[data-ic]{margin:0}
+.share{top:44px;inset-inline-end:8px}
+.fav{top:8px;inset-inline-end:8px}
+.fav.on{color:var(--acc-text)}
+.row .fav{top:50%;transform:translateY(-50%)}
+.pc .fav{top:12px;inset-inline-end:8px}
+.dc .cart{top:84px;inset-inline-end:8px}
+.pc .cart{bottom:12px;inset-inline-end:8px}
+.pc{padding-inline-end:52px}
+.row .cart{top:50%;transform:translateY(-50%);inset-inline-end:44px}
+.fr .cart{position:static;flex:none}
+.fr{position:relative;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;color:inherit;text-decoration:none}
+.fr .fav{position:static;transform:none;border:0;background:none;width:36px;height:36px;flex:none}
+.dd{position:relative;margin-top:12px}
+.dd-btn{width:100%;display:flex;justify-content:space-between;align-items:center;font:inherit;font-size:15px;font-weight:500;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .dd-btn i{font-style:normal;color:var(--muted)}
-.dd-panel{position:absolute;z-index:6;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0003;max-height:55vh;overflow:auto;padding:6px 10px 10px}
-.dd-top{display:flex;gap:8px;padding:6px 0 8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
-.dd-top button{flex:1;font:inherit;font-size:13px;padding:7px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.dd-row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.dd-panel{position:absolute;z-index:6;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:55vh;overflow:auto;padding:4px 12px 12px}
+.dd-top{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+.dd-top button{flex:1;font:inherit;font-size:13px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.dd-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .dd-row:last-child{border-bottom:0}
-.dd-row input{width:20px;height:20px;accent-color:var(--accent)}
-.dd-row .c{margin-inline-start:auto;font-size:12px;color:var(--muted)}
-.pc,.row,.dc{position:relative}
-.noimg{display:flex;align-items:center;justify-content:center;width:64px;height:64px;flex:none;border-radius:10px;background:var(--line);font-size:26px;opacity:.7}
-.row .noimg{width:46px;height:46px;font-size:20px}
-.dc .noimg{width:100%;height:120px;font-size:40px}
-.fav{position:absolute;z-index:2;top:6px;inset-inline-end:6px;width:34px;height:34px;border-radius:50%;border:0;background:var(--card);box-shadow:0 1px 4px #0002;font-size:17px;line-height:34px;padding:0;color:#c9c2b6}
-.fav.on{color:#e0412f}
-.row .fav{top:50%;transform:translateY(-50%);width:30px;height:30px;line-height:30px;font-size:15px}
-.pc .fav{top:-10px;inset-inline-end:-6px}
-.row{padding-inline-end:44px}
-.cnt{position:absolute;top:-4px;inset-inline-end:-10px;min-width:16px;height:16px;border-radius:8px;background:#e0412f;color:#fff;font-size:10px;font-style:normal;line-height:16px;padding:0 4px;font-weight:700}
-.fr{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:8px;color:inherit;text-decoration:none;position:relative}
-.fr img{width:64px;height:64px;object-fit:contain;border-radius:10px;background:#fff;flex:none}
-.fr .t{flex:1;min-width:0}
-.fr .fav{position:static;transform:none;box-shadow:none;background:none;color:var(--muted);font-size:18px;width:36px;height:36px;flex:none}
-.dg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.dc{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;color:inherit;text-decoration:none}
-.dc img{width:100%;height:120px;object-fit:contain;border-radius:10px;background:#fff}
-.dc .off{position:absolute;top:8px;inset-inline-start:8px;background:#e0412f;color:#fff;font-weight:800;font-size:13px;padding:2px 8px;border-radius:8px}
-.dc .ttl{font-size:13px;margin-top:6px;flex:1}
+.dd-row input{width:20px;height:20px;accent-color:var(--acc)}
+.dd-row .c{margin-inline-start:auto;font:400 12px var(--mono);color:var(--muted)}
+.noimg{display:flex;align-items:center;justify-content:center;width:64px;height:64px;flex:none;border-radius:8px;background:var(--sunk);color:var(--ink3)}
+.noimg i[data-ic]{margin:0}
+.row .noimg{width:48px;height:48px}
+.dc .noimg{width:100%;height:120px}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.dc{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;color:inherit;text-decoration:none;content-visibility:auto;contain-intrinsic-size:260px}
+.dc img{width:100%;height:128px;object-fit:contain;border-radius:8px;background:#fff}
+.dc .off{position:absolute;z-index:2;top:8px;inset-inline-start:8px;background:var(--acc);color:var(--acc-ink);font:500 12px/20px var(--mono);padding:0 6px;border-radius:4px}
+.dc .ttl{font-size:13px;margin-top:8px;flex:1}
 .dc .p{font-size:16px;margin-top:4px}
 .dc .src{margin-top:2px}
-.newver{display:block;width:100%;margin:10px 0 4px;padding:11px 14px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:15px;text-align:start}
-.sw{position:relative;display:inline-block;width:46px;height:26px;flex:none}
-.sw input{opacity:0;width:0;height:0}
-.sw i{position:absolute;inset:0;border-radius:13px;background:var(--line);transition:.2s}
-.sw i:before{content:"";position:absolute;width:20px;height:20px;top:3px;inset-inline-start:3px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px #0003}
-.sw input:checked+i{background:var(--accent)}
+.newver{display:block;width:100%;margin:12px 0 4px;height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--acc);color:var(--acc-ink);font:inherit;font-weight:500;font-size:15px;text-align:start}
+.sw{position:relative;display:inline-block;width:44px;height:24px;flex:none}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;border-radius:12px;background:var(--sunk);border:1px solid var(--line);transition:background-color .15s var(--ease);margin:0}
+.sw i:before{content:"";position:absolute;width:18px;height:18px;top:2px;inset-inline-start:2px;border-radius:50%;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s var(--ease)}
+.sw input:checked+i{background:var(--acc);border-color:transparent}
 .sw input:checked+i:before{transform:translateX(20px)}
 [dir=rtl] .sw input:checked+i:before{transform:translateX(-20px)}
 .lockrow{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
-.lockbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin:6px 0}
-.lockbox input{width:100%;font-size:22px;letter-spacing:8px;text-align:center;padding:10px;margin-top:6px}
-.relock{margin-inline-start:auto;padding:4px 10px}
-.tg-steps{padding-inline-start:18px;margin:6px 0;line-height:1.7}
-#tg_box input{margin-top:8px;font-size:14px;padding:10px 12px;width:100%}
-#tg_chats button{display:block;width:100%;text-align:start;margin-top:6px}
-.al-l{font-size:13px;font-weight:600;margin-top:10px}
-#al_min button.on,#al_st button.on,#al_h button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.seg{display:flex;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
-.seg button{flex:1;font:inherit;font-size:15px;padding:10px;border:0;background:none;color:var(--ink)}
-.seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
-.st .sx{margin-inline-start:auto;font-size:12px;color:var(--muted);white-space:nowrap}
-.upd{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;margin:4px 0 8px}
-.upd.new{border-color:var(--accent)}
+.lockbox{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
+.lockbox input{width:100%;font:500 22px var(--mono);letter-spacing:8px;text-align:center;margin-top:8px}
+.relock{margin-inline-start:auto}
+.tg-steps{padding-inline-start:20px;margin:8px 0;line-height:1.8}
+#tg_box input{margin-top:8px;font-size:14px;width:100%}
+#tg_chats button{display:block;width:100%;text-align:start;margin-top:8px}
+.al-l{font-size:13px;font-weight:500;margin-top:12px}
+.seg{display:flex;background:var(--sunk);border-radius:10px;padding:4px}
+.seg button{flex:1;font:inherit;font-size:14px;font-weight:500;height:36px;border:0;border-radius:8px;background:none;color:var(--muted);transition:background-color .15s var(--ease)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.st{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.st input{width:auto;height:auto;flex:none}
+.sheet label.st{display:flex;margin:0;font-size:14px;font-weight:400;color:var(--ink)}
+.st .sx{margin-inline-start:auto;font:400 12px var(--mono);color:var(--muted);white-space:nowrap}
+.slow{font-size:11px}
+.upd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:4px 0 8px}
+.upd.new{border-inline-start:2px solid var(--acc)}
 .upd-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
-.upd-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.upd-b .go{padding:10px 16px}
-.ib2{font:inherit;font-size:14px;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.upd-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.upd-b .go{height:40px}
+.ib2{font:inherit;font-size:14px;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.ib2 i[data-ic]{margin:0}
 .ib2:disabled,.go:disabled{opacity:.5}
-.nav b{position:relative}.dot{position:absolute;top:0;inset-inline-end:-4px;width:9px;height:9px;border-radius:50%;background:#e0412f;border:2px solid var(--card)}
-.mb{font-size:11px;font-weight:700;border-radius:6px;padding:0 5px}.mb.ex{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}.mb.si{color:var(--muted);border:1px solid var(--line)}
-.flag{font-size:11px;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:0 5px;margin-inline-start:4px}
-h3{margin:22px 0 8px;font-size:15px}
+.mb{font-size:11px;font-weight:500;border-radius:4px;padding:0 6px}.mb.ex{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}.mb.si{color:var(--muted);border:1px solid var(--line)}
+.flag{font-size:11px;color:var(--warn);border:1px solid currentColor;border-radius:4px;padding:0 6px;margin-inline-start:4px}
+h3{margin:24px 0 8px;font-size:14px;font-weight:600}
 .links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.links a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
-details{margin-top:14px}summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
-table{border-collapse:collapse;width:100%;font-size:12.5px}td{padding:4px;border-bottom:1px solid var(--line)}
-.empty{color:var(--muted);text-align:center;margin:36px 0}
-.sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;z-index:9}
-.sheet.on{display:flex}.sheet>div{background:var(--bg);width:100%;border-radius:18px 18px 0 0;padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px));max-height:85vh;overflow:auto}
-.sheet label{display:block;margin:12px 0 4px;font-weight:600;font-size:14px}
-.sheet input{font-size:15px;padding:10px 12px;width:100%}
-.st{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
-.st input{width:auto;flex:none}
-
-/* ===== 🎨 Trendy deal-app themes (Settings → theme). data-theme on <html>; default "hot". ===== */
-:root,[data-theme=hot]{--bg:#fff4f1;--card:#ffffff;--ink:#1c1217;--muted:#7d6a72;--line:#f3dfe0;--accent:#ff2d63;--accent-ink:#fff;
-  --g1:#ff6a2b;--g2:#ff2d75;--grad:linear-gradient(120deg,var(--g1),var(--g2));--hot:#ff2d55;--glow:#ff2d6340;--hero-ink:#fff}
-[data-theme=neon]{--bg:#f4f1ff;--card:#fff;--ink:#16122a;--muted:#6e6890;--line:#e3ddfa;--accent:#7b2ff7;--accent-ink:#fff;
-  --g1:#7b2ff7;--g2:#00b4ff;--hot:#ff2bd6;--glow:#7b2ff740;--hero-ink:#fff}
-[data-theme=sun]{--bg:#fffbea;--card:#fff;--ink:#141414;--muted:#6b6658;--line:#f1e8c3;--accent:#141414;--accent-ink:#ffd60a;
-  --g1:#ffd60a;--g2:#ffb100;--hot:#ff3b30;--glow:#ffb10040;--hero-ink:#141414}
-[data-theme=mint]{--bg:#effaf6;--card:#fff;--ink:#0f1f1a;--muted:#5e7068;--line:#d6ece4;--accent:#00a676;--accent-ink:#fff;
-  --g1:#00c389;--g2:#00897b;--hot:#ff4d4f;--glow:#00a67640;--hero-ink:#fff}
-@media (prefers-color-scheme:dark){
-  :root,[data-theme=hot]{--bg:#120c10;--card:#1e151b;--ink:#fbeff3;--muted:#b39aa6;--line:#3a2731;--accent:#ff4d7d;--glow:#ff2d6355}
-  [data-theme=neon]{--bg:#0d0b1a;--card:#18152c;--ink:#eeeaff;--muted:#a39dc6;--line:#2e2950;--accent:#9d6bff;--glow:#7b2ff766}
-  [data-theme=sun]{--bg:#121108;--card:#1d1b10;--ink:#fff8d6;--muted:#b3ab86;--line:#373218;--accent:#ffd60a;--accent-ink:#141414}
-  [data-theme=mint]{--bg:#08130f;--card:#12201b;--ink:#e6fff6;--muted:#93b3a7;--line:#22382f;--accent:#2fe0a8;--accent-ink:#06130e}}
-:root{--grad:linear-gradient(120deg,var(--g1),var(--g2))}
-body{font-family:"Cairo","Tajawal",system-ui,"Noto Sans Arabic",sans-serif}
-header{margin:calc(-12px - env(safe-area-inset-top,0px)) -16px 0;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 20px;
-  background:var(--grad);color:var(--hero-ink);border-radius:0 0 26px 26px;box-shadow:0 10px 28px var(--glow);position:relative;overflow:hidden}
-header:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:#ffffff22;top:-70px;inset-inline-end:-40px}
-header:before{content:"";position:absolute;width:90px;height:90px;border-radius:50%;background:#ffffff18;bottom:-40px;inset-inline-start:30%}
-.logo{font-size:28px;letter-spacing:-.5px;position:relative;z-index:1}
-.logo small{color:inherit;opacity:.85}
-form{margin-top:-2px;position:relative;z-index:1}
-#searchView form{margin-top:16px}
-input{border-radius:16px;border-width:1.5px;box-shadow:0 2px 10px #0000000d}
-input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--glow)}
-.go,.dref,.newver{background:var(--grad);color:var(--hero-ink);box-shadow:0 6px 18px var(--glow);border-radius:16px}
-.go:active,.dref:active{transform:scale(.97)}
-.bar i{background:var(--grad)}
-.p{color:var(--hot)}
-.save{color:var(--hot)}
-.pc{border:0;border-radius:20px;box-shadow:0 4px 18px #0000000f}
-.pc.r1{box-shadow:0 0 0 2px var(--accent),0 8px 22px var(--glow)}
-.row,.fr,.links a,.upd,.dd-btn{border-color:transparent;box-shadow:0 2px 12px #0000000c}
-.chips button{border-radius:999px;font-weight:600;padding:7px 14px;box-shadow:0 1px 4px #0000000a}
-.chips button.on,#d_range button.on,#al_min button.on,#al_st button.on,#al_h button.on,.seg button.on{background:var(--grad);border-color:transparent;color:var(--hero-ink);box-shadow:0 4px 12px var(--glow)}
-#d_range button.mega.on{background:#feee00;color:#1d1a16}
-.dt{font-size:24px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.dg{gap:12px}
-.dc{border:0;border-radius:18px;padding:8px;box-shadow:0 4px 16px #00000012;overflow:hidden;transition:transform .15s}
-.dc:active{transform:scale(.98)}
-.dc img{height:130px;border-radius:14px}
-.dc .off{background:linear-gradient(135deg,var(--hot),#ff8a00);font-size:14px;padding:3px 10px;border-radius:10px 4px 10px 4px;box-shadow:0 3px 10px #ff2d5540}
-.dc .off:before{content:"🔥 "}
-.dc .p{font-size:17px}
-.fav,.share{box-shadow:0 2px 8px #0000001f}
-.fav.on,.cnt,.dot{color:var(--hot)}.cnt,.dot{background:var(--hot);color:#fff}
-.nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));border-radius:24px;border:1px solid var(--line);
-  background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:6px;box-shadow:0 10px 30px #0000002a}
-.nav button{border-radius:18px;transition:background .2s}
-.nav button.on{color:var(--accent)}
-.nav button.on b{background:var(--grad);border-radius:14px;padding:0 14px;filter:none;box-shadow:0 4px 12px var(--glow)}
-.nav button.flash.on{color:var(--accent)}
-.sw input:checked+i{background:var(--grad)}
-.sheet>div{border-radius:26px 26px 0 0}
-[hidden]{display:none!important}
-.megab.flb{background:linear-gradient(120deg,#ff6a2b,#ff2d75);color:#fff}
-/* ===== 🖤 Black Friday + 11.11 section ===== */
-.frihero{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;border-radius:22px;padding:16px;margin:10px 0 8px;
-  background:linear-gradient(120deg,#0b0b0f,#2a1a00 55%,#b8860b);box-shadow:0 8px 24px #0000003a}
-.frihero b{display:block;font-size:20px}.frihero span{font-size:12.5px;opacity:.9}
-.frihero button{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:74px;min-height:56px;padding:6px 10px;border-radius:16px;border:0;background:#ffd60a;color:#111;font:inherit;font-size:12px;font-weight:800}
-.frihero button b{font-size:22px;line-height:1;display:inline-block}.frihero button:disabled b{animation:spin 1s linear infinite}
-.frihero button:disabled{opacity:.5}
-.fsec{margin-top:18px}
-.fsec h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:16px}
-.fsec h3 .cntb{font-size:12px;font-weight:800;background:#111;color:#ffd60a;border-radius:999px;padding:1px 9px}
-.fsec h3 a{margin-inline-start:auto;font-size:12.5px;font-weight:700;color:var(--accent);text-decoration:none;white-space:nowrap}
-.fsec .empty{padding:14px;font-size:13px;text-align:start;background:var(--card);border-radius:16px}
-.fsec .empty a{display:inline-block;margin:6px 6px 0 0;font-weight:700;color:var(--accent);text-decoration:none}
-.hscroll{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity;scrollbar-width:none}
-.hscroll::-webkit-scrollbar{display:none}
-.hscroll .dc{flex:none;width:158px;scroll-snap-align:start;content-visibility:visible}
-.hscroll .dc img,.hscroll .dc .noimg{height:112px}
-.fall{font:inherit;font-weight:800;font-size:13px;border:0;border-radius:12px;padding:8px 12px;background:var(--card);color:var(--accent);box-shadow:0 2px 8px #0000000d}
-.k1111{background:#e11d48!important;color:#fff!important}
-#bf_kind button.on{background:#111!important;color:#ffd60a;border-color:#111}
-.nav button#nav_fri.on b{background:linear-gradient(120deg,#0b0b0f,#b8860b)}
-.nav button{font-size:10.5px;min-width:0}.nav button span{white-space:nowrap}
-
-[dir=rtl] #q:placeholder-shown{direction:rtl;text-overflow:ellipsis}
-/* ===== home: Black Friday banner, recent searches, quick categories ===== */
-.bfhero{display:flex;align-items:center;gap:12px;width:100%;border:0;text-align:start;font:inherit;color:#fff;border-radius:20px;padding:14px 16px;margin:12px 0 4px;
-  background:linear-gradient(120deg,#0b0b0f,#2a1a00 55%,#b8860b);box-shadow:0 8px 24px #0000003a;position:relative;overflow:hidden}
-.bfhero:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,#ffffff22 50%,transparent 60%);background-size:250% 100%;animation:shim 2.6s linear infinite}
-.bfhero .e{font-size:34px;line-height:1}.bfhero b{display:block;font-size:17px}.bfhero span{font-size:12.5px;opacity:.85}
-.bfhero .n{margin-inline-start:auto;background:#ffd60a;color:#111;font-weight:900;border-radius:12px;padding:4px 10px;font-size:15px;white-space:nowrap;position:relative;z-index:1}
-.hsec{display:flex;align-items:center;justify-content:space-between;margin:16px 0 6px;font-weight:800;font-size:14px}
-.hsec button{border:0;background:none;color:var(--muted);font:inherit;font-size:12px}
-.recents{display:flex;gap:6px;flex-wrap:wrap}
-.recents button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.cats button{font:inherit;font-size:12px;font-weight:700;border:0;border-radius:16px;padding:10px 4px;background:var(--card);color:var(--ink);box-shadow:0 2px 10px #0000000d;display:flex;flex-direction:column;align-items:center;gap:4px}
-.cats button i{font-style:normal;font-size:24px;line-height:1}
-.cats button:active,.recents button:active{transform:scale(.96)}
-#topfab{position:fixed;z-index:6;inset-inline-end:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:0;
-  background:var(--grad,var(--accent));color:#fff;font-size:20px;font-weight:900;box-shadow:0 6px 18px #0000003a}
-.dc.skel{pointer-events:none;gap:8px}.dc.skel .sk1{width:100%;height:120px}.dc.skel .sk2{width:90%}.dc.skel .sk3{width:50%;margin:0}
-#d_more{display:block;width:100%;margin:14px 0 4px;font:inherit;font-weight:800;border:0;border-radius:14px;padding:12px;background:var(--card);color:var(--accent);box-shadow:0 2px 10px #0000000d}
-.dc{content-visibility:auto;contain-intrinsic-size:260px}
-.row{content-visibility:auto;contain-intrinsic-size:84px}
-
-.fresh{animation:freshin .6s ease-out}
-@keyframes freshin{from{opacity:0;transform:translateY(8px);box-shadow:0 0 0 2px var(--accent)}}
-#ph_lens.hot{background:var(--grad,var(--accent));color:#fff;border-color:transparent;animation:pulse 1.2s ease-in-out 3}
-#d_range button.beauty{border-color:#e91e8c}
-#d_range button.beauty.on{background:linear-gradient(120deg,#ff5fa2,#c2185b)!important;border-color:transparent;color:#fff}
-.live{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:12px;padding:8px 12px;margin:10px 0 4px}
-.dotlive{width:9px;height:9px;border-radius:50%;background:var(--accent);animation:pulse 1s ease-in-out infinite;flex:none}
-@keyframes pulse{50%{opacity:.25;transform:scale(.8)}}
-.pc.skel{pointer-events:none}
-.skel .sk1,.skel .sk2,.skel .sk3,.skel .sk4{border-radius:10px;background:linear-gradient(90deg,var(--line) 25%,color-mix(in srgb,var(--line) 40%,transparent) 50%,var(--line) 75%);background-size:200% 100%;animation:shim 1.2s linear infinite}
-.skel .sk1{width:64px;height:64px;flex:none}.skel .sk2{height:14px;width:85%}.skel .sk3{height:12px;width:45%;margin-top:8px}.skel .sk4{width:70px;height:20px;flex:none}
-@keyframes shim{to{background-position:-200% 0}}
-
-#d_range button.bf{border-color:#111;font-weight:800}
-#d_range button.bf.on{background:#111!important;border-color:#111;color:#fff}
-.megab.bfb{background:#111;color:#fff;margin-top:26px}
-.sfil{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
-.sfil button{flex:none;font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
-.sfil button.on{background:var(--grad,var(--accent));color:#fff;border-color:transparent}
-.offb{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--hot,#e0412f);border-radius:6px;padding:0 5px;margin-inline-start:4px}
-.bfx{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:#111;border-radius:6px;padding:0 5px;margin-inline-start:4px}
-
-#d_quick button.big{border-color:var(--accent);font-weight:800}
-.bigb{display:inline-block;font-size:11px;font-weight:800;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:6px;padding:0 5px}
-
-.cam{flex:none;width:50px;border:0;border-radius:16px;background:var(--card);font-size:22px;box-shadow:0 2px 10px #0000001a}
-.photo{display:flex;gap:12px;background:var(--card);border-radius:18px;padding:10px;margin:8px 0;box-shadow:0 2px 12px #0000000c}
-.photo img{width:84px;height:84px;object-fit:cover;border-radius:14px;flex:none;background:var(--line)}
-.ph_t{flex:1;min-width:0}.ph_chips{padding-top:6px;flex-wrap:wrap}
-.ph_b{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.ph_b .ib2{padding:6px 10px;font-size:13px}
-#camsheet .popb{display:flex;gap:8px;margin-top:14px}#camsheet .popb button{flex:1;padding:12px}
-
-.promo{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:18px;padding:10px;margin-top:10px;box-shadow:0 2px 12px #0000000c}
-.promo .pl{width:52px;height:52px;flex:none;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:24px}
-.promo .pl img{width:100%;height:100%;object-fit:contain}
-.promo .pt{flex:1;min-width:0}.promo .pt b{font-size:15px}
-.promo .pb{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:none}
-.pcode{font:inherit;font-weight:900;font-size:15px;letter-spacing:1px;border:2px dashed var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:12px;padding:6px 10px;min-width:88px}
-.pcode.ok{border-style:solid;background:#16a34a;border-color:#16a34a;color:#fff;letter-spacing:0}
-.popen{font-size:12.5px;text-align:center;text-decoration:none;color:var(--muted);font-weight:700}
-
-.qbox input{padding-left:14px;padding-right:14px}
-[dir=rtl] .qbox:not(.ltr) input{padding-left:44px}
-.qbox.ltr input,[dir=ltr] .qbox input{padding-right:44px}
-.qbox.ltr .qx{inset-inline-end:auto;right:6px;left:auto}
-[dir=ltr] .qbox:not(.ltr) .qx{right:6px;left:auto}
-.pop{position:fixed;inset:0;z-index:20;background:#0006;display:flex;align-items:center;justify-content:center;padding:24px;animation:popfade .2s}
-.popbox{background:var(--card);color:var(--ink);border-radius:22px;padding:20px 18px 16px;max-width:340px;width:100%;text-align:center;box-shadow:0 18px 50px #0005;animation:popin .25s cubic-bezier(.2,1.4,.4,1)}
-.popic{font-size:40px;line-height:1.1;margin-bottom:6px}
-.popbox b{display:block;font-size:18px;margin-bottom:4px}
-.popb{display:flex;gap:8px;margin-top:14px}.popb button{flex:1;padding:11px 10px}
-@keyframes popin{from{transform:scale(.85);opacity:0}}@keyframes popfade{from{opacity:0}}
-
-.cart{position:absolute;z-index:2;width:34px;height:34px;border-radius:50%;border:0;padding:0;font-size:16px;line-height:34px;
-  background:var(--grad,#ff2d63);color:#fff;box-shadow:0 2px 8px #0000002a}
-.dc .cart{top:82px;inset-inline-end:6px}
-.pc .cart{bottom:-10px;inset-inline-end:-6px}
-.row .cart{top:50%;transform:translateY(-50%);inset-inline-end:40px;width:30px;height:30px;line-height:30px;font-size:14px}
-.row:has(.cart){padding-inline-end:78px}
-.fr .cart{position:static;flex:none}
-
-.dc .off,.megab{z-index:2}
-.dt{font-size:21px;line-height:1.2;min-width:0}
-.dh .dref{padding:8px 12px;font-size:14px;min-height:42px;flex:none}
-.dh .dref b{font-size:19px}
-html,body{overflow-x:hidden}
+.links a{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ink);text-decoration:none;font-weight:500;font-size:14px}
+details{margin-top:16px}summary{cursor:pointer;color:var(--muted);font-size:14px;padding:8px 0}
+table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}td{padding:4px;border-bottom:1px solid var(--line)}
+.empty{color:var(--muted);text-align:center;margin:40px 0}
+.empty i[data-ic]{display:block;margin:0 auto 8px;color:var(--ink3)}
+/* settings sheet */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;z-index:9}
+.sheet.on{display:flex}.sheet>div{background:var(--bg);width:100%;border-radius:16px 16px 0 0;padding:20px 16px calc(28px + env(safe-area-inset-bottom,0px));max-height:85vh;overflow:auto}
+.sheet label{display:block;margin:16px 0 4px;font-weight:500;font-size:13px;color:var(--muted)}
+.sheet input{font-size:15px;width:100%}
 .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.themes button{font:inherit;font-size:12.5px;font-weight:700;border:2px solid transparent;border-radius:16px;padding:8px 4px;background:var(--card);color:var(--ink);box-shadow:0 2px 8px #0000000f;display:flex;flex-direction:column;align-items:center;gap:5px}
-.themes button i{display:block;width:100%;height:30px;border-radius:10px}
-.themes button.on{border-color:var(--accent)}
+.themes button{font:inherit;font-size:12px;font-weight:500;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px}
+.themes button i{display:block;width:24px;height:24px;border-radius:50%;margin:0}
+.themes button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+/* Black Friday + 11.11 */
+.frihero,.bfhero{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line);text-align:start;font:inherit;color:var(--ink);background:var(--card);border-radius:14px;padding:12px 16px;margin:12px 0 8px}
+.frihero b,.bfhero b{display:block;font-size:16px;font-weight:600}.frihero span,.bfhero span{font-size:13px;color:var(--muted)}
+.bfhero .e{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--ink);color:var(--bg);flex:none}
+.bfhero .e i[data-ic]{margin:0}
+.bfhero .n{margin-inline-start:auto;font:500 13px var(--mono);color:var(--acc-text);white-space:nowrap}
+.frihero{justify-content:space-between}
+.frihero button{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:72px;height:56px;justify-content:center;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:12px;font-weight:500}
+.frihero button b{font-size:18px;line-height:1;display:inline-block}.frihero button:disabled b{animation:spin 1s linear infinite}
+.frihero button:disabled{opacity:.5}
+.fsec{margin-top:24px}
+.fsec h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:15px}
+.fsec h3 .cntb{font:500 12px var(--mono);color:var(--muted)}
+.fsec h3 a{margin-inline-start:auto;font-size:13px;font-weight:500;color:var(--acc-text);text-decoration:none;white-space:nowrap}
+.fsec .empty{padding:16px;font-size:13px;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0}
+.fsec .empty a{display:inline-block;margin:8px 8px 0 0;font-weight:500;color:var(--acc-text);text-decoration:none}
+.hscroll{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 12px;scroll-snap-type:x proximity;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.hscroll .dc{flex:none;width:160px;scroll-snap-align:start;content-visibility:visible}
+.hscroll .dc img,.hscroll .dc .noimg{height:112px}
+.fall,#d_more{font:inherit;font-weight:500;font-size:14px;border:1px solid var(--line);border-radius:10px;height:40px;padding:0 12px;background:var(--card);color:var(--ink)}
+#d_more{display:block;width:100%;margin:16px 0 4px;height:44px}
+/* home */
+.hsec{display:flex;align-items:center;justify-content:space-between;margin:24px 0 8px;font-weight:500;font-size:13px;color:var(--muted)}
+.hsec button{border:0;background:none;color:var(--muted);font:inherit;font-size:12px}
+.recents{display:flex;gap:8px;flex-wrap:wrap}
+.recents button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;height:32px;padding:0 12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cats button{font:inherit;font-size:12px;font-weight:500;border:1px solid var(--line);border-radius:12px;height:72px;padding:8px 4px;background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:background-color .15s var(--ease)}
+.cats button i[data-ic]{margin:0;color:var(--muted)}
+.cats button:active,.recents button:active{background:var(--sunk)}
+#topfab{position:fixed;z-index:6;inset-inline-end:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+/* loading */
+.dc.skel{pointer-events:none;gap:8px}.dc.skel .sk1{width:100%;height:120px}.dc.skel .sk2{width:90%}.dc.skel .sk3{width:50%;margin:0}
+.pc.skel{pointer-events:none}
+.skel .sk1,.skel .sk2,.skel .sk3,.skel .sk4{border-radius:6px;background:var(--sunk)}
+.skel .sk1{width:64px;height:64px;flex:none}.skel .sk2{height:14px;width:85%}.skel .sk3{height:12px;width:45%;margin-top:8px}.skel .sk4{width:72px;height:20px;flex:none}
+.fresh{animation:freshin .3s var(--ease)}
+@keyframes freshin{from{opacity:0;transform:translateY(4px)}}
+#ph_lens.hot{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+.live{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:12px 0 4px}
+.dotlive{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.offb,.bfx,.bigb{display:inline-block;font:500 11px/18px var(--mono);border-radius:4px;padding:0 4px;margin-inline-start:4px}
+.offb{color:var(--acc-text);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.bfx{color:var(--bg);background:var(--ink)}.bfx i[data-ic]{margin:0;vertical-align:-4px}.bfx .ic{width:14px;height:14px}
+.bigb{color:var(--acc-text);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+/* photo search */
+.photo{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.photo img{width:84px;height:84px;object-fit:cover;border-radius:8px;flex:none;background:var(--sunk)}
+.ph_t{flex:1;min-width:0}.ph_chips{padding-top:8px;flex-wrap:wrap}
+.ph_b{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.ph_b .ib2{height:32px;padding:0 12px;font-size:13px}
+#camsheet .popb{display:flex;gap:8px;margin-top:16px}#camsheet .popb button{flex:1;height:44px}
+/* promo codes: the code is a torn ticket stub */
+.promo{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+.promo .pl{width:48px;height:48px;flex:none;border-radius:8px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--ink3)}
+.promo .pl img{width:100%;height:100%;object-fit:contain}.promo .pl i[data-ic]{margin:0}
+.promo .pt{flex:1;min-width:0}.promo .pt b{font-size:15px;font-weight:500}
+.promo .pb{display:flex;flex-direction:column;gap:8px;align-items:stretch;flex:none}
+.pcode{font:500 15px var(--mono);letter-spacing:.05em;border:1px dashed var(--ink3);color:var(--ink);background:var(--bg);border-radius:6px;height:36px;padding:0 12px;min-width:88px}
+.pcode.ok{border-style:solid;background:var(--ok);border-color:var(--ok);color:#fff;letter-spacing:0;font-family:var(--sans)}
+.popen{font-size:12px;text-align:center;text-decoration:none;color:var(--muted);font-weight:500}
+/* update pop-up */
+.pop{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;padding:16px;animation:popfade .2s var(--ease)}
+.popbox{background:var(--card);color:var(--ink);border-radius:16px;padding:20px;max-width:420px;width:100%;text-align:start;box-shadow:0 8px 24px rgba(0,0,0,.18);animation:popin .2s var(--ease)}
+.popic{display:none}
+.popbox b{display:block;font-size:17px;font-weight:600;margin-bottom:4px}
+.popb{display:flex;gap:8px;margin-top:16px}.popb button{flex:1;height:44px}
+@keyframes popin{from{transform:translateY(8px);opacity:0}}@keyframes popfade{from{opacity:0}}
+.go:focus-visible,.ib2:focus-visible,.nav button:focus-visible,.chips button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style>
+<script>
+/* Line icons from Lucide (ISC license, lucide.dev) */
+window.IC = {"camera": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" />", "gift": "<path d=\"M12 7v14\" /> <path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\" /> <path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\" /> <rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "mail": "<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\" /> <rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" />", "minus": "<path d=\"M5 12h14\" />", "search": "<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />", "send": "<path d=\"M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z\" /> <path d=\"M20.7 3.3 9.34 14.66\" />", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "share": "<path d=\"M12 2v13\" /> <path d=\"m16 6-4-4-4 4\" /> <path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\" />", "shopping-bag": "<path d=\"M16 10a4 4 0 0 1-8 0\" /> <path d=\"M3.103 6.034h17.794\" /> <path d=\"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z\" />", "shopping-cart": "<path d=\"m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18\" /> <path d=\"M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25\" /> <circle cx=\"18\" cy=\"20\" r=\"2\" /> <circle cx=\"8\" cy=\"20\" r=\"2\" />", "sparkle": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" />", "store": "<path d=\"M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5\" /> <path d=\"M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244\" /> <path d=\"M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05\" />", "tag": "<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\" /> <circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "ticket": "<path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\" /> <path d=\"M13 5v2\" /> <path d=\"M13 17v2\" /> <path d=\"M13 11v2\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "type": "<path d=\"M12 4v16\" /> <path d=\"M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2\" /> <path d=\"M9 20h6\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /> <path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "zap": "<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\" />", "heart": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" />", "badge-percent": "<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76\" /> <path d=\"m15 9-6 6\" /> <path d=\"M9 9h.01\" /> <path d=\"M15 15h.01\" />", "smartphone": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" />", "laptop": "<path d=\"M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z\" /> <path d=\"M20.054 15.987H3.946\" />", "tv": "<path d=\"m17 2-5 5-5-5\" /> <rect width=\"20\" height=\"15\" x=\"2\" y=\"7\" rx=\"2\" />", "headphones": "<path d=\"M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3\" />", "refrigerator": "<path d=\"M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z\" /> <path d=\"M5 10h14\" /> <path d=\"M15 7v6\" />", "washing-machine": "<path d=\"M3 6h3\" /> <path d=\"M17 6h.01\" /> <rect width=\"18\" height=\"20\" x=\"3\" y=\"2\" rx=\"2\" /> <circle cx=\"12\" cy=\"13\" r=\"5\" /> <path d=\"M12 18a2.5 2.5 0 0 0 0-5 2.5 2.5 0 0 1 0-5\" />", "air-vent": "<path d=\"M18 17.5a2.5 2.5 0 1 1-4 2.03V12\" /> <path d=\"M6 12H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\" /> <path d=\"M6 8h12\" /> <path d=\"M6.6 15.572A2 2 0 1 0 10 17v-5\" />", "cooking-pot": "<path d=\"M2 12h20\" /> <path d=\"M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\" /> <path d=\"m4 8 16-4\" /> <path d=\"m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8\" />", "watch": "<path d=\"M12 10v2.2l1.6 1\" /> <path d=\"m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05\" /> <path d=\"m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05\" /> <circle cx=\"12\" cy=\"12\" r=\"6\" />", "gamepad-2": "<line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\" /> <line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\" /> <line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\" /> <line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\" /> <path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5\" />", "footprints": "<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0\" /> <path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0\" /> <path d=\"M16 17h4\" /> <path d=\"M4 13h4\" />", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" />", "arrow-up": "<path d=\"m5 12 7-7 7 7\" /> <path d=\"M12 19V5\" />"};
+window.ic = function (n, cls) { return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (window.IC[n] || '') + '</svg>'; };
+(function () { function fill(root) { (root.querySelectorAll ? root : document).querySelectorAll('i[data-ic]:empty,[data-ic]:not(i):not([data-ic-done])').forEach(function (e) { if (e.tagName !== 'I') e.setAttribute('data-ic-done', '1'); e.insertAdjacentHTML('afterbegin', window.ic(e.dataset.ic)); }); }
+  function start() { fill(document); new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.matches && n.matches('i[data-ic]:empty')) n.insertAdjacentHTML('afterbegin', window.ic(n.dataset.ic)); fill(n); } }); }); }).observe(document.documentElement, { childList: true, subtree: true }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start(); })();
+</script>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="logo">🏷️ أرخص <small id="tag"></small></div>
+    <div class="logo">أرخص <small id="tag"></small></div>
   </header>
 
   <section id="searchView">
   <form id="f">
     <div class="qbox">
       <input id="q" type="search" dir="auto" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
-      <button type="button" class="qx" id="qx" aria-label="clear" hidden>✕</button>
+      <button type="button" class="qx" id="qx" aria-label="clear" hidden><i data-ic=x></i></button>
     </div>
-    <button type="button" class="cam" id="cam" aria-label="photo" hidden>📷</button>
+    <button type="button" class="cam" id="cam" aria-label="photo" hidden><i data-ic=camera></i></button>
     <button class="go" id="go"></button>
   </form>
   <div class="photo" id="photo" hidden>
     <img id="ph_img" alt="">
     <div class="ph_t"><b id="ph_title"></b><div class="muted" id="ph_msg"></div><div class="chips ph_chips" id="ph_q"></div>
-      <div class="ph_b"><button type="button" class="ib2" id="ph_lens"></button><button type="button" class="ib2" id="ph_again"></button><button type="button" class="ib2" id="ph_x">✕</button></div></div>
+      <div class="ph_b"><button type="button" class="ib2" id="ph_lens"></button><button type="button" class="ib2" id="ph_again"></button><button type="button" class="ib2" id="ph_x"><i data-ic=x></i></button></div></div>
   </div>
   <div class="sheet" id="camsheet"><div>
     <b id="cs_t" style="font-size:17px"></b><div class="muted" id="cs_d"></div>
@@ -348,7 +397,7 @@ html,body{overflow-x:hidden}
   </section>
 
   <section id="favView" hidden>
-    <div class="dh"><h2 class="dt">❤️ <span id="f_title"></span></h2></div>
+    <div class="dh"><h2 class="dt"><span id="f_title"></span></h2></div>
     <div class="muted" id="f_sub"></div>
     <div id="f_out"></div>
   </section>
@@ -366,7 +415,7 @@ html,body{overflow-x:hidden}
   </section>
 
   <section id="promoView" hidden>
-    <div class="dh"><h2 class="dt">🎟️ <span id="p_title"></span></h2>
+    <div class="dh"><h2 class="dt"><span id="p_title"></span></h2>
       <button class="dref" id="p_refresh"><b>↻</b></button></div>
     <div class="muted" id="p_sub"></div>
     <div class="chips" id="p_stores"></div>
@@ -377,9 +426,9 @@ html,body{overflow-x:hidden}
 
   <section id="dealsView" hidden>
     <div class="dh">
-      <h2 class="dt"><span class="bolt">⚡</span> <span id="d_title"></span></h2>
+      <h2 class="dt"><span id="d_title"></span></h2>
       <div style="display:flex;gap:8px">
-        <button class="dref wa" id="d_wa" aria-label="WhatsApp"><b>📤</b><span id="d_wa_l"></span></button>
+        <button class="dref wa" id="d_wa" aria-label="WhatsApp"><b><i data-ic=share></i></b><span id="d_wa_l"></span></button>
         <button class="dref" id="d_refresh"><b>↻</b><span id="d_ref_l"></span></button>
       </div>
     </div>
@@ -400,17 +449,17 @@ html,body{overflow-x:hidden}
 </div>
 
 <div class="pop" id="updpop" hidden><div class="popbox">
-  <div class="popic">🎁</div><b id="up_t"></b><div class="muted" id="up_d"></div>
+  <div class="popic"><i data-ic=gift></i></div><b id="up_t"></b><div class="muted" id="up_d"></div>
   <div class="popb"><button class="go" id="up_go"></button><button class="ib2" id="up_later"></button></div>
 </div></div>
 <button type="button" id="topfab" aria-label="top" hidden>↑</button>
 <nav class="nav">
-  <button id="nav_search" class="on"><b>🔍</b><span id="l_search"></span></button>
-  <button id="nav_fri" hidden><b>🖤</b><span id="l_fri"></span></button>
-  <button id="nav_deals" class="flash"><b>⚡</b><span id="l_deals"></span></button>
-  <button id="nav_promo"><b>🎟️</b><span id="l_promo"></span></button>
-  <button id="nav_fav"><b>❤️<i class="cnt" id="favcnt" hidden></i></b><span id="l_fav"></span></button>
-  <button id="gear" aria-label="settings"><b>⚙️<i class="dot" id="dot" hidden></i></b><span id="l_gear"></span></button>
+  <button id="nav_search" class="on"><b><i data-ic=search></i></b><span id="l_search"></span></button>
+  <button id="nav_fri" hidden><b><i data-ic=badge-percent></i></b><span id="l_fri"></span></button>
+  <button id="nav_deals" class="flash"><b><i data-ic=zap></i></b><span id="l_deals"></span></button>
+  <button id="nav_promo"><b><i data-ic=ticket></i></b><span id="l_promo"></span></button>
+  <button id="nav_fav"><b><i data-ic=heart></i><i class="cnt" id="favcnt" hidden></i></b><span id="l_fav"></span></button>
+  <button id="gear" aria-label="settings"><b><i data-ic=settings></i><i class="dot" id="dot" hidden></i></b><span id="l_gear"></span></button>
 </nav>
 
 <div class="sheet" id="sheet"><div>
@@ -438,7 +487,7 @@ html,body{overflow-x:hidden}
       <div class="al-l" id="al_h_l"></div><div class="chips" id="al_h"></div>
       <div class="al-l" id="al_to_l"></div>
       <label class="dd-row"><input type="checkbox" id="al_notify"> <span id="al_notify_l"></span></label>
-      <button type="button" class="dd-row lockrow" id="tg_lock"><span>🔒</span><span id="tg_lock_l"></span></button>
+      <button type="button" class="dd-row lockrow" id="tg_lock"><span><i data-ic=lock></i></span><span id="tg_lock_l"></span></button>
       <div class="lockbox" id="tg_pin_box" hidden>
         <div class="muted" id="tg_pin_msg"></div>
         <input id="tg_pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" dir="ltr">
@@ -446,7 +495,7 @@ html,body{overflow-x:hidden}
       </div>
       <div id="tg_sec" hidden>
       <label class="dd-row"><input type="checkbox" id="tg_on"> <span id="tg_on_l"></span>
-        <button type="button" class="ib2 relock" id="tg_relock">🔒</button></label>
+        <button type="button" class="ib2 relock" id="tg_relock"><i data-ic=lock></i></button></label>
       <div id="tg_box" hidden>
         <ol class="muted tg-steps" id="tg_steps"></ol>
         <input id="tg_token" placeholder="123456789:AA…  (bot token)" autocomplete="off" spellcheck="false" dir="ltr">
@@ -466,10 +515,10 @@ html,body{overflow-x:hidden}
   <div class="seg" id="langseg"><button id="lang_ar" data-l="ar">عربي</button><button id="lang_en" data-l="en">English</button></div>
   <label id="s_theme"></label>
   <div class="themes" id="themes">
-    <button data-th="hot"><i style="background:linear-gradient(120deg,#ff6a2b,#ff2d75)"></i><span>🔥 Hot</span></button>
-    <button data-th="neon"><i style="background:linear-gradient(120deg,#7b2ff7,#00b4ff)"></i><span>💜 Neon</span></button>
-    <button data-th="sun"><i style="background:linear-gradient(120deg,#ffd60a,#ffb100)"></i><span>🟡 Sun</span></button>
-    <button data-th="mint"><i style="background:linear-gradient(120deg,#00c389,#00897b)"></i><span>🌿 Mint</span></button>
+    <button data-th="hot"><i style="background:#c8372d"></i><span>Hot</span></button>
+    <button data-th="neon"><i style="background:#3a3f9a"></i><span>Neon</span></button>
+    <button data-th="sun"><i style="background:#d9a400"></i><span>Sun</span></button>
+    <button data-th="mint"><i style="background:#1f7a55"></i><span>Mint</span></button>
   </div>
   <label for="serp">SerpAPI key</label>
   <input id="serp" placeholder="optional" autocomplete="off">
@@ -504,41 +553,41 @@ const readConfig = async (name) => (N ? N.readConfig(name) : (await fetch(name))
 // ---------- text ----------
 const T = {
   ar: { tag: "أرخص سعر في مصر", go: "ابحث", ph: "اكتب المنتج… مثال: ايفون 15 برو", hint: "نبحث في المتاجر المصرية بالعربي والإنجليزي ونجيب لك أرخص 3",
-    top: "🏆 أرخص 3 أسعار", all: "كل العروض ({n})", fb: "📘 فيسبوك والمستعمل", searched: "بحثنا عن:", none: "مفيش نتائج مطابقة لسه…",
-    noneDone: "مفيش نتائج مطابقة. جرّب اسم أدق.", src: "حالة المتاجر", langLbl: "🌐 اللغة", themeLbl: "🎨 شكل التطبيق", autoUpd: "🤫 تحديث تلقائي صامت", autoUpdD: "يدوّر على نسخة جديدة كل يوم وينزّلها ويثبّتها لوحده على الواي فاي. أول مرة أندرويد هيطلب موافقة واحدة، وبعدها من غير أسئلة (أندرويد 12+).", storesHint: "آخر بحث: عدد النتائج من كل متجر", navSearch: "بحث", navStatus: "المتاجر", navGear: "الإعدادات", acc: "إكسسوار؟", cheap: "سعر مريب", rMega: "🟡 ميجا ديلز نون", rHot: "🔥 فلاش سيل + 70%+", rFlash: "⚡ كل الفلاش سيل", flashShort: "فلاش", rBf: "🖤 بلاك فرايداي", bfShort: "الجمعة", bfNone: "🖤 عروض الجمعة البيضاء/الصفراء/السوداء لسه ما بدأتش في المتاجر — هتظهر هنا لوحدها أول ما تبدأ (عادةً من ~20 نوفمبر). اضغط ↻ للتحديث.", sAll: "الكل", liveHdr: "بندوّر… {done}/{all} متجر ردّ · لقينا {n} عرض من {s} متجر", liveMore: "⏳ بتتحدّث لحد ما الباقي يرد", sExact: "✓ مطابق بس", sDisc: "🏷️ عليه خصم", sBig: "🏪 أمازون/نون/جوميا", sCheap: "⬇️ الأرخص", sPct: "🔥 أكبر خصم", sNone: "مفيش نتايج بالفلتر ده — جرّب فلتر تاني", rElec: "📱 عروض الإلكترونيات", rBeauty: "💄 كوزماتكس وتجميل", mega: "ميجا", rAll: "كل الخصومات", r30: "30%+", r5070: "🔥 50–70%", r70: "70%+", rNone: "مفيش عروض في النطاق ده — جرّب نطاق تاني", alTitle: "🔔 تنبيهات الخصومات الكبيرة", alDesc: "إشعار على الموبايل لما يظهر خصم كبير جديد — حتى والتطبيق مقفول",
-    alMin: "أقل خصم", alStores: "المتاجر", alMega: "🟡 ميجا ديلز نون كمان", alEvery: "افحص كل", alHours: "{h} ساعة", alTest: "🔍 افحص دلوقتي",
+    top: "أرخص 3 أسعار", all: "كل العروض ({n})", fb: "فيسبوك والمستعمل", searched: "بحثنا عن:", none: "مفيش نتائج مطابقة لسه…",
+    noneDone: "مفيش نتائج مطابقة. جرّب اسم أدق.", src: "حالة المتاجر", langLbl: "اللغة", themeLbl: "شكل التطبيق", autoUpd: "تحديث تلقائي صامت", autoUpdD: "يدوّر على نسخة جديدة كل يوم وينزّلها ويثبّتها لوحده على الواي فاي. أول مرة أندرويد هيطلب موافقة واحدة، وبعدها من غير أسئلة (أندرويد 12+).", storesHint: "آخر بحث: عدد النتائج من كل متجر", navSearch: "بحث", navStatus: "المتاجر", navGear: "الإعدادات", acc: "إكسسوار؟", cheap: "سعر مريب", rMega: "ميجا ديلز نون", rHot: "فلاش سيل + 70%+", rFlash: "كل الفلاش سيل", flashShort: "فلاش", rBf: "بلاك فرايداي", bfShort: "الجمعة", bfNone: "عروض الجمعة البيضاء/الصفراء/السوداء لسه ما بدأتش في المتاجر — هتظهر هنا لوحدها أول ما تبدأ (عادةً من ~20 نوفمبر). اضغط ↻ للتحديث.", sAll: "الكل", liveHdr: "بندوّر… {done}/{all} متجر ردّ · لقينا {n} عرض من {s} متجر", liveMore: "بتتحدّث لحد ما الباقي يرد", sExact: "✓ مطابق بس", sDisc: "عليه خصم", sBig: "أمازون/نون/جوميا", sCheap: "الأرخص", sPct: "أكبر خصم", sNone: "مفيش نتايج بالفلتر ده — جرّب فلتر تاني", rElec: "عروض الإلكترونيات", rBeauty: "كوزماتكس وتجميل", mega: "ميجا", rAll: "كل الخصومات", r30: "30%+", r5070: "50–70%", r70: "70%+", rNone: "مفيش عروض في النطاق ده — جرّب نطاق تاني", alTitle: "تنبيهات الخصومات الكبيرة", alDesc: "إشعار على الموبايل لما يظهر خصم كبير جديد — حتى والتطبيق مقفول",
+    alMin: "أقل خصم", alStores: "المتاجر", alMega: "ميجا ديلز نون كمان", alEvery: "افحص كل", alHours: "{h} ساعة", alTest: "افحص دلوقتي",
     alTesting: "جاري الفحص في الخلفية… هيوصلك إشعار لو فيه جديد", alLast: "آخر فحص {t}: {f} عرض، {n} جديد", alErr: "آخر فحص {t}: فشل ({e})",
-    alNever: "لسه مفيش فحص", alTo: "ابعت العروض الجديدة على", alNotify: "🔔 إشعار على الموبايل", tgOn: "✈️ جروب تليجرام (تلقائي بالكامل)",
-    tgSteps: ["في تليجرام افتح @BotFather واكتب /newbot — هيديك Token", "الصق الـ Token هنا", "اضغط «➕ ضيف البوت لجروبي» واختار الجروب — التطبيق هيلاقيه لوحده"],
-    tgLock: "✈️ إعدادات تليجرام (مقفولة)", pinNew: "اختار رقم سري (4–8 أرقام) لإعدادات تليجرام", pinAgain: "اكتب الرقم السري تاني للتأكيد",
-    pinEnter: "اكتب الرقم السري", pinWrong: "❌ الرقم السري غلط", pinMismatch: "❌ الرقمين مش زي بعض — ابدأ تاني", pinShort: "❌ لازم 4 أرقام على الأقل",
-    pinOk: "فتح", pinCancel: "إلغاء", tgAdd: "➕ ضيف البوت لجروبي", tgPrivate: "الشات الخاص",
-    tgStepsBuiltIn: ["البوت @ToffahaBot متركّب في التطبيق — مش محتاج Token", "اضغط «➕ ضيف البوت لجروبي» واختار الجروب", "أو اضغط «دوّر على جروبي» واختار الشات الخاص عشان توصلك العروض لوحدك"], tgWaiting: "⏳ مستني… اختار الجروب في تليجرام وارجع هنا (أو اكتب /arkhas في الجروب)", tgBot: "🤖 البوت: @{u}",
-    tgBadTok: "⚠️ الـ Token غلط — انسخه تاني من @BotFather", tgTimeout: "لسه مش لاقي الجروب — اكتب /arkhas في الجروب واضغط «دوّر على جروبي»",
-    tgFind: "🔎 دوّر على جروبي", tgTest: "✉️ ابعت رسالة تجربة", tgNoChats: "مش لاقي الجروب — اكتب /arkhas في الجروب (البوت مش بيشوف الرسايل العادية) وحاول تاني",
-    tgPicked: "✓ هيبعت لـ «{t}»", tgOk: "✓ الرسالة وصلت للجروب", tgErr: "⚠️ تليجرام: {e}", tgTestText: "✅ أرخص متوصل — العروض الكبيرة هتوصل هنا تلقائي",
-    tgSent: " · تليجرام: {n} اتبعت", tgFail: " · تليجرام فشل: {e}", alNever: "لسه مفيش فحص", alPerm: "⚠️ اسمح بالإشعارات للتطبيق من إعدادات الموبايل", navFav: "المفضلة", navPromo: "أكواد", navFri: "الجمعة", friTitle: "🖤 الجمعة · ⚡ فلاش سيل · 💥 70%+", friCount: "{n} عرض من {s} متجر", friDays: "⏳ باقي {d} يوم على الجمعة 27 نوفمبر", friToday: "🔥 النهارده البلاك فرايداي!", friAll: "الكل", friBf: "🖤 الجمعة (بيضاء/صفراء/سوداء)", fri1111: "1️⃣1️⃣ 11.11", friLoading: "⏳ بنجيب صفحات العروض من المتاجر… ({done}/{all})", friUpdated: "اتحدّثت {t} · بتتحدّث لوحدها كل ساعة", friOpen: "🔗 صفحة العرض", friNoneStore: "لسه مفيش منتجات مقروءة من {s}. افتح صفحة العرض مباشرة:", friNone: "لسه مفيش عروض مقروءة. اضغط ↻ أو افتح صفحات المتاجر:", friMore: "عرض الكل ({n})", friLess: "عرض أقل", hRecent: "🕘 بحثت عنه قبل كده", hClear: "مسح", hCats: "🧭 دوّر بسرعة", bfHero: "عروض بلاك فرايداي", bfHeroSub: "الجمعة البيضاء · الصفراء · السوداء من كل المتاجر", bfHeroN: "{n} عرض", bfHeroGo: "شوف العروض", dealsUpdating: "⏳ بنحدّث العروض في الخلفية… ({done}/{all})", more: "⬇️ عرض المزيد ({n})", bigOnly: "🏬 بيع المتجر نفسه بس", bigBadge: "🏬 بيع المتجر", bigFinding: "⏳ بندوّر على فلتر «بيع المتجر» في أمازون ونون وجوميا…", bigNote: "✅ = بيع المتجر نفسه · ⚠️ = شحن المتجر (مش لاقيين فلتر البيع) · ❌ = مش لاقيين", phCam: "📸 صوّر", phGal: "🖼️ من المعرض", phSheetT: "📷 دوّر بالصورة", phSheetD: "صوّر المنتج أو الباركود أو العلبة — التطبيق بيقرا الاسم والموديل ويدوّر على أرخص سعر.", phReading: "⏳ بنقرا الصورة…", phTitle: "📷 دوّرنا بالصورة", phPick: "مش هو؟ اختار كلمة تانية أو عدّل البحث:", phNone: "معرفناش المنتج من الصورة 😕 — جرّب صورة أوضح للاسم/الموديل أو الباركود، أو افتحها في Google Lens.", phLens: "🔎 Google Lens", phLensing: "🔎 بندوّر بالصورة نفسها في Google Lens…", phPickLens: "🔎 = من الصورة نفسها · 🔤 = من الكلام المكتوب. اختار الأنسب:", phLensCheck: "Google عايز يتأكد إنك مش روبوت — أكّد في الصفحة اللي فتحت، وبعدين اضغط «🛒 قارن الأسعار»", phLensOpen: "فتحنالك نتايج Google Lens للصورة — اختار المنتج واضغط «🛒 قارن الأسعار» فوق", phAgain: "📷 صورة تانية", phBarcode: "🏷️ باركود {c}", phErr: "تعذّر قراءة الصورة: {e}", promoTitle: "أكواد الخصم", promoQ: "🔎 دوّر على متجر…", promoSub: "{n} كود من {s} متجر — اتحدّثت {t}", promoNone: "مفيش أكواد دلوقتي — اضغط ↻", promoCopy: "📋 انسخ", promoCopied: "✅ اتنسخ", promoOpen: "🛒 المتجر", promoExp: "ينتهي {d}", promoUsed: "استُخدم {n} مرة", promoAll: "الكل", promoNote: "الأكواد بتتجمّع كل يوم من مواقع الكوبونات المصرية (يجني). جرّب الكود عند الدفع — بعض الأكواد للعملاء الجدد بس.", promoErr: "تعذّر تحميل الأكواد", favTitle: "المفضلة", favSub: "{n} منتج محفوظ — السعر وقت الحفظ", favEmpty: "اضغط ♥ على أي منتج عشان يتحفظ هنا", savedOn: "اتحفظ {d}", favAdded: "اتضاف للمفضلة ❤️", favRemoved: "اتشال من المفضلة", refresh: "تحديث", waBtn: "واتساب", waHead: "🔥 عروض أرخص — {d}", waInstead: "بدل", waMore: "📲 من تطبيق أرخص", refresh: "تحديث", ddAll: "كل المتاجر", ddSome: "{n} متاجر مختارة", ddOne: "{s}", selAll: "تحديد الكل", selNone: "إلغاء الكل", navDeals: "عروض", dealsTitle: "عروض فلاش", dealsSub: "أكبر الخصومات من أشهر {n} مواقع في مصر — اتحدّثت {t}", dealsLoading: "جاري جلب العروض من {done}/{all} موقع…", dealsNone: "مفيش عروض دلوقتي — اضغط ↻", sortPct: "أكبر خصم", sortPrice: "الأرخص", sortSave: "أكبر توفير", allStores: "الكل", justNow: "الآن", minAgo: "من {m} دقيقة", banner: "🎉 نسخة جديدة {v} — اضغط للتحديث", openRel: "⬇️ تنزيل {v} من GitHub", relNote: "هتتفتح صفحة التنزيل — نزّل الملف وافتحه للتثبيت. بعد كده التحديث هيكون من جوه التطبيق", upd: "🔄 التحديثات", cur: "نسختك {v}", check: "تحقق من التحديث", checking: "جاري التحقق…", latest: "عندك أحدث نسخة ✓",
-    newVer: "نسخة جديدة {v} متاحة ({mb} ميجا)", popT: "تحديث جديد {v} 🎉", popD: "نسخة أحدث من أرخص جاهزة — حدّث دلوقتي عشان تاخد آخر المميزات.", popGo: "⬇️ حدّث الآن", popLater: "بعدين", install: "⬇️ تنزيل وتثبيت {v}", downloading: "جاري التنزيل… {p}%", installing: "افتح شاشة التثبيت واضغط تثبيت",
+    alNever: "لسه مفيش فحص", alTo: "ابعت العروض الجديدة على", alNotify: "إشعار على الموبايل", tgOn: "جروب تليجرام (تلقائي بالكامل)",
+    tgSteps: ["في تليجرام افتح @BotFather واكتب /newbot — هيديك Token", "الصق الـ Token هنا", "اضغط «ضيف البوت لجروبي» واختار الجروب — التطبيق هيلاقيه لوحده"],
+    tgLock: "إعدادات تليجرام (مقفولة)", pinNew: "اختار رقم سري (4–8 أرقام) لإعدادات تليجرام", pinAgain: "اكتب الرقم السري تاني للتأكيد",
+    pinEnter: "اكتب الرقم السري", pinWrong: "الرقم السري غلط", pinMismatch: "الرقمين مش زي بعض — ابدأ تاني", pinShort: "لازم 4 أرقام على الأقل",
+    pinOk: "فتح", pinCancel: "إلغاء", tgAdd: "ضيف البوت لجروبي", tgPrivate: "الشات الخاص",
+    tgStepsBuiltIn: ["البوت @ToffahaBot متركّب في التطبيق — مش محتاج Token", "اضغط «ضيف البوت لجروبي» واختار الجروب", "أو اضغط «دوّر على جروبي» واختار الشات الخاص عشان توصلك العروض لوحدك"], tgWaiting: "مستني… اختار الجروب في تليجرام وارجع هنا (أو اكتب /arkhas في الجروب)", tgBot: "البوت: @{u}",
+    tgBadTok: "الـ Token غلط — انسخه تاني من @BotFather", tgTimeout: "لسه مش لاقي الجروب — اكتب /arkhas في الجروب واضغط «دوّر على جروبي»",
+    tgFind: "دوّر على جروبي", tgTest: "ابعت رسالة تجربة", tgNoChats: "مش لاقي الجروب — اكتب /arkhas في الجروب (البوت مش بيشوف الرسايل العادية) وحاول تاني",
+    tgPicked: "✓ هيبعت لـ «{t}»", tgOk: "✓ الرسالة وصلت للجروب", tgErr: "تليجرام: {e}", tgTestText: "✅ أرخص متوصل — العروض الكبيرة هتوصل هنا تلقائي",
+    tgSent: " · تليجرام: {n} اتبعت", tgFail: " · تليجرام فشل: {e}", alNever: "لسه مفيش فحص", alPerm: "اسمح بالإشعارات للتطبيق من إعدادات الموبايل", navFav: "المفضلة", navPromo: "أكواد", navFri: "الجمعة", friTitle: "الجمعة · فلاش سيل · 70%+", friCount: "{n} عرض من {s} متجر", friDays: "باقي {d} يوم على الجمعة 27 نوفمبر", friToday: "النهارده البلاك فرايداي!", friAll: "الكل", friBf: "الجمعة (بيضاء/صفراء/سوداء)", fri1111: "1️⃣1️⃣ 11.11", friLoading: "بنجيب صفحات العروض من المتاجر… ({done}/{all})", friUpdated: "اتحدّثت {t} · بتتحدّث لوحدها كل ساعة", friOpen: "صفحة العرض", friNoneStore: "لسه مفيش منتجات مقروءة من {s}. افتح صفحة العرض مباشرة:", friNone: "لسه مفيش عروض مقروءة. اضغط ↻ أو افتح صفحات المتاجر:", friMore: "عرض الكل ({n})", friLess: "عرض أقل", hRecent: "بحثت عنه قبل كده", hClear: "مسح", hCats: "دوّر بسرعة", bfHero: "عروض بلاك فرايداي", bfHeroSub: "الجمعة البيضاء · الصفراء · السوداء من كل المتاجر", bfHeroN: "{n} عرض", bfHeroGo: "شوف العروض", dealsUpdating: "بنحدّث العروض في الخلفية… ({done}/{all})", more: "عرض المزيد ({n})", bigOnly: "بيع المتجر نفسه بس", bigBadge: "بيع المتجر", bigFinding: "بندوّر على فلتر «بيع المتجر» في أمازون ونون وجوميا…", bigNote: "= بيع المتجر نفسه · = شحن المتجر (مش لاقيين فلتر البيع) · = مش لاقيين", phCam: "صوّر", phGal: "من المعرض", phSheetT: "دوّر بالصورة", phSheetD: "صوّر المنتج أو الباركود أو العلبة — التطبيق بيقرا الاسم والموديل ويدوّر على أرخص سعر.", phReading: "بنقرا الصورة…", phTitle: "دوّرنا بالصورة", phPick: "مش هو؟ اختار كلمة تانية أو عدّل البحث:", phNone: "معرفناش المنتج من الصورة — جرّب صورة أوضح للاسم/الموديل أو الباركود، أو افتحها في Google Lens.", phLens: "Google Lens", phLensing: "بندوّر بالصورة نفسها في Google Lens…", phPickLens: "= من الصورة نفسها · = من الكلام المكتوب. اختار الأنسب:", phLensCheck: "Google عايز يتأكد إنك مش روبوت — أكّد في الصفحة اللي فتحت، وبعدين اضغط «قارن الأسعار»", phLensOpen: "فتحنالك نتايج Google Lens للصورة — اختار المنتج واضغط «قارن الأسعار» فوق", phAgain: "صورة تانية", phBarcode: "باركود {c}", phErr: "تعذّر قراءة الصورة: {e}", promoTitle: "أكواد الخصم", promoQ: "دوّر على متجر…", promoSub: "{n} كود من {s} متجر — اتحدّثت {t}", promoNone: "مفيش أكواد دلوقتي — اضغط ↻", promoCopy: "انسخ", promoCopied: "اتنسخ", promoOpen: "المتجر", promoExp: "ينتهي {d}", promoUsed: "استُخدم {n} مرة", promoAll: "الكل", promoNote: "الأكواد بتتجمّع كل يوم من مواقع الكوبونات المصرية (يجني). جرّب الكود عند الدفع — بعض الأكواد للعملاء الجدد بس.", promoErr: "تعذّر تحميل الأكواد", favTitle: "المفضلة", favSub: "{n} منتج محفوظ — السعر وقت الحفظ", favEmpty: "اضغط على أي منتج عشان يتحفظ هنا", savedOn: "اتحفظ {d}", favAdded: "اتضاف للمفضلة ", favRemoved: "اتشال من المفضلة", refresh: "تحديث", waBtn: "واتساب", waHead: "🔥 عروض أرخص — {d}", waInstead: "بدل", waMore: "📲 من تطبيق أرخص", refresh: "تحديث", ddAll: "كل المتاجر", ddSome: "{n} متاجر مختارة", ddOne: "{s}", selAll: "تحديد الكل", selNone: "إلغاء الكل", navDeals: "عروض", dealsTitle: "عروض فلاش", dealsSub: "أكبر الخصومات من أشهر {n} مواقع في مصر — اتحدّثت {t}", dealsLoading: "جاري جلب العروض من {done}/{all} موقع…", dealsNone: "مفيش عروض دلوقتي — اضغط ↻", sortPct: "أكبر خصم", sortPrice: "الأرخص", sortSave: "أكبر توفير", allStores: "الكل", justNow: "الآن", minAgo: "من {m} دقيقة", banner: "نسخة جديدة {v} — اضغط للتحديث", openRel: "تنزيل {v} من GitHub", relNote: "هتتفتح صفحة التنزيل — نزّل الملف وافتحه للتثبيت. بعد كده التحديث هيكون من جوه التطبيق", upd: "التحديثات", cur: "نسختك {v}", check: "تحقق من التحديث", checking: "جاري التحقق…", latest: "عندك أحدث نسخة ✓",
+    newVer: "نسخة جديدة {v} متاحة ({mb} ميجا)", popT: "تحديث جديد {v} ", popD: "نسخة أحدث من أرخص جاهزة — حدّث دلوقتي عشان تاخد آخر المميزات.", popGo: "حدّث الآن", popLater: "بعدين", install: "تنزيل وتثبيت {v}", downloading: "جاري التنزيل… {p}%", installing: "افتح شاشة التثبيت واضغط تثبيت",
     perm: "اسمح لـ أرخص بتثبيت التحديثات (فتحنا لك الإعداد) ثم ارجع واضغط تثبيت تاني", webBtn: "تحديث قائمة المتاجر", webSame: "قائمة المتاجر محدّثة ✓",
     webChanged: "تم تحديث المتاجر — جاري إعادة التحميل…", updErr: "تعذّر: {e}", exact: "✓ مطابق", similar: "≈ مشابه", other: "موديل مختلف", fewExact: "لقينا {n} بس مطابقين تمامًا — الباقي مشابه", egp: "ج.م", save: "وفّر {n}",
     searching: "جاري البحث في {done}/{all} متجر…", settings: "الإعدادات", serpNote: "اختياري: يضيف جوجل شوبينج (مئات المتاجر). مفتاح مجاني من serpapi.com",
     city: "مدينة فيسبوك ماركت بليس", stores: "المتاجر", saveBtn: "حفظ", ver: "نسخة", hidden: "تم إخفاء {n} نتيجة غير مطابقة" },
   en: { tag: "Best price in Egypt", go: "Search", ph: "Product… e.g. iphone 15 pro", hint: "Searching Egyptian stores in Arabic & English — top 3 cheapest",
-    top: "🏆 Top 3 prices", all: "All offers ({n})", fb: "📘 Facebook & used", searched: "Searched:", none: "No matches yet…",
-    noneDone: "No matching results. Try a more specific name.", src: "Store status", langLbl: "🌐 Language", themeLbl: "🎨 App theme", autoUpd: "🤫 Silent auto-update", autoUpdD: "Checks every day and installs new versions by itself on Wi-Fi. Android asks once the first time, then no more prompts (Android 12+).", storesHint: "Last search: results per store", navSearch: "Search", navStatus: "Stores", navGear: "Settings", acc: "accessory?", cheap: "suspicious price", rMega: "🟡 Noon Mega Deals", rHot: "🔥 Flash sales + 70%+", rFlash: "⚡ All flash sales", flashShort: "Flash", rBf: "🖤 Black Friday", bfShort: "Friday", bfNone: "🖤 White / Yellow / Black Friday hasn't started in the stores yet — the deals appear here by themselves once it does (usually from ~20 Nov). Tap ↻ to refresh.", sAll: "All", liveHdr: "Searching… {done}/{all} stores answered · {n} offers from {s} stores so far", liveMore: "⏳ updating as more stores answer", sExact: "✓ Exact only", sDisc: "🏷️ Discounted", sBig: "🏪 Amazon/noon/Jumia", sCheap: "⬇️ Cheapest", sPct: "🔥 Biggest discount", sNone: "No results with this filter — try another", rElec: "📱 Electronics offers", rBeauty: "💄 Cosmetics & beauty", mega: "MEGA", rAll: "All discounts", r30: "30%+", r5070: "🔥 50–70%", r70: "70%+", rNone: "No deals in this range — try another one", alTitle: "🔔 Big discount alerts", alDesc: "Phone notification when a new big discount appears — even with the app closed",
-    alMin: "Minimum discount", alStores: "Stores", alMega: "🟡 Noon Mega Deals too", alEvery: "Check every", alHours: "{h} h", alTest: "🔍 Check now",
+    top: "Top 3 prices", all: "All offers ({n})", fb: "Facebook & used", searched: "Searched:", none: "No matches yet…",
+    noneDone: "No matching results. Try a more specific name.", src: "Store status", langLbl: "Language", themeLbl: "App theme", autoUpd: "Silent auto-update", autoUpdD: "Checks every day and installs new versions by itself on Wi-Fi. Android asks once the first time, then no more prompts (Android 12+).", storesHint: "Last search: results per store", navSearch: "Search", navStatus: "Stores", navGear: "Settings", acc: "accessory?", cheap: "suspicious price", rMega: "Noon Mega Deals", rHot: "Flash sales + 70%+", rFlash: "All flash sales", flashShort: "Flash", rBf: "Black Friday", bfShort: "Friday", bfNone: "White / Yellow / Black Friday hasn't started in the stores yet — the deals appear here by themselves once it does (usually from ~20 Nov). Tap ↻ to refresh.", sAll: "All", liveHdr: "Searching… {done}/{all} stores answered · {n} offers from {s} stores so far", liveMore: "updating as more stores answer", sExact: "✓ Exact only", sDisc: "Discounted", sBig: "Amazon/noon/Jumia", sCheap: "Cheapest", sPct: "Biggest discount", sNone: "No results with this filter — try another", rElec: "Electronics offers", rBeauty: "Cosmetics & beauty", mega: "MEGA", rAll: "All discounts", r30: "30%+", r5070: "50–70%", r70: "70%+", rNone: "No deals in this range — try another one", alTitle: "Big discount alerts", alDesc: "Phone notification when a new big discount appears — even with the app closed",
+    alMin: "Minimum discount", alStores: "Stores", alMega: "Noon Mega Deals too", alEvery: "Check every", alHours: "{h} h", alTest: "Check now",
     alTesting: "Checking in the background… you'll get a notification if there's something new", alLast: "Last check {t}: {f} deals, {n} new", alErr: "Last check {t}: failed ({e})",
-    alNever: "No check yet", alTo: "Send new deals to", alNotify: "🔔 Phone notification", tgOn: "✈️ Telegram group (fully automatic)",
-    tgSteps: ["In Telegram open @BotFather, send /newbot — you get a token", "Paste the token here", "Tap “➕ Add bot to my group” and pick the group — the app finds it by itself"],
-    tgLock: "✈️ Telegram settings (locked)", pinNew: "Choose a passcode (4–8 digits) for the Telegram settings", pinAgain: "Enter the passcode again to confirm",
-    pinEnter: "Enter passcode", pinWrong: "❌ Wrong passcode", pinMismatch: "❌ Codes don't match — start again", pinShort: "❌ At least 4 digits",
-    pinOk: "Unlock", pinCancel: "Cancel", tgAdd: "➕ Add bot to my group", tgPrivate: "private chat",
-    tgStepsBuiltIn: ["The bot @ToffahaBot is built into the app — no token needed", "Tap “➕ Add bot to my group” and pick the group", "Or tap “Find my group” and pick your private chat to get the deals just for you"], tgWaiting: "⏳ Waiting… pick the group in Telegram and come back (or send /arkhas in the group)", tgBot: "🤖 Bot: @{u}",
-    tgBadTok: "⚠️ Token is wrong — copy it again from @BotFather", tgTimeout: "Group not found yet — send /arkhas in the group, then tap “Find my group”",
-    tgFind: "🔎 Find my group", tgTest: "✉️ Send test message", tgNoChats: "Group not found — send /arkhas in the group (bots don't see normal messages) and try again",
-    tgPicked: "✓ Will post to “{t}”", tgOk: "✓ Message arrived in the group", tgErr: "⚠️ Telegram: {e}", tgTestText: "✅ Arkhas connected — big deals will be posted here automatically",
-    tgSent: " · Telegram: {n} sent", tgFail: " · Telegram failed: {e}", alNever: "No check yet", alPerm: "⚠️ Allow notifications for the app in phone settings", navFav: "Favourites", navPromo: "Codes", navFri: "Friday", friTitle: "🖤 Friday · ⚡ Flash sales · 💥 70%+", friCount: "{n} deals from {s} stores", friDays: "⏳ {d} days to Friday 27 Nov", friToday: "🔥 Black Friday is today!", friAll: "All", friBf: "🖤 Friday (White/Yellow/Black)", fri1111: "1️⃣1️⃣ 11.11", friLoading: "⏳ Loading the stores' campaign pages… ({done}/{all})", friUpdated: "Updated {t} · refreshes itself every hour", friOpen: "🔗 Campaign page", friNoneStore: "No products read from {s} yet. Open its campaign page:", friNone: "No deals read yet. Tap ↻ or open the stores' pages:", friMore: "Show all ({n})", friLess: "Show less", hRecent: "🕘 Recent searches", hClear: "Clear", hCats: "🧭 Quick search", bfHero: "Black Friday deals", bfHeroSub: "White · Yellow · Black Friday from every store", bfHeroN: "{n} deals", bfHeroGo: "See deals", dealsUpdating: "⏳ Updating deals in the background… ({done}/{all})", more: "⬇️ Show more ({n})", bigOnly: "🏬 Sold by the store only", bigBadge: "🏬 sold by store", bigFinding: "⏳ Finding the \"sold by\" filter on Amazon, noon and Jumia…", bigNote: "✅ = sold by the store · ⚠️ = shipped by the store (no seller filter found) · ❌ = not found", phCam: "📸 Camera", phGal: "🖼️ Gallery", phSheetT: "📷 Search by photo", phSheetD: "Snap the product, its barcode or box — the app reads the name and model and finds the cheapest price.", phReading: "⏳ Reading the photo…", phTitle: "📷 Searched by photo", phPick: "Not it? Pick another phrase or edit the search:", phNone: "Could not recognise the product 😕 — try a clearer shot of the name/model or barcode, or open it in Google Lens.", phLens: "🔎 Google Lens", phLensing: "🔎 Searching the picture itself on Google Lens…", phPickLens: "🔎 = from the picture · 🔤 = from printed text. Pick the best:", phLensCheck: "Google wants a robot check — confirm on the page that opened, then tap «🛒 Compare prices»", phLensOpen: "Opened the Google Lens results for your photo — find the product and tap «🛒 Compare prices» at the top", phAgain: "📷 Another photo", phBarcode: "🏷️ Barcode {c}", phErr: "Could not read the photo: {e}", promoTitle: "Promo codes", promoQ: "🔎 Search a store…", promoSub: "{n} codes from {s} stores — updated {t}", promoNone: "No codes right now — tap ↻", promoCopy: "📋 Copy", promoCopied: "✅ Copied", promoOpen: "🛒 Store", promoExp: "Expires {d}", promoUsed: "Used {n} times", promoAll: "All", promoNote: "Codes are collected daily from Egyptian coupon sites (Yajny). Try the code at checkout — some are for new customers only.", promoErr: "Could not load codes", favTitle: "Favourites", favSub: "{n} saved items — price when saved", favEmpty: "Tap ♥ on any product to save it here", savedOn: "saved {d}", favAdded: "Added to favourites ❤️", favRemoved: "Removed from favourites", refresh: "Refresh", waBtn: "WhatsApp", waHead: "🔥 Arkhas deals — {d}", waInstead: "was", waMore: "📲 via Arkhas app", refresh: "Refresh", ddAll: "All stores", ddSome: "{n} stores selected", ddOne: "{s}", selAll: "Select all", selNone: "Clear all", navDeals: "Deals", dealsTitle: "Flash deals", dealsSub: "Biggest discounts from {n} top Egyptian sites — updated {t}", dealsLoading: "Fetching deals from {done}/{all} sites…", dealsNone: "No deals right now — tap ↻", sortPct: "Biggest % off", sortPrice: "Cheapest", sortSave: "Most saved", allStores: "All", justNow: "just now", minAgo: "{m} min ago", banner: "🎉 New version {v} — tap to update", openRel: "⬇️ Download {v} from GitHub", relNote: "The download page opens — download the file and open it to install. After this, updates happen inside the app", upd: "🔄 Updates", cur: "You have {v}", check: "Check for update", checking: "Checking…", latest: "You have the latest version ✓",
-    newVer: "New version {v} available ({mb} MB)", popT: "New update {v} 🎉", popD: "A newer Arkhas is ready — update now to get the latest features.", popGo: "⬇️ Update now", popLater: "Later", install: "⬇️ Download & install {v}", downloading: "Downloading… {p}%", installing: "Tap Install on the Android screen",
+    alNever: "No check yet", alTo: "Send new deals to", alNotify: "Phone notification", tgOn: "Telegram group (fully automatic)",
+    tgSteps: ["In Telegram open @BotFather, send /newbot — you get a token", "Paste the token here", "Tap “Add bot to my group” and pick the group — the app finds it by itself"],
+    tgLock: "Telegram settings (locked)", pinNew: "Choose a passcode (4–8 digits) for the Telegram settings", pinAgain: "Enter the passcode again to confirm",
+    pinEnter: "Enter passcode", pinWrong: "Wrong passcode", pinMismatch: "Codes don't match — start again", pinShort: "At least 4 digits",
+    pinOk: "Unlock", pinCancel: "Cancel", tgAdd: "Add bot to my group", tgPrivate: "private chat",
+    tgStepsBuiltIn: ["The bot @ToffahaBot is built into the app — no token needed", "Tap “Add bot to my group” and pick the group", "Or tap “Find my group” and pick your private chat to get the deals just for you"], tgWaiting: "Waiting… pick the group in Telegram and come back (or send /arkhas in the group)", tgBot: "Bot: @{u}",
+    tgBadTok: "Token is wrong — copy it again from @BotFather", tgTimeout: "Group not found yet — send /arkhas in the group, then tap “Find my group”",
+    tgFind: "Find my group", tgTest: "Send test message", tgNoChats: "Group not found — send /arkhas in the group (bots don't see normal messages) and try again",
+    tgPicked: "✓ Will post to “{t}”", tgOk: "✓ Message arrived in the group", tgErr: "Telegram: {e}", tgTestText: "✅ Arkhas connected — big deals will be posted here automatically",
+    tgSent: " · Telegram: {n} sent", tgFail: " · Telegram failed: {e}", alNever: "No check yet", alPerm: "Allow notifications for the app in phone settings", navFav: "Favourites", navPromo: "Codes", navFri: "Friday", friTitle: "Friday · Flash sales · 70%+", friCount: "{n} deals from {s} stores", friDays: "{d} days to Friday 27 Nov", friToday: "Black Friday is today!", friAll: "All", friBf: "Friday (White/Yellow/Black)", fri1111: "1️⃣1️⃣ 11.11", friLoading: "Loading the stores' campaign pages… ({done}/{all})", friUpdated: "Updated {t} · refreshes itself every hour", friOpen: "Campaign page", friNoneStore: "No products read from {s} yet. Open its campaign page:", friNone: "No deals read yet. Tap ↻ or open the stores' pages:", friMore: "Show all ({n})", friLess: "Show less", hRecent: "Recent searches", hClear: "Clear", hCats: "Quick search", bfHero: "Black Friday deals", bfHeroSub: "White · Yellow · Black Friday from every store", bfHeroN: "{n} deals", bfHeroGo: "See deals", dealsUpdating: "Updating deals in the background… ({done}/{all})", more: "Show more ({n})", bigOnly: "Sold by the store only", bigBadge: "sold by store", bigFinding: "Finding the \"sold by\" filter on Amazon, noon and Jumia…", bigNote: "= sold by the store · = shipped by the store (no seller filter found) · = not found", phCam: "Camera", phGal: "Gallery", phSheetT: "Search by photo", phSheetD: "Snap the product, its barcode or box — the app reads the name and model and finds the cheapest price.", phReading: "Reading the photo…", phTitle: "Searched by photo", phPick: "Not it? Pick another phrase or edit the search:", phNone: "Could not recognise the product — try a clearer shot of the name/model or barcode, or open it in Google Lens.", phLens: "Google Lens", phLensing: "Searching the picture itself on Google Lens…", phPickLens: "= from the picture · = from printed text. Pick the best:", phLensCheck: "Google wants a robot check — confirm on the page that opened, then tap «Compare prices»", phLensOpen: "Opened the Google Lens results for your photo — find the product and tap «Compare prices» at the top", phAgain: "Another photo", phBarcode: "Barcode {c}", phErr: "Could not read the photo: {e}", promoTitle: "Promo codes", promoQ: "Search a store…", promoSub: "{n} codes from {s} stores — updated {t}", promoNone: "No codes right now — tap ↻", promoCopy: "Copy", promoCopied: "Copied", promoOpen: "Store", promoExp: "Expires {d}", promoUsed: "Used {n} times", promoAll: "All", promoNote: "Codes are collected daily from Egyptian coupon sites (Yajny). Try the code at checkout — some are for new customers only.", promoErr: "Could not load codes", favTitle: "Favourites", favSub: "{n} saved items — price when saved", favEmpty: "Tap on any product to save it here", savedOn: "saved {d}", favAdded: "Added to favourites ", favRemoved: "Removed from favourites", refresh: "Refresh", waBtn: "WhatsApp", waHead: "🔥 Arkhas deals — {d}", waInstead: "was", waMore: "📲 via Arkhas app", refresh: "Refresh", ddAll: "All stores", ddSome: "{n} stores selected", ddOne: "{s}", selAll: "Select all", selNone: "Clear all", navDeals: "Deals", dealsTitle: "Flash deals", dealsSub: "Biggest discounts from {n} top Egyptian sites — updated {t}", dealsLoading: "Fetching deals from {done}/{all} sites…", dealsNone: "No deals right now — tap ↻", sortPct: "Biggest % off", sortPrice: "Cheapest", sortSave: "Most saved", allStores: "All", justNow: "just now", minAgo: "{m} min ago", banner: "New version {v} — tap to update", openRel: "Download {v} from GitHub", relNote: "The download page opens — download the file and open it to install. After this, updates happen inside the app", upd: "Updates", cur: "You have {v}", check: "Check for update", checking: "Checking…", latest: "You have the latest version ✓",
+    newVer: "New version {v} available ({mb} MB)", popT: "New update {v} ", popD: "A newer Arkhas is ready — update now to get the latest features.", popGo: "Update now", popLater: "Later", install: "Download & install {v}", downloading: "Downloading… {p}%", installing: "Tap Install on the Android screen",
     perm: "Allow Arkhas to install updates (settings opened), then come back and tap install again", webBtn: "Refresh store list", webSame: "Store list is up to date ✓",
     webChanged: "Stores updated — reloading…", updErr: "Failed: {e}", exact: "✓ exact", similar: "≈ similar", other: "other model", fewExact: "Only {n} exact match(es) — the rest are similar", egp: "EGP", save: "save {n}",
     searching: "Searching {done}/{all} stores…", settings: "Settings", serpNote: "Optional: adds Google Shopping (hundreds of stores). Free key at serpapi.com",
@@ -568,20 +617,21 @@ function applyLang() {
   $("#l_deals").textContent = t.navDeals; $("#d_title").textContent = t.dealsTitle; $("#d_ref_l").textContent = t.refresh;
   if (typeof renderDeals === "function" && dealsData) renderDeals();
   $("#l_search").textContent = t.navSearch; $("#l_gear").textContent = t.navGear;
-  $("#s_title").textContent = "⚙️ " + t.settings; $("#s_serp").textContent = t.serpNote; $("#s_city").textContent = t.city;
+  $("#s_title").textContent = "" + t.settings; $("#s_serp").textContent = t.serpNote; $("#s_city").textContent = t.city;
   $("#s_stores").textContent = t.stores; $("#s_save").textContent = t.saveBtn;
   $("#s_ver").textContent = t.ver + " " + (N && N.appVersion ? N.appVersion() : "web");
   if (typeof canUpdate !== "undefined" && (canUpdate || canLink)) showUpd();
   if (typeof renderAl === "function" && $("#sheet").classList.contains("on")) renderAl();
   if (last) render(last, !busy);
 }
-// 🎨 theme: CSS variables per data-theme; the phone's status bar follows the header colour
-const THEMES = { hot: ["#ff6a2b", false], neon: ["#7b2ff7", false], sun: ["#ffd60a", true], mint: ["#00c389", false] };
+// theme: one accent per data-theme on the same paper neutrals; the phone's bars follow the page colour
+const THEMES = { hot: 1, neon: 1, sun: 1, mint: 1 };
+const DARK = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
 function applyTheme(th) {
   if (!THEMES[th]) th = "hot";
   document.documentElement.dataset.theme = th;
   for (const b of document.querySelectorAll("#themes button")) b.classList.toggle("on", b.dataset.th === th);
-  try { if (window.Native && Native.setBars) Native.setBars(THEMES[th][0], THEMES[th][1]); } catch (e) {}
+  try { if (window.Native && Native.setBars) Native.setBars(DARK ? "#161512" : "#f5f2ea", !DARK); } catch (e) {}
 }
 $("#themes").onclick = (e) => { const b = e.target.closest("button[data-th]"); if (b) { setPref("theme", b.dataset.th); applyTheme(b.dataset.th); } };
 applyTheme(pref("theme"));
@@ -590,8 +640,8 @@ $("#langseg").onclick = (e) => { const l = e.target.dataset && e.target.dataset.
 // ---------- render ----------
 // product picture; if missing or it fails to load, a neutral placeholder keeps the card layout
 const img = (o) => o.image
-  ? `<img src="${esc(o.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=noimg>🛍️</span>'">`
-  : `<span class="noimg">🛍️</span>`;
+  ? `<img src="${esc(o.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=noimg><i data-ic=shopping-bag></i></span>'">`
+  : `<span class="noimg"><i data-ic=shopping-bag></i></span>`;
 const flags = (o) => o.flags.map((f) => `<span class="flag">${f === "possible-accessory" ? T[L].acc : f === "other-model" ? T[L].other : T[L].cheap}</span>`).join("");
 const badge = (o) => `<span class="mb ${o.match === 0 ? "ex" : "si"}">${o.match === 0 ? T[L].exact : T[L].similar}</span>`;
 
@@ -606,7 +656,7 @@ function render(r, done) {
   lastR = r; lastDone = done;
   const t = T[L]; let h = "";
   h += `<div class="muted">${t.searched} ${r.variants.map((v) => `<span class="chip">${esc(v)}</span>`).join("")}</div>`;
-  // 🔎 filters + sort for the whole result list (top 3 is picked again from what is left)
+  // filters + sort for the whole result list (top 3 is picked again from what is left)
   const bf = bfSet();
   const pct = (o) => (o.old_price && o.old_price > o.price ? Math.round((1 - o.price / o.old_price) * 100) : 0);
   const keep = { "": () => true, exact: (o) => o.match === 0, disc: (o) => pct(o) > 0, big: (o) => BIG3.includes(o.source) };
@@ -622,7 +672,7 @@ function render(r, done) {
     r = Object.assign({}, r, { offers: list, top3: list.slice(0, 3) });
     if (!list.length && done) h += `<div class="empty">${t.sNone}</div>`;
   }
-  const extra = (o) => (pct(o) ? `<span class="offb">-${pct(o)}%</span>` : "") + (bf.has(o.source + "|" + Arkhas.productId(o.url)) ? `<span class="bfx">🖤</span>` : "");
+  const extra = (o) => (pct(o) ? `<span class="offb">-${pct(o)}%</span>` : "") + (bf.has(o.source + "|" + Arkhas.productId(o.url)) ? `<span class="bfx"><i data-ic=badge-percent></i></span>` : "");
   if (!done) {
     const okN = (r.sources || []).filter((x) => x.count).length;
     h += `<div class="live"><span class="dotlive"></span>${fmt(t.liveHdr, { done: (r.sources || []).length, all: total || r.total || 0, n: (r.offers || []).length, s: okN })}</div>`;
@@ -635,7 +685,7 @@ function render(r, done) {
     h += `<div class="podium">`;
     r.top3.forEach((o, i) => {
       const off = o.old_price && o.old_price > o.price ? `<div class="old">${money(o.old_price)}</div><div class="save">${fmt(t.save, { n: money(o.old_price - o.price) })}</div>` : "";
-      h += `<a class="pc r${i + 1}${isNew(o) ? " fresh" : ""}" href="${esc(o.url)}">${heart(o)}${cartBtn(o)}<div class="medal">${["🥇", "🥈", "🥉"][i]}</div>${img(o)}
+      h += `<a class="pc r${i + 1}${isNew(o) ? " fresh" : ""}" href="${esc(o.url)}">${heart(o)}${cartBtn(o)}<div class="medal">${i + 1}</div>${img(o)}
         <div class="t"><div class="ttl">${esc(o.title)}</div><div class="src">${badge(o)} ${esc(o.source)}${flags(o)}${extra(o)}</div></div>
         <div style="text-align:end"><div class="p">${money(o.price)}</div>${off}</div></a>`;
     });
@@ -643,7 +693,7 @@ function render(r, done) {
   } else if (!sFilter && done) h += `<div class="empty">${t.noneDone}</div>`;
 
   const rest = r.offers.filter((o) => !r.top3.includes(o));
-  // ➕ while searching, every offer shows up the moment its store answers (list open, new ones flash in)
+  // while searching, every offer shows up the moment its store answers (list open, new ones flash in)
   if (rest.length) {
     h += `<details id="allres"${sFilter || sSort !== "price" || allOpen ? " open" : ""}><summary>${fmt(t.all, { n: r.offers.length })}</summary>`;
     for (const o of rest) h += `<a class="row${isNew(o) ? " fresh" : ""}" href="${esc(o.url)}">${heart(o)}${cartBtn(o)}${img(o)}<div class="t"><div class="ttl">${esc(o.title)}</div>
@@ -655,7 +705,7 @@ function render(r, done) {
   h += `<h3>${t.fb}</h3><div class="links">${r.links.map((l) => `<a href="${esc(l.url)}">${esc(l.name)}</a>`).join("")}</div>`;
   const srcs = r.sources.slice().sort((a, b) => b.count - a.count || a.ms - b.ms);
   h += `<details id="status"${statusOpen ? " open" : ""}><summary>${t.src} · ${srcs.filter((x) => x.count).length}/${r.total || srcs.length}</summary><table>${srcs.map((s) =>
-    `<tr><td>${s.count ? "✅" : s.ok ? "➖" : "⚠️"} ${esc(s.source)}</td><td>${s.count}</td><td>${(s.ms / 1000).toFixed(1)}s</td>` +
+    `<tr><td>${s.count ? "<i data-ic=circle-check></i>" : s.ok ? "<i data-ic=minus></i>" : "<i data-ic=triangle-alert></i>"} ${esc(s.source)}</td><td>${s.count}</td><td>${(s.ms / 1000).toFixed(1)}s</td>` +
     `<td>${esc(s.error || (s.query && s.query !== r.query ? "→ " + s.query : ""))}</td></tr>`).join("")}</table></details>`;
   const st = document.getElementById("status");
   if (st) statusOpen = st.open;
@@ -680,7 +730,7 @@ document.addEventListener("click", (e) => {
   render(lastR, lastDone);
 });
 
-// stores marked default_off (slow, JS-only sites) stay off until switched on in ⚙️
+// stores marked default_off (slow, JS-only sites) stay off until switched on in 
 function isOn(s) {
   if (s.enabled === false) return false;
   return s.default_off ? JSON.parse(pref("enabled", "[]")).includes(s.name) : !JSON.parse(pref("disabled", "[]")).includes(s.name);
@@ -709,16 +759,16 @@ async function run(q) {
     last = await Arkhas.search(q, { stores, fetcher, serpKey, city: pref("city", "cairo"),
       onProgress: (r) => { last = r; if (!pending) (window.requestAnimationFrame || setTimeout)(flush); pending = r; } });
     render(last, true);
-  } catch (e) { $("#out").innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; }
+  } catch (e) { $("#out").innerHTML = `<div class="empty"><i data-ic=triangle-alert></i>${esc(e.message)}</div>`; }
   finally { busy = false; $("#bar").hidden = true; $("#hint").textContent = T[L].hint; }
 }
 window.arkhasSearch = (q) => { showView("search"); return run(q); };  // called by the app for Share / text-selection searches
 $("#f").onsubmit = (e) => { e.preventDefault(); run($("#q").value); };
 
-// ---------- 🏠 home (before a search): Black Friday banner, recent searches, quick categories ----------
-const CATS = [["📱", "موبايلات", "Phones", "mobile phone"], ["💻", "لابتوب", "Laptops", "laptop"], ["📺", "تلفزيون", "TVs", "smart tv"], ["🎧", "سماعات", "Headphones", "headphones"],
-  ["🧊", "ثلاجات", "Fridges", "refrigerator"], ["🧺", "غسالات", "Washers", "washing machine"], ["❄️", "تكييف", "AC", "air conditioner"], ["🍟", "اير فراير", "Air fryer", "air fryer"],
-  ["⌚", "ساعات", "Watches", "smart watch"], ["🎮", "بلايستيشن", "PlayStation", "playstation 5"], ["💄", "مكياج", "Makeup", "makeup"], ["👟", "أحذية", "Shoes", "sneakers"]];
+// ---------- home (before a search): Black Friday banner, recent searches, quick categories ----------
+const CATS = [["smartphone", "موبايلات", "Phones", "mobile phone"], ["laptop", "لابتوب", "Laptops", "laptop"], ["tv", "تلفزيون", "TVs", "smart tv"], ["headphones", "سماعات", "Headphones", "headphones"],
+  ["refrigerator", "ثلاجات", "Fridges", "refrigerator"], ["washing-machine", "غسالات", "Washers", "washing machine"], ["air-vent", "تكييف", "AC", "air conditioner"], ["cooking-pot", "اير فراير", "Air fryer", "air fryer"],
+  ["watch", "ساعات", "Watches", "smart watch"], ["gamepad-2", "بلايستيشن", "PlayStation", "playstation 5"], ["sparkle", "مكياج", "Makeup", "makeup"], ["footprints", "أحذية", "Shoes", "sneakers"]];
 const recents = () => { try { return JSON.parse(pref("recent", "[]")) || []; } catch (_) { return []; } };
 function addRecent(q) {
   const r = recents().filter((x) => x.toLowerCase() !== q.toLowerCase()); r.unshift(q);
@@ -732,14 +782,14 @@ function renderHome() {
     if (!dealsData) loadDealsCache();
     if (!friData) loadFriCache();
     const n = friData ? friData.deals.length : 0;
-    h += `<button type="button" class="bfhero" id="bfhero"><span class="e">🖤</span><span style="position:relative;z-index:1"><b>${t.bfHero}</b><span>${t.bfHeroSub}</span></span>
+    h += `<button type="button" class="bfhero" id="bfhero"><span class="e"><i data-ic=badge-percent></i></span><span style="position:relative;z-index:1"><b>${t.bfHero}</b><span>${t.bfHeroSub}</span></span>
       <span class="n">${n ? fmt(t.bfHeroN, { n }) : t.bfHeroGo}</span></button>`;
   }
   const r = recents();
   if (r.length) h += `<div class="hsec"><span>${t.hRecent}</span><button type="button" id="h_clear">${t.hClear}</button></div>
     <div class="recents">${r.map((q) => `<button type="button" data-hq="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
   h += `<div class="hsec"><span>${t.hCats}</span></div><div class="cats">${CATS.map(([e, ar, en, q]) =>
-    `<button type="button" data-hq="${esc(L === "ar" ? ar : q)}"><i>${e}</i>${L === "ar" ? ar : en}</button>`).join("")}</div>`;
+    `<button type="button" data-hq="${esc(L === "ar" ? ar : q)}"><i data-ic=${e}></i>${L === "ar" ? ar : en}</button>`).join("")}</div>`;
   el.innerHTML = h;
 }
 $("#home").onclick = (e) => {
@@ -751,7 +801,7 @@ $("#home").onclick = (e) => {
 window.addEventListener("scroll", () => { $("#topfab").hidden = window.scrollY < 700; }, { passive: true });
 $("#topfab").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
-// ---------- 📷 search by photo (on-device ML Kit: barcode + printed text + what the picture shows) ----------
+// ---------- search by photo (on-device ML Kit: barcode + printed text + what the picture shows) ----------
 const canPhoto = !!(N && N.photo);
 $("#cam").hidden = !canPhoto;
 function photoTexts() {
@@ -768,7 +818,7 @@ $("#cs_gal").onclick = () => startPhoto("gallery");
 $("#ph_again").onclick = () => $("#cam").click();
 $("#ph_x").onclick = () => { $("#photo").hidden = true; };
 $("#ph_lens").onclick = () => { try { if (lensUrl && N.lensShow) N.lensShow(lensUrl); else N.lens(); } catch (_) {} };
-// 🔎 real visual search: the photo goes to Google Lens, the hidden browser reads the matching products
+// real visual search: the photo goes to Google Lens, the hidden browser reads the matching products
 let lensUrl = "", lensSeq = 0, photoRun = 0;
 const lensWait = new Map();
 window.__lens = (id, r) => { const f = lensWait.get(id); lensWait.delete(id); if (f) f(r); };
@@ -792,20 +842,20 @@ async function lensFlow(run, ocr) {
     if (!photoTouched && N.lensShow) N.lensShow(up.url);
     return;
   }
-  const all = [...qs.map((q) => ["🔎", q]), ...ocr.map((q) => ["🔤", q])].slice(0, 6);
+  const all = [...qs.map((q) => ["<i data-ic=search></i>", q]), ...ocr.map((q) => ["<i data-ic=type></i>", q])].slice(0, 6);
   $("#ph_msg").textContent = t.phPickLens;
   $("#ph_q").innerHTML = all.map(([i, q], k) => `<button type="button" data-pq="${esc(q)}" class="${k ? "" : "on"}">${i} ${esc(q)}</button>`).join("");
   if (!photoTouched) { $("#q").value = qs[0]; syncX(); run2(qs[0]); }
 }
 let photoTouched = false;
-// "🛒 قارن الأسعار" pressed in the Lens sheet: read the products the user saw there and search them
+// "قارن الأسعار" pressed in the Lens sheet: read the products the user saw there and search them
 window.__lensPage = (html) => {
   const t = T[L];
   const qs = Arkhas.lensQueries(Arkhas.lensTitles(html));
   if (!qs.length) { $("#ph_msg").textContent = t.phNone; return; }
   photoTouched = true;
   $("#ph_msg").textContent = t.phPickLens;
-  $("#ph_q").innerHTML = qs.slice(0, 5).map((q, k) => `<button type="button" data-pq="${esc(q)}" class="${k ? "" : "on"}">🔎 ${esc(q)}</button>`).join("");
+  $("#ph_q").innerHTML = qs.slice(0, 5).map((q, k) => `<button type="button" data-pq="${esc(q)}" class="${k ? "" : "on"}"><i data-ic=search></i>${esc(q)}</button>`).join("");
   $("#q").value = qs[0]; syncX(); run2(qs[0]);
 };
 const run2 = (q) => { if (busy) { setTimeout(() => run2(q), 400); return; } run(q); };
@@ -830,7 +880,7 @@ window.__photo = async (r) => {
   // a barcode name or a printed brand+model is exact: search it now; Lens runs next and adds what the picture shows
   const strong = names.length > 0 || qs.some((q) => /\d/.test(q) && q.split(" ").length >= 2);
   if (qs.length) {
-    $("#ph_q").innerHTML = qs.slice(0, 4).map((q, i) => `<button type="button" data-pq="${esc(q)}" class="${i ? "" : "on"}">🔤 ${esc(q)}</button>`).join("");
+    $("#ph_q").innerHTML = qs.slice(0, 4).map((q, i) => `<button type="button" data-pq="${esc(q)}" class="${i ? "" : "on"}"><i data-ic=type></i>${esc(q)}</button>`).join("");
     if (strong) { photoTouched = true; $("#q").value = qs[0]; syncX(); run(qs[0]); }
   }
   lensFlow(myRun, qs.slice(0, 3));
@@ -843,20 +893,20 @@ $("#gear").onclick = () => {
   $("#serp").value = pref("serp"); $("#city").value = pref("city", "cairo");
   // store status from the last search sits next to each store
   const stat = Object.fromEntries(((last && last.sources) || []).map((x) => [x.source, x]));
-  const sx = (n) => { const x = stat[n]; if (!x) return ""; return `<span class="sx" title="${esc(x.error || "")}">${x.count ? "✅ " + x.count : x.ok ? "➖ 0" : "⚠️ " + esc((x.error || "").slice(0, 18))} · ${(x.ms / 1000).toFixed(1)}s</span>`; };
+  const sx = (n) => { const x = stat[n]; if (!x) return ""; return `<span class="sx" title="${esc(x.error || "")}">${x.count ? x.count : x.ok ? "0" : `<span class="flag">${esc((x.error || "").slice(0, 18)) || "!"}</span>`} · ${(x.ms / 1000).toFixed(1)}s</span>`; };
   $("#s_stores").textContent = T[L].stores + (last ? " — " + T[L].storesHint : "");
   $("#storelist").innerHTML = STORES.filter((s) => s.enabled !== false).map((s) =>
-    `<label class="st"><input type="checkbox" data-n="${esc(s.name)}" ${isOn(s) ? "checked" : ""}> ${esc(s.name)}${s.default_off ? ' <span class="muted">🐢</span>' : ""}${sx(s.name)}</label>`).join("");
+    `<label class="st"><input type="checkbox" data-n="${esc(s.name)}" ${isOn(s) ? "checked" : ""}> ${esc(s.name)}${s.default_off ? ' <span class="muted slow">بطيء</span>' : ""}${sx(s.name)}</label>`).join("");
   $("#sheet").classList.add("on");
 };
 $("#nav_search").onclick = () => { showView("search"); window.scrollTo({ top: 0, behavior: "smooth" }); renderHome(); focusEnd(); };
 
-// search box: tap anywhere inside to place the cursor and edit; ✕ clears; nothing auto-selects the text
+// search box: tap anywhere inside to place the cursor and edit; clears; nothing auto-selects the text
 function focusEnd() {
   const q = $("#q"); q.focus();
   try { const n = q.value.length; q.setSelectionRange(n, n); } catch (_) {}
 }
-// ✕ sits at the end of the text: right side for English, left side for Arabic (text never goes under it)
+// sits at the end of the text: right side for English, left side for Arabic (text never goes under it)
 const syncX = () => {
   const v = $("#q").value;
   $("#qx").hidden = !v;
@@ -864,7 +914,7 @@ const syncX = () => {
   $(".qbox").classList.toggle("ltr", !!m && /[A-Za-z]/.test(m[0]));
 };
 $("#q").addEventListener("input", syncX);
-// ✕ clears the box and goes back to the home screen (banner, recent searches, categories)
+// clears the box and goes back to the home screen (banner, recent searches, categories)
 $("#qx").onclick = () => { $("#q").value = ""; syncX(); if (!busy) { $("#out").innerHTML = ""; renderHome(); window.scrollTo({ top: 0 }); } $("#q").focus(); };
 $("#sheet").onclick = (e) => { if (e.target.id === "sheet") { $("#sheet").classList.remove("on"); tgUnlocked = false; } };
 $("#s_save").onclick = () => {
@@ -876,14 +926,14 @@ $("#s_save").onclick = () => {
   $("#sheet").classList.remove("on"); tgUnlocked = false;
 };
 
-// ---------- ❤️ favourites (saved on the phone) ----------
+// ---------- favourites (saved on the phone) ----------
 const OFFERS = new Map();   // url -> offer, for the cards currently on screen
 let FAVS = null;
 const favs = () => { if (!FAVS) { try { FAVS = JSON.parse(pref("favs", "[]")) || []; } catch (_) { FAVS = []; } } return FAVS; };
 const isFav = (url) => favs().some((f) => f.url === url);
 function saveFavs() { setPref("favs", JSON.stringify(favs())); syncFavCount(); }
 function syncFavCount() { const n = favs().length; $("#favcnt").hidden = !n; $("#favcnt").textContent = n; }
-// 🛒 open the item straight in the store's own app (Amazon: adds it to the cart)
+// open the item straight in the store's own app (Amazon: adds it to the cart)
 const CART_APPS = [
   { re: /(^|\.)amazon\.eg$/, pkgs: "com.amazon.mShop.android.shopping,in.amazon.mShop.android.shopping", name: "Amazon",
     link: (u) => u },   // the Amazon app ignores cart-add links -> open the product page in the app
@@ -900,7 +950,7 @@ function cartApp(url) {
 }
 function cartBtn(o) {
   const a = cartApp(o.url);
-  return a ? `<button type="button" class="cart" data-u="${esc(o.url)}" aria-label="${a.name}" title="${a.name}">🛒</button>` : "";
+  return a ? `<button type="button" class="cart" data-u="${esc(o.url)}" aria-label="${a.name}" title="${a.name}"><i data-ic=shopping-cart></i></button>` : "";
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest(".cart");
@@ -938,16 +988,16 @@ document.addEventListener("click", (e) => {
 function renderFavs() {
   const t = T[L], list = favs();
   $("#f_sub").textContent = list.length ? fmt(t.favSub, { n: list.length }) : "";
-  if (!list.length) { $("#f_out").innerHTML = `<div class="empty">♡<br>${t.favEmpty}</div>`; return; }
+  if (!list.length) { $("#f_out").innerHTML = `<div class="empty"><i data-ic=heart></i><br>${t.favEmpty}</div>`; return; }
   const day = (ms) => new Date(ms).toLocaleDateString(L === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "short" });
   $("#f_out").innerHTML = list.map((o) => { OFFERS.set(o.url, o); return `<a class="fr" href="${esc(o.url)}">${img(o)}
     <div class="t"><div class="ttl">${esc(o.title)}</div><div class="src">${esc(o.source)} · ${fmt(t.savedOn, { d: day(o.savedAt) })}</div></div>
     <div style="text-align:end"><div class="p">${money(o.price)}</div>${o.old_price && o.old_price > o.price ? `<div class="old">${money(o.old_price)}</div>` : ""}</div>
-    ${cartBtn(o)}<button type="button" class="fav on rm" data-u="${esc(o.url)}" aria-label="remove">✕</button></a>`; }).join("");
+    ${cartBtn(o)}<button type="button" class="fav on rm" data-u="${esc(o.url)}" aria-label="remove"><i data-ic=x></i></button></a>`; }).join("");
 }
 $("#nav_fav").onclick = () => { showView("fav"); renderFavs(); };
 
-// ---------- 🎟️ promo codes (web/promos.json, refreshed daily by a GitHub Action) ----------
+// ---------- promo codes (web/promos.json, refreshed daily by a GitHub Action) ----------
 const PROMO_URL = "https://raw.githubusercontent.com/MuhammadToffaha/arkhas/main/web/promos.json";
 let promoData = null, promoStore = "", promoBusy = false;
 async function loadPromos(force) {
@@ -984,7 +1034,7 @@ function renderPromos() {
   $("#p_note").textContent = t.promoNote;
   if (!list.length) { $("#p_out").innerHTML = `<div class="empty">${t.promoNone}</div>`; return; }
   $("#p_out").innerHTML = list.map((c) => `<div class="promo">
-      <div class="pl">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.remove()">` : "🎟️"}</div>
+      <div class="pl">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.remove()">` : "<i data-ic=ticket></i>"}</div>
       <div class="pt"><b>${esc(c.store)}</b><div class="ttl">${esc(c.title || "")}</div>
         <div class="src">${c.expires ? fmt(t.promoExp, { d: c.expires }) : ""}${c.used ? " · " + fmt(t.promoUsed, { n: c.used }) : ""}</div></div>
       <div class="pb"><button type="button" class="pcode" data-code="${esc(c.code)}" dir="ltr">${esc(c.code)}</button>
@@ -1002,8 +1052,8 @@ $("#p_out").onclick = (e) => {
   if (copyText(code)) { b.textContent = T[L].promoCopied; b.classList.add("ok"); setTimeout(() => { b.textContent = code; b.classList.remove("ok"); }, 1500); }
 };
 
-// ---------- 📤 WhatsApp (one tap: WhatsApp opens with the message ready, pick the group, press send) ----------
-function waText(list) {
+// ---------- WhatsApp (one tap: WhatsApp opens with the message ready, pick the group, press send) ----------
+function waText(list) { // keep-emoji block start
   const t = T[L];
   const day = new Date().toLocaleDateString(L === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "long" });
   const lines = [fmt(t.waHead, { d: day }), ""];
@@ -1029,7 +1079,7 @@ document.addEventListener("click", (e) => {
   const o = OFFERS.get(b.dataset.u); if (o) shareWa([o]);
 }, true);
 
-// ---------- ⚡ flash deals ----------
+// ---------- flash deals ----------
 let dealsData = null, dealsBusy = false, dealSort = "pct", shownDeals = [];
 const DEAL_PAGE = 40;
 let dealLimit = DEAL_PAGE, rangeTouched = false, moreIO = null;
@@ -1053,7 +1103,7 @@ const inSeason = () => { const d = new Date(), m = d.getMonth(); return m === 10
 let bfStores = new Set();
 const isEv = (o) => o.tag === "bf" || o.tag === "1111";
 const isBf = (o) => isEv(o) || (bfStores.has(o.source) && o.pct >= 30);
-// 🔥 "hot" = every flash-sale product (flash / mega / Friday / 11.11 pages) + everything 70% off or more
+// "hot" = every flash-sale product (flash / mega / Friday / 11.11 pages) + everything 70% off or more
 const isFlash = (o) => o.tag === "flash" || o.tag === "daily" || o.tag === "mega" || isEv(o);
 const inR = (o, k) => k === "hot" ? isFlash(o) || o.pct >= 70 : k === "flash" ? isFlash(o) : k === "bf" ? isBf(o) : k === "mega" ? o.tag === "mega" : k === "elec" ? o.cat === "electronics" && (o.pct >= 10 || o.tag === "mega") : k === "beauty" ? o.cat === "beauty" && (o.pct >= 10 || o.tag === "mega") : o.pct >= RANGES[k][0] && o.pct <= RANGES[k][1];
 const DEALS_TTL = 60 * 60 * 1000;   // reuse fetched deals for 1 hour
@@ -1081,7 +1131,7 @@ function renderDeals(done = true) {
   bfStores = new Set(d.deals.filter(isEv).map((o) => o.source));
   const bfN = d.deals.filter(isBf).length;
   if (!dealRange) dealRange = "hot";      // always opens on: all flash sales + 70%+
-  // 🖤 in the season the Friday deals come first (until you pick another filter yourself)
+  // in the season the Friday deals come first (until you pick another filter yourself)
   $("#d_range").innerHTML = [["hot", t.rHot], ["r70", t.r70], ["flash", t.rFlash], ...(bfN || inSeason() ? [["bf", t.rBf]] : []), ["r5070", t.r5070], ["elec", t.rElec], ["beauty", t.rBeauty], ["mega", t.rMega], ["r70", t.r70], ["r30", t.r30], ["all", t.rAll]]
     .map(([k, n]) => `<button data-r="${k}" class="${dealRange === k ? "on" : ""}${k === "mega" ? " mega" : ""}${k === "bf" ? " bf" : ""}${k === "beauty" ? " beauty" : ""}">${n} · ${d.deals.filter((o) => inR(o, k)).length}</button>`).join("");
   const inRange = d.deals.filter((o) => inR(o, dealRange));
@@ -1096,12 +1146,12 @@ function renderDeals(done = true) {
   $("#d_stores").innerHTML = names.map((n) => `<label class="dd-row"><input type="checkbox" data-s="${esc(n)}" ${hide.has(n) ? "" : "checked"}>
     <span>${esc(n)}</span><span class="c">${counts[n] || 0}</span></label>`).join("");
   const shown = names.filter((n) => !hide.has(n));
-  $("#d_ddlbl").textContent = "🏪 " + (shown.length === names.length ? t.ddAll : shown.length === 1 ? shown[0] : fmt(t.ddSome, { n: shown.length }))
+  $("#d_ddlbl").textContent = (shown.length === names.length ? t.ddAll : shown.length === 1 ? shown[0] : fmt(t.ddSome, { n: shown.length }))
     + " · " + inRange.filter((o) => !hide.has(o.source)).length;
-  // 🏪 quick store filter: All · Amazon · noon · Jumia (same setting as the dropdown)
-  const QUICK = [["", "🏪 " + t.ddAll], ["Amazon.eg", "🅰️ Amazon"], ["Noon", "🟡 noon"], ["Jumia", "🟠 Jumia"],
-    // 💄 in the beauty view the cosmetics shops get their own buttons too
-    ...(dealRange === "beauty" ? STORES.filter((x) => x.category === "beauty" && counts[x.name]).map((x) => [x.name, "💄 " + x.name]) : [])]
+  // quick store filter: All · Amazon · noon · Jumia (same setting as the dropdown)
+  const QUICK = [["", t.ddAll], ["Amazon.eg", "Amazon"], ["Noon", "noon"], ["Jumia", "Jumia"],
+    // in the beauty view the cosmetics shops get their own buttons too
+    ...(dealRange === "beauty" ? STORES.filter((x) => x.category === "beauty" && counts[x.name]).map((x) => [x.name, "<i data-ic=sparkle></i>" + x.name]) : [])]
     .filter(([n]) => !n || names.includes(n));
   const one = shown.length === 1 ? shown[0] : null;
   $("#d_quick").innerHTML = ""+
@@ -1123,7 +1173,7 @@ function renderDeals(done = true) {
     const m = document.getElementById("d_more");
     if (!m) { if (allN > list.length) { $("#d_out").insertAdjacentHTML("beforeend", `<button type="button" id="d_more">${fmt(t.more, { n: allN - list.length })}</button>`); watchMore(); } }
   }, 0);
-  $("#d_out").innerHTML = `<div class="dg">${list.map((o) => `<a class="dc${o.tag === "mega" ? " is-mega" : ""}" href="${esc(o.url)}">${o.pct ? `<span class="off">-${o.pct}%</span>` : ""}${o.tag === "mega" ? `<span class="megab">🟡 ${t.mega}</span>` : ""}${isBf(o) ? `<span class="megab bfb">🖤 ${t.bfShort}</span>` : (o.tag === "flash" || o.tag === "daily") ? `<span class="megab flb">⚡ ${t.flashShort}</span>` : ""}${heart(o)}<button type="button" class="share" data-u="${esc(o.url)}" aria-label="WhatsApp">📤</button>${cartBtn(o)}${img(o)}
+  $("#d_out").innerHTML = `<div class="dg">${list.map((o) => `<a class="dc${o.tag === "mega" ? " is-mega" : ""}" href="${esc(o.url)}">${o.pct ? `<span class="off">-${o.pct}%</span>` : ""}${o.tag === "mega" ? `<span class="megab">${t.mega}</span>` : ""}${isBf(o) ? `<span class="megab bfb">${t.bfShort}</span>` : (o.tag === "flash" || o.tag === "daily") ? `<span class="megab flb">${t.flashShort}</span>` : ""}${heart(o)}<button type="button" class="share" data-u="${esc(o.url)}" aria-label="WhatsApp"><i data-ic=share></i></button>${cartBtn(o)}${img(o)}
     <div class="ttl">${esc(o.title)}</div><div class="p">${money(o.price)}</div>${o.old_price && o.old_price > o.price ? `<div class="old">${money(o.old_price)}</div>` : ""}
     <div class="src">${esc(o.source)}</div></a>`).join("")}</div>`;
 }
@@ -1157,7 +1207,7 @@ function loadDealsCache() {
   try { const c = JSON.parse(pref("dealsCache", "null")); if (c && c.deals && Date.now() - c.at < 24 * 3600 * 1000) dealsData = c; } catch (_) {}
 }
 
-// 🖤 Black / White / Yellow Friday campaign pages, found on each big store's home page (cached 6 h)
+// Black / White / Yellow Friday campaign pages, found on each big store's home page (cached 6 h)
 let evCache = null;
 async function eventPages(force) {
   if (!force && !evCache) { try { const c = JSON.parse(pref("eventPages", "null")); if (c && Date.now() - c.at < 6 * 3600 * 1000) evCache = c; } catch (_) {} }
@@ -1172,14 +1222,14 @@ async function eventPages(force) {
   return pages;
 }
 
-// ---------- 🖤 dedicated Black Friday + 11.11 section: only the stores' campaign pages, grouped by store ----------
+// ---------- dedicated Black Friday + 11.11 section: only the stores' campaign pages, grouped by store ----------
 let friData = null, friBusy = false, friKind = "", friSort = "pct", friOpen = new Set();
 const FRI_TTL = 60 * 60 * 1000;
 function loadFriCache() { try { const c = JSON.parse(pref("friCache", "null")); if (c && c.deals && Date.now() - c.at < 24 * 3600 * 1000) friData = c; } catch (_) {} }
 const friKindOf = (o) => o.tag === "1111" ? "1111" : o.tag === "bf" ? "bf" : (o.tag === "flash" || o.tag === "daily" || o.tag === "mega") ? "flash" : "r70";
-const friBadge = (o, t) => ({ "1111": `<span class="megab bfb k1111">11.11</span>`, bf: `<span class="megab bfb">🖤 ${t.bfShort}</span>`,
-  flash: o.tag === "mega" ? `<span class="megab">🟡 ${t.mega}</span>` : `<span class="megab flb">⚡ ${t.flashShort}</span>`, r70: `<span class="megab flb">💥 70%+</span>` })[friKindOf(o)];
-// 🖤 the Friday tab = campaign pages + every flash-sale product + everything 70%+ (from the ⚡ deals list), one list, no duplicates
+const friBadge = (o, t) => ({ "1111": `<span class="megab bfb k1111">11.11</span>`, bf: `<span class="megab bfb">${t.bfShort}</span>`,
+  flash: o.tag === "mega" ? `<span class="megab">${t.mega}</span>` : `<span class="megab flb">${t.flashShort}</span>`, r70: `<span class="megab flb">70%+</span>` })[friKindOf(o)];
+// the Friday tab = campaign pages + every flash-sale product + everything 70%+ (from the deals list), one list, no duplicates
 function friAll() {
   const ev = (friData && friData.deals) || [], seen = new Set(), out = [];
   const hot = ((dealsData && dealsData.deals) || []).filter((o) => isFlash(o) || o.pct >= 70);
@@ -1197,7 +1247,7 @@ function renderFri() {
   $("#bf_count").textContent = fmt(t.friCount, { n: all.length, s: new Set(all.map((o) => o.source)).size }) + (days > 0 ? " · " + fmt(t.friDays, { d: days }) : days === 0 ? " · " + t.friToday : "");
   if (!friBusy) $("#bf_sub").textContent = d.at ? fmt(t.friUpdated, { t: new Date(d.at).toLocaleTimeString(L === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { hour: "2-digit", minute: "2-digit" }) }) : "";
   const n = (k) => all.filter((o) => !k || friKindOf(o) === k).length;
-  $("#bf_kind").innerHTML = [["", t.friAll], ["flash", t.rFlash], ["r70", "💥 70%+"], ["bf", t.friBf], ["1111", t.fri1111]].filter(([k]) => !k || n(k) || k === "bf")
+  $("#bf_kind").innerHTML = [["", t.friAll], ["flash", t.rFlash], ["r70", "<i data-ic=zap></i>70%+"], ["bf", t.friBf], ["1111", t.fri1111]].filter(([k]) => !k || n(k) || k === "bf")
     .map(([k, l]) => `<button data-fk="${k}" class="${friKind === k ? "on" : ""}">${l} · ${n(k)}</button>`).join("");
   $("#bf_sort").innerHTML = [["pct", t.sortPct], ["save", t.sortSave], ["price", t.sortPrice]].map(([k, l]) => `<button data-fs="${k}" class="${friSort === k ? "on" : ""}">${l}</button>`).join("");
   const by = { pct: (a, b) => b.pct - a.pct || a.price - b.price, save: (a, b) => (b.old_price - b.price || 0) - (a.old_price - a.price || 0), price: (a, b) => a.price - b.price };
@@ -1270,7 +1320,7 @@ $("#d_stores").onchange = (e) => {
 $("#d_all").onclick = () => { getHide().clear(); saveHide(); renderDeals(); };
 $("#d_none").onclick = () => { for (const x of STORES) if (x.deals) getHide().add(x.name); saveHide(); renderDeals(); };
 
-// ---------- 🔒 passcode (stored only as a salted SHA-256 hash on the phone) ----------
+// ---------- passcode (stored only as a salted SHA-256 hash on the phone) ----------
 let tgUnlocked = false;
 async function pinHash(pin) {
   const str = "arkhas-tg:" + pin;
@@ -1307,7 +1357,7 @@ $("#tg_pin").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); p
 $("#tg_pin_x").onclick = () => { $("#tg_pin_box").hidden = true; $("#tg_pin").value = ""; };
 $("#tg_relock").onclick = (e) => { e.preventDefault(); tgUnlocked = false; renderAl(); };
 
-// ---------- 🔔 deal alerts (needs app with Native.setAlerts) ----------
+// ---------- deal alerts (needs app with Native.setAlerts) ----------
 const canAlert = !!(N && N.setAlerts);
 const TG_GROUP = { id: "-1004425380003", title: "Arkhas😄" };
 const AL_STORES = ["Amazon.eg", "Noon", "Jumia"];
@@ -1343,7 +1393,7 @@ function renderAl() {
   if (builtIn) $("#tg_steps").innerHTML = t.tgStepsBuiltIn.map((x) => `<li>${esc(x)}</li>`).join("");
   if (document.activeElement !== $("#tg_token")) $("#tg_token").value = builtIn ? "" : c.tg.token;
   if (document.activeElement !== $("#tg_chat")) $("#tg_chat").value = c.tg.chat;
-  if (c.tg.chat && !$("#tg_msg").dataset.busy) $("#tg_msg").textContent = fmt(t.tgPicked, { t: (String(c.tg.chat).startsWith("-") ? "👥 " : "📩 ") + (c.tg.title || c.tg.chat) });
+  if (c.tg.chat && !$("#tg_msg").dataset.busy) $("#tg_msg").textContent = fmt(t.tgPicked, { t: (String(c.tg.chat).startsWith("-") ? "" : "") + (c.tg.title || c.tg.chat) });
   let last = null; try { last = JSON.parse(pref("alertLast", "null")); } catch (_) {}
   const when = last ? new Date(last.at).toLocaleString(L === "ar" ? "ar-EG" : "en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "";
   $("#al_last").textContent = (c.on && N.canNotify && !N.canNotify() ? t.alPerm + " · " : "") +
@@ -1381,7 +1431,7 @@ if (canAlert) {
     for (const u of ups) for (const x of [u.message, u.my_chat_member, u.channel_post, u.chat_member]) {
       const ch = x && x.chat;
       const left = x && x.new_chat_member && ["left", "kicked"].includes(x.new_chat_member.status);
-      if (ch) { const name = ch.type === "private" ? "📩 " + (ch.first_name || "") + " (" + T[L].tgPrivate + ")" : ch.title || String(ch.id);
+      if (ch) { const name = ch.type === "private" ? (ch.first_name || "") + " (" + T[L].tgPrivate + ")" : ch.title || String(ch.id);
         if (left) chats.delete(String(ch.id)); else if (!chats.has(String(ch.id)) || ch.type !== "private") chats.set(String(ch.id), name); }
       // group upgraded to supergroup -> new id
       if (x && x.migrate_to_chat_id) { chats.delete(String(ch.id)); chats.set(String(x.migrate_to_chat_id), ch.title || String(x.migrate_to_chat_id)); }
@@ -1394,7 +1444,7 @@ if (canAlert) {
     catch (e) { $("#tg_bot").textContent = ""; tgMsg(T[L].tgBadTok); return null; }
   };
   const showChats = (chats) => {
-    $("#tg_chats").innerHTML = [...chats].sort((a, b) => (a[0].startsWith("-") ? 0 : 1) - (b[0].startsWith("-") ? 0 : 1)).map(([id, title]) => `<button class="ib2" data-id="${esc(id)}" data-t="${esc(title)}">👥 ${esc(title)}</button>`).join("");
+    $("#tg_chats").innerHTML = [...chats].sort((a, b) => (a[0].startsWith("-") ? 0 : 1) - (b[0].startsWith("-") ? 0 : 1)).map(([id, title]) => `<button class="ib2" data-id="${esc(id)}" data-t="${esc(title)}"><i data-ic=users></i>${esc(title)}</button>`).join("");
   };
   $("#tg_find").onclick = async () => {
     $("#tg_chats").innerHTML = ""; tgMsg("…");
@@ -1498,7 +1548,7 @@ async function checkUpd(force) {
   catch (e) { if (force) showUpd("updErr", { e: e.message }); }
   finally { $("#u_check").disabled = false; }
 }
-// 🎁 small pop-up on app start when a new version exists (once per app start)
+// small pop-up on app start when a new version exists (once per app start)
 let popShown = false;
 function updPopup() {
   if (popShown || !updInfo || !updInfo.available) return;
@@ -1550,7 +1600,7 @@ window.arkhasReady = (async () => {
   try {
     Arkhas.setSynonyms(JSON.parse(await readConfig("synonyms.json")));
     STORES = JSON.parse(await readConfig("stores.json"));
-  } catch (e) { $("#out").innerHTML = `<div class="empty">⚠️ config: ${esc(e.message)}</div>`; }
+  } catch (e) { $("#out").innerHTML = `<div class="empty"><i data-ic=triangle-alert></i>config: ${esc(e.message)}</div>`; }
   if (N && N.isBackground && N.isBackground()) return runBackgroundWatch();   // invisible run from the alert job
   const q = new URLSearchParams(location.search).get("q") || (N && N.pendingQuery ? N.pendingQuery() : "");
   if (N && N.pendingView && N.pendingView() === "deals") { window.arkhasOpen("deals"); return; }
@@ -1558,7 +1608,7 @@ window.arkhasReady = (async () => {
   syncFavCount();
   if (canAlert) { try { const raw = JSON.parse(pref("alerts", "{}") || "{}"); const c = alCfg();
     if (raw.tg && raw.tg.chat !== c.tg.chat) saveAl(c); } catch (_) {} }
-  checkUpd(false);   // quiet check (cached 6 h) -> red dot on ⚙️ when a new version exists
+  checkUpd(false);   // quiet check (cached 6 h) -> red dot on the gear when a new version exists
 })();
 </script>
 </body>

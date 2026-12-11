@@ -40,7 +40,7 @@ test("search shows top 3 with medals, links and store status", async () => {
   doc.querySelector("#f").dispatchEvent(new win.Event("submit", { cancelable: true }));
   await until(() => doc.querySelectorAll(".pc").length === 3 && doc.querySelector("#bar").hidden);
   const cards = [...doc.querySelectorAll(".pc")];
-  assert.deepEqual(cards.map((c) => c.querySelector(".medal").textContent), ["🥇", "🥈", "🥉"]);
+  assert.deepEqual(cards.map((c) => c.querySelector(".medal").textContent), ["1", "2", "3"]);
   assert.match(cards[0].textContent, /EGP 39,500/);  // prices always in English digits
   assert.ok(cards[2].getAttribute("href").includes("amazon.eg"));  // 40,750 beats Jumia 41,999
   assert.ok([...doc.querySelectorAll(".links a")].some((a) => a.href.includes("facebook.com/marketplace")));
@@ -143,7 +143,7 @@ test("search box: editable, cursor goes to the end (no select-all), ✕ clears; 
   assert.equal(doc.querySelector("#qx").hidden, true);
   doc.querySelector("#gear").click();
   const jumia = doc.querySelector('#storelist input[data-n="Jumia"]').parentElement;
-  assert.match(jumia.textContent, /✅ 3/);
+  assert.match(jumia.textContent, /Jumia\s*3 ·/);
 });
 
 test("favourites: ♡ on cards saves without opening the store, ❤️ tab lists and removes, survives restart", async () => {

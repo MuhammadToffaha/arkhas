@@ -285,7 +285,7 @@ test("🔎 Google Lens results → product names → search (photo without reada
   await w.__photo({ ok: true, barcodes: [], lines: [], labels: [{ text: "Headphones", conf: 0.9 }], thumb: "" });
   await new Promise((r) => setTimeout(r, 120));
   assert.equal(JSON.stringify(w.__searched), JSON.stringify(["jbl tune 520bt headphones"]));
-  assert.match(w.document.querySelector("#ph_q button").textContent, /🔎 jbl tune 520bt/);
+  assert.match(w.document.querySelector("#ph_q button").textContent, /jbl tune 520bt/);
 });
 
 test("🎯 accuracy: other models / accessories / loose matches are dropped; ⚡ beauty shops only for beauty searches", async () => {

@@ -94,7 +94,7 @@ test("UI: ⚡ tab shows deal cards, sorting and store filter", async () => {
   const win = dom.window, doc = win.document;
   await win.arkhasReady;
   const btn = doc.querySelector("nav #nav_deals");
-  assert.ok(btn && btn.textContent.includes("⚡"), "dedicated ⚡ icon in the bottom bar");
+  assert.ok(btn && btn.querySelector("[data-ic=zap]"), "dedicated ⚡ icon in the bottom bar");
   btn.click();
   assert.equal(doc.querySelector("#dealsView").hidden, false);
   assert.equal(doc.querySelector("#searchView").hidden, true);

@@ -1,4 +1,4 @@
-// 🇩🇪 Mach ich! — UI. Native bridge = window.Mi (falls back to browser APIs for testing).
+// Mach ich! — UI. Native bridge = window.Mi (falls back to browser APIs for testing).
 var App = (function () {
   var M = window.Mi || null, T = L.today(), S = null, WD = 0, tab = "home", sub = null, heardCb = null, timerId = null;
   var V = function () { return document.getElementById("view"); };
@@ -38,15 +38,15 @@ var App = (function () {
   function listen(prompt, cb) {
     heardCb = cb;
     if (M) M.listen(prompt);
-    else { var h = window.prompt("🎤 (browser) type what you said:", ""); App.onHeard(JSON.stringify(h ? [h] : [])); }
+    else { var h = window.prompt("(browser) type what you said:", ""); App.onHeard(JSON.stringify(h ? [h] : [])); }
   }
-  function sayBtn(t, slow) { return '<button class="say" onclick="App.say(' + q(t) + (slow ? ",1" : "") + ')">' + (slow ? "🐢" : "🔊") + "</button>"; }
+  function sayBtn(t, slow) { return '<button class="say" onclick="App.say(' + q(t) + (slow ? ",1" : "") + ')">' + (slow ? "<i data-ic=turtle></i>" : "<i data-ic=volume-2></i>") + "</button>"; }
   function E(t) { return t ? '<span class="en">' + esc(t) + "</span>" : ""; }
   function bar(p) { return '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, p)) + '%"></i></div>'; }
   function set(html) { V().innerHTML = html; V().scrollTop = 0; }
   function head() {
-    document.getElementById("streak").textContent = "🔥 " + L.liveStreak(S.st, T);
-    document.getElementById("xpp").textContent = "⭐ " + (S.st.xp || 0);
+    document.getElementById("streak").innerHTML = ic("flame") + "<span>" + L.liveStreak(S.st, T) + "</span>";
+    document.getElementById("xpp").innerHTML = ic("star") + "<span>" + (S.st.xp || 0) + "</span>";
   }
   function tabs() { [].forEach.call(document.querySelectorAll("#tabs button"), function (b) { b.classList.toggle("on", b.dataset.t === tab); }); }
   function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
@@ -54,43 +54,43 @@ var App = (function () {
   function skillPct() {
     var cards = Object.keys(S.cards), voc = cards.length ? cards.reduce(function (s, k) { return s + L.strength(S.cards[k]); }, 0) / Object.keys(ALLW).length : 0;
     var lastExam = S.exam[S.exam.length - 1] || {};
-    return { "📚 Wortschatz": voc, "📐 Grammatik": S.acc.g[1] ? 100 * S.acc.g[0] / S.acc.g[1] : 0,
-      "🎧 Hören": S.acc.h[1] ? 100 * S.acc.h[0] / S.acc.h[1] : (lastExam.h || 0) * 4, "🗣️ Sprechen": S.acc.sp[1] ? S.acc.sp[0] / S.acc.sp[1] : 0,
-      "✍️ Schreiben": Math.min(100, S.my.length * 100 / 30), "📖 Lesen": (lastExam.l || 0) * 4 };
+    return { "<i data-ic=book-open></i>Wortschatz": voc, "<i data-ic=ruler></i>Grammatik": S.acc.g[1] ? 100 * S.acc.g[0] / S.acc.g[1] : 0,
+      "<i data-ic=headphones></i>Hören": S.acc.h[1] ? 100 * S.acc.h[0] / S.acc.h[1] : (lastExam.h || 0) * 4, "<i data-ic=speech></i>Sprechen": S.acc.sp[1] ? S.acc.sp[0] / S.acc.sp[1] : 0,
+      "<i data-ic=pencil></i>Schreiben": Math.min(100, S.my.length * 100 / 30), "<i data-ic=book-open></i>Lesen": (lastExam.l || 0) * 4 };
   }
 
-  // ---------- 🏠 Heute ----------
+  // ---------- Heute ----------
   function home() {
     var d = S.cur, D = DAYS[d], today = (S.st.days || {})[T] || 0, due = L.dueKeys(S.cards, T).length;
     var exd = pref("examDate", ""), left = exd ? L.daysBetween(T, exd) : null, pd = plannedDay();
     var sk = skillPct(), nd = Object.keys(S.done).length, h = "";
     h += '<div class="card hero"><div class="mut">Tag ' + (d + 1) + " von 30 · " + esc(D.lv) + E("Day " + (d + 1) + " of 30") + '</div><h2 style="font-size:26px;margin:6px 0 2px;letter-spacing:-.8px">' + esc(D.t) + "</h2>" + E(D.my.p.split(/[.:]/)[0]) + '<div class="mut" style="margin-top:6px">' + esc(D.g) + "</div>" + bar(nd * 100 / 30) +
-      '<div class="mut sm" style="margin-top:4px">' + nd + "/30 Tage fertig" + (d < pd ? " · ⏰ Plan: Tag " + (pd + 1) : d > pd ? " · 🚀 vor dem Plan" : "") + E(nd + "/30 days done" + (d < pd ? " · plan says day " + (pd + 1) : d > pd ? " · ahead of plan" : "")) + '</div><button class="btn" style="background:#fff;color:#0B0D17;position:relative;z-index:1" onclick="App.lesson(' + d + ')">' + (S.steps[d] ? "▶️ Weiter" : "🚀 Lektion starten") + E(S.steps[d] ? "Continue" : "Start lesson") + "</button></div>";
+      '<div class="mut sm" style="margin-top:4px">' + nd + "/30 Tage fertig" + (d < pd ? " · <i data-ic=alarm-clock></i>Plan: Tag " + (pd + 1) : d > pd ? " · <i data-ic=rocket></i>vor dem Plan" : "") + E(nd + "/30 days done" + (d < pd ? " · plan says day " + (pd + 1) : d > pd ? " · ahead of plan" : "")) + '</div><button class="btn" onclick="App.lesson(' + d + ')">' + (S.steps[d] ? "<i data-ic=play></i>Weiter" : "<i data-ic=rocket></i>Lektion starten") + E(S.steps[d] ? "Continue" : "Start lesson") + "</button></div>";
     h += '<div class="bento">';
-    h += '<div class="card"><div class="mut sm">🔥 Streak</div><div class="big-n">' + L.liveStreak(S.st, T) + '</div><div class="mut sm">Tage · best ' + (S.st.best || 0) + "</div>" + E("days in a row") + "</div>";
-    h += '<div class="card"><div class="mut sm">🎯 Tagesziel</div><div class="big-n">' + today + '<span class="mut" style="font-size:15px"> / ' + S.goal + "</span></div>" + bar(today * 100 / S.goal) + E("daily goal · XP today") + "</div>";
-    h += '<div class="card" onclick="App.flash()"><div class="mut sm">🔁 Review</div><div class="big-n">' + due + '</div><div class="mut sm">Wörter fällig</div>' + E("words due — tap") + "</div>";
-    h += '<div class="card" onclick="App.go(\'' + (left == null ? "settings" : "exam") + '\')"><div class="mut sm">🏆 Prüfung</div><div class="big-n">' + (left == null ? "–" : left) + '</div><div class="mut sm">' + (left == null ? "Datum setzen" : "Tage") + "</div>" + E(left == null ? "set exam date" : "days to the exam") + "</div>";
-    h += '<div class="card wide"><h3>✍️ Mein Leben</h3>' + E("My life — write about yourself") + '<div class="mut" style="margin-top:6px">' + esc(D.my.p) + '</div><button class="btn alt" onclick="App.write(' + d + ')">Über mein Leben schreiben' + E("Write about my life") + "</button></div>";
-    h += '<div class="card wide"><h3>📊 Deine Skills</h3>' + E("Your skills") + '<div class="skills" style="margin-top:8px">' + Object.keys(sk).map(function (k) { return '<div><div class="sm">' + k + " · " + Math.round(sk[k]) + "%</div>" + bar(sk[k]) + "</div>"; }).join("") + "</div></div>";
-    h += '<div class="card wide"><div class="row"><div class="mut">🏅 Level ' + L.level(S.st.xp) + '</div><div class="mut" style="text-align:right">⭐ ' + (S.st.xp || 0) + " XP</div></div></div>";
+    h += '<div class="card"><div class="mut sm">Streak</div><div class="big-n">' + L.liveStreak(S.st, T) + '</div><div class="mut sm">Tage · best ' + (S.st.best || 0) + "</div>" + E("days in a row") + "</div>";
+    h += '<div class="card"><div class="mut sm">Tagesziel</div><div class="big-n">' + today + '<span class="mut" style="font-size:15px"> / ' + S.goal + "</span></div>" + bar(today * 100 / S.goal) + E("daily goal · XP today") + "</div>";
+    h += '<div class="card" onclick="App.flash()"><div class="mut sm">Review</div><div class="big-n">' + due + '</div><div class="mut sm">Wörter fällig</div>' + E("words due — tap") + "</div>";
+    h += '<div class="card" onclick="App.go(\'' + (left == null ? "settings" : "exam") + '\')"><div class="mut sm">Prüfung</div><div class="big-n">' + (left == null ? "–" : left) + '</div><div class="mut sm">' + (left == null ? "Datum setzen" : "Tage") + "</div>" + E(left == null ? "set exam date" : "days to the exam") + "</div>";
+    h += '<div class="card wide"><h3>Mein Leben</h3>' + E("My life — write about yourself") + '<div class="mut" style="margin-top:6px">' + esc(D.my.p) + '</div><button class="btn alt" onclick="App.write(' + d + ')">Über mein Leben schreiben' + E("Write about my life") + "</button></div>";
+    h += '<div class="card wide"><h3>Deine Skills</h3>' + E("Your skills") + '<div class="skills" style="margin-top:8px">' + Object.keys(sk).map(function (k) { return '<div><div class="sm">' + k + " · " + Math.round(sk[k]) + "%</div>" + bar(sk[k]) + "</div>"; }).join("") + "</div></div>";
+    h += '<div class="card wide"><div class="row"><div class="mut"><i data-ic=medal></i>Level ' + L.level(S.st.xp) + '</div><div class="mut" style="text-align:right"><i data-ic=star></i>' + (S.st.xp || 0) + " XP</div></div></div>";
     set(h + "</div>");
   }
 
-  // ---------- 📅 Plan ----------
+  // ---------- Plan ----------
   function plan() {
-    var pd = plannedDay(), h = '<div class="card"><h2>📅 30 Tage bis A2</h2>' + E("30 days to A2") + '<div class="mut">Day 1 = ' + esc(S.start) + ". One lesson a day (~30 min). ✅ done · 🔵 current · dashed = exam days.</div></div><div class=\"days\">";
+    var pd = plannedDay(), h = '<div class="card"><h2>30 Tage bis A2</h2>' + E("30 days to A2") + '<div class="mut">Day 1 = ' + esc(S.start) + ". One lesson a day (~30 min). <i data-ic=circle-check></i>done · current · dashed = exam days.</div></div><div class=\"days\">";
     DAYS.forEach(function (D, i) {
-      h += '<button class="day' + (S.done[i] ? " done" : "") + (i === S.cur ? " cur" : "") + (D.lv === "Exam" ? " ex" : "") + '" onclick="App.lesson(' + i + ')">' + (S.done[i] ? "✅" : i + 1) + "<small>" + (i === pd ? "heute" : D.lv) + "</small></button>";
+      h += '<button class="day' + (S.done[i] ? " done" : "") + (i === S.cur ? " cur" : "") + (D.lv === "Exam" ? " ex" : "") + '" onclick="App.lesson(' + i + ')">' + (S.done[i] ? "<i data-ic=circle-check></i>" : i + 1) + "<small>" + (i === pd ? "heute" : D.lv) + "</small></button>";
     });
     h += "</div>";
-    DAYS.forEach(function (D, i) { h += '<div class="card" onclick="App.lesson(' + i + ')"><div class="row"><div><b>' + (i + 1) + ". " + esc(D.t) + '</b>' + E(D.my.p.split(/[.:]/)[0]) + '<div class="mut sm">' + esc(D.g) + "</div></div><div style=\"flex:none\">" + (S.done[i] ? "✅" : "›") + "</div></div></div>"; });
+    DAYS.forEach(function (D, i) { h += '<div class="card" onclick="App.lesson(' + i + ')"><div class="row"><div><b>' + (i + 1) + ". " + esc(D.t) + '</b>' + E(D.my.p.split(/[.:]/)[0]) + '<div class="mut sm">' + esc(D.g) + "</div></div><div style=\"flex:none\">" + (S.done[i] ? "<i data-ic=circle-check></i>" : "›") + "</div></div></div>"; });
     set(h);
   }
 
-  // ---------- 📖 Lesson: words → grammar → practice → speak → write ----------
+  // ---------- Lesson: words → grammar → practice → speak → write ----------
   var LS = null;
-  var STEPS = ["📚 Wörter", "📐 Grammatik", "✏️ Übungen", "🗣️ Sprechen", "✍️ Mein Leben"], STEPS_EN = ["Words", "Grammar", "Exercises", "Speaking", "My life"];
+  var STEPS = ["<i data-ic=book-open></i>Wörter", "<i data-ic=ruler></i>Grammatik", "<i data-ic=pencil></i>Übungen", "<i data-ic=speech></i>Sprechen", "<i data-ic=pencil></i>Mein Leben"], STEPS_EN = ["Words", "Grammar", "Exercises", "Speaking", "My life"];
   function lesson(i, step) {
     S.cur = i; drillDone = null; save();
     LS = { d: i, step: step != null ? step : (S.steps[i] || 0) };
@@ -106,7 +106,7 @@ var App = (function () {
   }
   function nextStep() { if (LS.step < 4) { LS.step++; runStep(); } else finishLesson(); }
   function stepWords() {
-    var D = DAYS[LS.d], h = stepHead() + '<div class="mut">Tap 🔊 to hear, 🐢 slow. Say each word aloud 2×. They go into your spaced-repetition review.</div>';
+    var D = DAYS[LS.d], h = stepHead() + '<div class="mut">Tap <i data-ic=volume-2></i>to hear, <i data-ic=turtle></i>slow. Say each word aloud 2×. They go into your spaced-repetition review.</div>';
     D.w.forEach(function (w) {
       if (!S.cards[w[0]]) S.cards[w[0]] = L.newCard(T);
       h += '<div class="card"><div class="row"><div><div style="font-size:19px;font-weight:800">' + esc(w[0]) + '</div><div class="mut">' + esc(w[1]) + '</div></div><div style="flex:none" class="row">' + sayBtn(w[0]) + "</div></div>" +
@@ -116,10 +116,10 @@ var App = (function () {
     set(h + '<button class="btn" onclick="App.next()">Weiter → Grammatik' + E("Next → grammar") + '</button>');
   }
   function grammarHtml(D) {
-    var h = '<div class="card"><span class="tag">' + esc(D.lv) + '</span><h3 style="margin-top:6px">📐 ' + esc(D.g) + "</h3><div>" + esc(D.x) + "</div>";
+    var h = '<div class="card"><span class="tag">' + esc(D.lv) + '</span><h3 style="margin-top:6px">' + esc(D.g) + "</h3><div>" + esc(D.x) + "</div>";
     if (D.tab) h += '<table class="g">' + D.tab.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</table>";
-    h += "</div><div class=\"card\"><h3>💬 Beispiele</h3>" + E("Examples") + D.eg.map(function (e) { return '<div class="ex"><div style="flex:1"><div class="de">' + esc(e[0]) + '</div><div class="mut sm">' + esc(e[1]) + "</div></div>" + sayBtn(e[0]) + "</div>"; }).join("") + "</div>";
-    h += '<div class="card"><a class="mut" href="#" onclick="App.yt(' + q(D.g) + ');return false">📺 Video zu „' + esc(D.g) + '" auf YouTube</a></div>';
+    h += "</div><div class=\"card\"><h3>Beispiele</h3>" + E("Examples") + D.eg.map(function (e) { return '<div class="ex"><div style="flex:1"><div class="de">' + esc(e[0]) + '</div><div class="mut sm">' + esc(e[1]) + "</div></div>" + sayBtn(e[0]) + "</div>"; }).join("") + "</div>";
+    h += '<div class="card"><a class="mut" href="#" onclick="App.yt(' + q(D.g) + ');return false"><i data-ic=tv></i>Video zu „' + esc(D.g) + '" auf YouTube</a></div>';
     return h;
   }
   function stepGrammar() { set(stepHead() + grammarHtml(DAYS[LS.d]) + '<button class="btn" onclick="App.next()">Weiter → Übungen' + E("Next → exercises") + '</button>'); }
@@ -136,11 +136,11 @@ var App = (function () {
     pick(D.w, 2).forEach(function (w) {
       var wrong = pick(D.w.filter(function (x) { return x[0] !== w[0]; }), 2).map(function (x) { return x[0]; });
       var o = shuffle([w[0]].concat(wrong));
-      out.push({ k: "mc", q: "🎧 Hör zu — welches Wort?", en: "Listen — which word?", o: o, a: o.indexOf(w[0]), audio: w[0], hear: 1, word: w[0] });
+      out.push({ k: "mc", q: "Hör zu — welches Wort?", en: "Listen — which word?", o: o, a: o.indexOf(w[0]), audio: w[0], hear: 1, word: w[0] });
     });
     pick(D.w, 2).forEach(function (w) {
       var bare = w[0].replace(/^(der|die|das)\s+/, "");
-      out.push({ k: "gap", q: "✍️ Auf Deutsch: „" + w[1] + "“", a: [w[0], bare], en: "Write it in German", ex: w[2] + " — " + w[3], h: /^(der|die|das)\s/.test(w[0]) ? "Noun — write it with der/die/das" : "", word: w[0] });
+      out.push({ k: "gap", q: "Auf Deutsch: „" + w[1] + "“", a: [w[0], bare], en: "Write it in German", ex: w[2] + " — " + w[3], h: /^(der|die|das)\s/.test(w[0]) ? "Noun — write it with der/die/das" : "", word: w[0] });
     });
     return out;
   }
@@ -153,7 +153,7 @@ var App = (function () {
   function drillPage() {
     if (LS.i >= LS.items.length) {
       var pct = Math.round(100 * LS.right / LS.items.length);
-      set(stepHead() + '<div class="card flash"><div class="big">' + (pct >= 80 ? "🎉" : "💪") + " " + pct + '%</div><div class="mut">' + LS.right + " / " + LS.items.length + " richtig · Fehler landen in 🔁 Review → Fehler</div></div>" +
+      set(stepHead() + '<div class="card flash"><div class="big">' + (pct >= 80 ? "<i data-ic=party-popper></i>" : "") + " " + pct + '%</div><div class="mut">' + LS.right + " / " + LS.items.length + " richtig · Fehler landen in <i data-ic=repeat></i>Review → Fehler</div></div>" +
         '<button class="btn" onclick="App.next()">Weiter → Sprechen' + E("Next → speaking") + '</button><button class="btn alt" onclick="App.redoPractice()">Nochmal üben</button>');
       return;
     }
@@ -164,9 +164,9 @@ var App = (function () {
   function drillHtml(it) {
     var h = '<div class="card"><h3>' + esc(it.q) + "</h3>" + (it.k !== "order" ? E(it.en) : "");
     if (it.say && !it.hear) h += sayBtn(it.say);
-    if (it.audio) h += '<button class="btn alt" onclick="App.say(' + q(it.audio) + ')">🔊 Nochmal hören</button>';
+    if (it.audio) h += '<button class="btn alt" onclick="App.say(' + q(it.audio) + ')"><i data-ic=volume-2></i>Nochmal hören</button>';
     if (it.k === "mc") h += it.o.map(function (o, j) { return '<button class="opt" onclick="App.mc(' + j + ',this)">' + esc(o) + "</button>"; }).join("");
-    if (it.k === "gap") h += '<input class="t" id="gap" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Antwort…" onkeydown="if(event.key===\'Enter\')App.gapCheck()"><button class="btn" onclick="App.gapCheck()">Prüfen</button>' + (it.h ? '<div class="mut sm">💡 ' + esc(it.h) + "</div>" : "");
+    if (it.k === "gap") h += '<input class="t" id="gap" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Antwort…" onkeydown="if(event.key===\'Enter\')App.gapCheck()"><button class="btn" onclick="App.gapCheck()">Prüfen</button>' + (it.h ? '<div class="mut sm">' + esc(it.h) + "</div>" : "");
     if (it.k === "order") {
       it._sh = it._sh || shuffle(it.w.map(function (w, j) { return j; }));
       it._ans = [];
@@ -193,13 +193,13 @@ var App = (function () {
     var it = curItem(); var right = j === it.a;
     el.classList.add(right ? "ok" : "bad");
     document.querySelectorAll(".opt")[it.a].classList.add("ok");
-    feedback(right, (right ? "✅ Richtig!" : "❌ Richtig ist: " + esc(it.o[it.a])) + (it.why ? '<div class="sm" style="font-weight:400;margin-top:4px">💡 ' + esc(it.why) + "</div>" : ""), it);
+    feedback(right, (right ? "<i data-ic=circle-check></i>Richtig!" : "<i data-ic=circle-x></i>Richtig ist: " + esc(it.o[it.a])) + (it.why ? '<div class="sm" style="font-weight:400;margin-top:4px"><i data-ic=lightbulb></i>' + esc(it.why) + "</div>" : ""), it);
   }
   function gapCheck() {
     var it = curItem(), v = document.getElementById("gap").value, g = L.grade(v, it.a);
     if (g === "no" && !v.trim()) return;
     var full = it.k === "gap" && it.q.indexOf("___") >= 0 ? it.q.replace(/_+/, it.a[0]) : it.a[0];
-    feedback(g !== "no", (g === "ok" ? "✅ Richtig!" : g === "typo" ? "🟡 Fast! Tippfehler — richtig: " + esc(it.a[0]) : "❌ Richtig: " + esc(it.a[0])) +
+    feedback(g !== "no", (g === "ok" ? "<i data-ic=circle-check></i>Richtig!" : g === "typo" ? "Fast! Tippfehler — richtig: " + esc(it.a[0]) : "<i data-ic=circle-x></i>Richtig: " + esc(it.a[0])) +
       '<div class="sm" style="font-weight:400;margin-top:4px">' + esc(it.ex || full) + "</div>", it);
   }
   function chip(j) {
@@ -210,9 +210,9 @@ var App = (function () {
   }
   function orderReset() { var it = curItem(); it._ans = []; document.getElementById("ans").innerHTML = ""; [].forEach.call(document.querySelectorAll("#chips .chip"), function (b) { b.classList.remove("used"); }); }
   function orderCheck() {
-    var it = curItem(); if (it._ans.length < it.w.length) { toast("Use all words 🧩"); return; }
+    var it = curItem(); if (it._ans.length < it.w.length) { toast("Use all words "); return; }
     var mine = it._ans.map(function (k) { return it.w[k]; }).join(" "), right = L.norm(mine) === L.norm(it.w.join(" "));
-    feedback(right, (right ? "✅ Perfekt!" : "❌ Richtig: " + esc(it.w.join(" "))) + '<div class="sm" style="font-weight:400;margin-top:4px">' + esc(it.en) + "</div>", it);
+    feedback(right, (right ? "<i data-ic=circle-check></i>Perfekt!" : "<i data-ic=circle-x></i>Richtig: " + esc(it.w.join(" "))) + '<div class="sm" style="font-weight:400;margin-top:4px">' + esc(it.en) + "</div>", it);
   }
   function drillNext(right) {
     if (right) LS.right++;
@@ -228,11 +228,11 @@ var App = (function () {
     speakPage();
   }
   function speakPage() {
-    var h = stepHead() + '<div class="mut">🔊 Listen → 🎤 say it → see your score. 70%+ = 🟢. (Uses Google speech recognition, German.)</div>';
+    var h = stepHead() + '<div class="mut"><i data-ic=volume-2></i>Listen → <i data-ic=mic></i>say it → see your score. 70%+ is a pass. (Uses Google speech recognition, German.)</div>';
     LS.sp.forEach(function (s, k) {
       var sc = LS.spScore[k];
       h += '<div class="card"><div class="ex" style="border:0"><div style="flex:1"><div class="de">' + esc(s) + "</div>" + E(LS.spEn[s]) + "</div>" + sayBtn(s) + sayBtn(s, 1) + "</div>" +
-        '<button class="btn alt" onclick="App.speakTry(' + k + ')">🎤 Jetzt sprechen</button>' + (sc ? '<div class="fb ' + (sc.p >= 70 ? "ok" : "gold") + '">' + sc.p + "% · gehört: „" + esc(sc.h) + "“</div>" : "") + "</div>";
+        '<button class="btn alt" onclick="App.speakTry(' + k + ')"><i data-ic=mic></i>Jetzt sprechen</button>' + (sc ? '<div class="fb ' + (sc.p >= 70 ? "ok" : "gold") + '">' + sc.p + "% · gehört: „" + esc(sc.h) + "“</div>" : "") + "</div>";
     });
     set(h + '<button class="btn" onclick="App.next()">Weiter → Mein Leben' + E("Next → my life") + '</button>');
   }
@@ -246,25 +246,25 @@ var App = (function () {
     });
   }
 
-  // ---------- ✍️ Mein Leben ----------
+  // ---------- Mein Leben ----------
   function writeHtml(d, free) {
     WD = free ? -1 : d;
     var D = DAYS[d], task = free ? { words: 30 } : D.my, old = S.my.filter(function (e) { return e.day === d && !free; }).pop();
-    var h = '<div class="card"><span class="tag">' + (free ? "Freies Thema" : "Tag " + (d + 1) + " · " + esc(D.g)) + '</span><h3 style="margin-top:6px">' + (free ? "Schreib über irgendwas aus deinem Leben 🙂" : esc(task.p)) + "</h3>" +
-      (task.tip ? '<div class="mut sm">💡 ' + esc(task.tip) + "</div>" : "") + "</div>";
+    var h = '<div class="card"><span class="tag">' + (free ? "Freies Thema" : "Tag " + (d + 1) + " · " + esc(D.g)) + '</span><h3 style="margin-top:6px">' + (free ? "Schreib über irgendwas aus deinem Leben " : esc(task.p)) + "</h3>" +
+      (task.tip ? '<div class="mut sm">' + esc(task.tip) + "</div>" : "") + "</div>";
     h += '<textarea id="txt" placeholder="Ich …" oninput="App.wc()">' + esc(old ? old.text : (localStorage.getItem("draft" + (free ? -1 : d)) || "")) + '</textarea><div class="mut sm" id="wc"></div>';
-    h += '<div class="row"><button class="btn" onclick="App.checkText(' + d + "," + (free ? 1 : 0) + ')">🔍 Prüfen</button><button class="btn alt" onclick="App.sayText()">🔊 Vorlesen</button></div>';
-    h += '<div class="row"><button class="btn alt" onclick="App.readAloud()">🎤 Laut lesen</button>' + (free ? "" : '<button class="btn alt" onclick="App.model(' + d + ')">👀 Musterlösung</button>') + "</div>";
+    h += '<div class="row"><button class="btn" onclick="App.checkText(' + d + "," + (free ? 1 : 0) + ')"><i data-ic=search></i>Prüfen</button><button class="btn alt" onclick="App.sayText()"><i data-ic=volume-2></i>Vorlesen</button></div>';
+    h += '<div class="row"><button class="btn alt" onclick="App.readAloud()"><i data-ic=mic></i>Laut lesen</button>' + (free ? "" : '<button class="btn alt" onclick="App.model(' + d + ')"><i data-ic=eye></i>Musterlösung</button>') + "</div>";
     h += '<div id="chk"></div>';
     return h;
   }
-  function write(d) { sub = "write"; LS = null; set('<h2>✍️ Mein Leben</h2>' + writeHtml(d)); wc(); }
-  function stepWrite() { set(stepHead() + writeHtml(LS.d) + '<button class="btn ok" onclick="App.next()">🎉 Lektion abschließen' + E("Finish lesson") + '</button>'); wc(); }
+  function write(d) { sub = "write"; LS = null; set('<h2>Mein Leben</h2>' + writeHtml(d)); wc(); }
+  function stepWrite() { set(stepHead() + writeHtml(LS.d) + '<button class="btn ok" onclick="App.next()"><i data-ic=party-popper></i>Lektion abschließen' + E("Finish lesson") + '</button>'); wc(); }
   function wc() { var t = document.getElementById("txt"); if (!t) return; document.getElementById("wc").textContent = L.words(t.value) + " Wörter"; try { localStorage.setItem("draft" + WD, t.value); } catch (e) { } }
   function checkText(d, free) {
     var t = document.getElementById("txt").value, D = DAYS[d];
     var r = L.check(t, free ? { words: 30 } : D.my, D.w);
-    var h = '<div class="card"><h3>🔍 Feedback · ' + r.score + "%</h3>" + r.notes.map(function (n) { return '<div class="note">' + esc(n.m) + "</div>"; }).join("") +
+    var h = '<div class="card"><h3>Feedback · ' + r.score + "%</h3>" + r.notes.map(function (n) { return '<div class="note' + (n.ok ? " ok" : "") + '"><i data-ic=' + (n.ok ? "check" : "pencil") + "></i><span>" + esc(n.m) + "</span></div>"; }).join("") +
       '<div class="mut sm" style="margin-top:8px">ℹ️ Automatic hints catch common A2 mistakes, not everything. Compare with the model, then read it aloud.</div></div>';
     if (L.words(t) >= 8) {
       var e = { date: T, day: free ? -1 : d, text: t, score: r.score };
@@ -272,14 +272,14 @@ var App = (function () {
       var first = !S.my.some(function (x) { return x.day === d && d >= 0 && !free; });
       if (ix >= 0) S.my[ix] = e; else S.my.push(e);
       xp(first || free ? 30 + 5 * r.used.length : 5);
-      h += '<div class="fb ok">💾 Gespeichert in „Mein Buch“ · +' + (first || free ? 30 + 5 * r.used.length : 5) + " XP</div>";
+      h += '<div class="fb ok"><i data-ic=save></i>Gespeichert in „Mein Buch“ · +' + (first || free ? 30 + 5 * r.used.length : 5) + " XP</div>";
     }
     document.getElementById("chk").innerHTML = h;
     document.getElementById("chk").scrollIntoView({ behavior: "smooth" });
   }
   function model(d) {
     var m = DAYS[d].my.m;
-    openModal('<h3>👀 Musterlösung</h3>' + E("Model answer") + '<div class="entry" style="margin-top:8px">' + esc(m) + '</div>' + (MY_EN[d] ? '<div class="en" style="margin:8px 0">🇬🇧 ' + esc(MY_EN[d]) + "</div>" : "") + '<div><div class="row">' + '<button class="btn alt" onclick="App.say(' + q(m) + ')">🔊 Hören</button><button class="btn" onclick="App.closeModal()">OK</button></div><div class="mut sm">Steal good phrases — then rewrite them with YOUR details.</div></div>');
+    openModal('<h3>Musterlösung</h3>' + E("Model answer") + '<div class="entry" style="margin-top:8px">' + esc(m) + '</div>' + (MY_EN[d] ? '<div class="en" style="margin:8px 0">' + esc(MY_EN[d]) + "</div>" : "") + '<div><div class="row">' + '<button class="btn alt" onclick="App.say(' + q(m) + ')"><i data-ic=volume-2></i>Hören</button><button class="btn" onclick="App.closeModal()">OK</button></div><div class="mut sm">Steal good phrases — then rewrite them with YOUR details.</div></div>');
   }
   function sayText() { var t = document.getElementById("txt").value; if (t.trim()) speak(t); }
   function readAloud() {
@@ -287,22 +287,22 @@ var App = (function () {
     var first = t.split(/(?<=[.!?])\s+/)[0];
     listen(first, function (list) {
       var p = L.bestSimilarity(list, first); S.acc.sp[0] += p; S.acc.sp[1]++; save();
-      openModal('<h3>🎤 ' + p + "%</h3><div class=\"mut\">Sentence: " + esc(first) + '</div><div class="fb ' + (p >= 70 ? "ok" : "gold") + '">Heard: „' + esc(list[0] || "—") + '“</div><button class="btn" onclick="App.closeModal()">OK</button>');
+      openModal('<h3>' + p + "%</h3><div class=\"mut\">Sentence: " + esc(first) + '</div><div class="fb ' + (p >= 70 ? "ok" : "gold") + '">Heard: „' + esc(list[0] || "—") + '“</div><button class="btn" onclick="App.closeModal()">OK</button>');
     });
   }
   function leben() {
-    var h = '<div class="card hero"><h2>✍️ Mein Leben</h2><div class="mut">Learning sticks when it\'s about YOU. Every day: write about your life with the day\'s grammar → instant hints → model → read it aloud. All texts = your own German book 📖.</div></div>';
-    h += '<button class="btn" onclick="App.write(' + S.cur + ')">✍️ Heutiges Thema (Tag ' + (S.cur + 1) + ")</button>";
-    h += '<button class="btn alt" onclick="App.freeWrite()">💭 Freies Thema</button>';
-    h += '<div class="card"><h3>📖 Mein Buch · ' + S.my.length + " Texte</h3>";
+    var h = '<div class="card hero"><h2>Mein Leben</h2><div class="mut">Learning sticks when it\'s about YOU. Every day: write about your life with the day\'s grammar → instant hints → model → read it aloud. All texts = your own German book <i data-ic=book-open></i>.</div></div>';
+    h += '<button class="btn" onclick="App.write(' + S.cur + ')"><i data-ic=pencil></i>Heutiges Thema (Tag ' + (S.cur + 1) + ")</button>";
+    h += '<button class="btn alt" onclick="App.freeWrite()">Freies Thema</button>';
+    h += '<div class="card"><h3>Mein Buch · ' + S.my.length + " Texte</h3>";
     if (!S.my.length) h += '<div class="mut">Noch leer. Dein erster Text wartet!</div>';
     S.my.slice().reverse().forEach(function (e, k) {
       var real = S.my.length - 1 - k;
-      h += '<div class="note"><div class="row"><div class="mut sm">' + esc(e.date) + " · " + (e.day >= 0 ? "Tag " + (e.day + 1) + " — " + esc(DAYS[e.day].t) : "Freies Thema") + " · " + e.score + '%</div><div style="flex:none">' + sayBtn(e.text) + '</div></div><div class="entry">' + esc(e.text) + "</div>" + (e.day >= 0 ? '<a href="#" class="sm" onclick="App.write(' + e.day + ');return false">✏️ bearbeiten</a>' : "") + "</div>";
+      h += '<div class="note"><div class="row"><div class="mut sm">' + esc(e.date) + " · " + (e.day >= 0 ? "Tag " + (e.day + 1) + " — " + esc(DAYS[e.day].t) : "Freies Thema") + " · " + e.score + '%</div><div style="flex:none">' + sayBtn(e.text) + '</div></div><div class="entry">' + esc(e.text) + "</div>" + (e.day >= 0 ? '<a href="#" class="sm" onclick="App.write(' + e.day + ');return false"><i data-ic=pencil></i>bearbeiten</a>' : "") + "</div>";
     });
     set(h + "</div>");
   }
-  function freeWrite() { sub = "write"; LS = null; set('<h2>💭 Freies Thema</h2>' + writeHtml(S.cur, 1)); wc(); }
+  function freeWrite() { sub = "write"; LS = null; set('<h2>Freies Thema</h2>' + writeHtml(S.cur, 1)); wc(); }
 
   function finishLesson() {
     var first = !S.done[LS.d];
@@ -310,35 +310,35 @@ var App = (function () {
     if (first) xp(50);
     if (S.cur === LS.d && LS.d < 29) S.cur = LS.d + 1;
     save();
-    set('<div class="card flash"><div class="big">🎉 Tag ' + (LS.d + 1) + " geschafft!</div><div class=\"mut\">" + (first ? "+50 XP · " : "") + "🔥 " + L.liveStreak(S.st, T) + " Tage Streak</div><div style=\"margin-top:10px\">„Mach ich!“ — und du hast es gemacht.</div>" + E("“I'll do it!” — and you did it.") + "</div>" +
-      '<button class="btn" onclick="App.go(\'home\')">🏠 Zurück</button>' + (L.dueKeys(S.cards, T).length ? '<button class="btn alt" onclick="App.flash()">🔁 Noch schnell wiederholen</button>' : ""));
+    set('<div class="card flash"><div class="big"><i data-ic=party-popper></i>Tag ' + (LS.d + 1) + " geschafft!</div><div class=\"mut\">" + (first ? "+50 XP · " : "") + "<i data-ic=flame></i>" + L.liveStreak(S.st, T) + " Tage Streak</div><div style=\"margin-top:10px\">„Mach ich!“ — und du hast es gemacht.</div>" + E("“I'll do it!” — and you did it.") + "</div>" +
+      '<button class="btn" onclick="App.go(\'home\')"><i data-ic=house></i>Zurück</button>' + (L.dueKeys(S.cards, T).length ? '<button class="btn alt" onclick="App.flash()"><i data-ic=repeat></i>Noch schnell wiederholen</button>' : ""));
     speak("Super! Tag " + (LS.d + 1) + " geschafft!");
     LS = null; sub = "done";
   }
 
-  // ---------- 🔁 Review ----------
+  // ---------- Review ----------
   function review() {
     var due = L.dueKeys(S.cards, T), learned = Object.keys(S.cards).length;
-    var h = '<div class="card"><h2>🔁 Review</h2><div class="mut">Spaced repetition: words come back right before you\'d forget them (1 → 2 → 4 → 8 → 16 → 35 days).</div></div>';
-    h += '<button class="btn" ' + (due.length ? "" : "disabled") + ' onclick="App.flash()">🃏 Karteikarten · ' + due.length + " fällig</button>";
-    h += '<button class="btn alt" ' + (S.mist.length ? "" : "disabled") + ' onclick="App.mistakes()">❌ Meine Fehler · ' + S.mist.length + "</button>";
-    h += '<button class="btn alt" ' + (learned >= 5 ? "" : "disabled") + ' onclick="App.diktat()">🎧 Diktat — hören & schreiben</button>';
-    h += '<button class="btn alt" onclick="App.bank()">📚 Wortschatz · ' + learned + " / " + Object.keys(ALLW).length + "</button>";
-    h += '<button class="btn alt" onclick="App.library()">📐 Grammatik-Bibliothek</button>';
+    var h = '<div class="card"><h2>Review</h2><div class="mut">Spaced repetition: words come back right before you\'d forget them (1 → 2 → 4 → 8 → 16 → 35 days).</div></div>';
+    h += '<button class="btn" ' + (due.length ? "" : "disabled") + ' onclick="App.flash()"><i data-ic=layers></i>Karteikarten · ' + due.length + " fällig</button>";
+    h += '<button class="btn alt" ' + (S.mist.length ? "" : "disabled") + ' onclick="App.mistakes()"><i data-ic=circle-x></i>Meine Fehler · ' + S.mist.length + "</button>";
+    h += '<button class="btn alt" ' + (learned >= 5 ? "" : "disabled") + ' onclick="App.diktat()"><i data-ic=headphones></i>Diktat — hören & schreiben</button>';
+    h += '<button class="btn alt" onclick="App.bank()"><i data-ic=book-open></i>Wortschatz · ' + learned + " / " + Object.keys(ALLW).length + "</button>";
+    h += '<button class="btn alt" onclick="App.library()"><i data-ic=ruler></i>Grammatik-Bibliothek</button>';
     set(h);
   }
   var FC = null;
   function flash() {
     sub = "flash";
     var keys = L.dueKeys(S.cards, T).slice(0, 20);
-    if (!keys.length) { toast("🎉 Nichts fällig!"); return go("review"); }
+    if (!keys.length) { toast("Nichts fällig!"); return go("review"); }
     FC = { keys: shuffle(keys), i: 0, ok: 0 }; flashCard();
   }
   function flashCard() {
-    if (FC.i >= FC.keys.length) { set('<div class="card flash"><div class="big">✅ ' + FC.ok + " / " + FC.keys.length + '</div><div class="mut">Review fertig</div></div><button class="btn" onclick="App.go(\'review\')">OK</button>'); return; }
+    if (FC.i >= FC.keys.length) { set('<div class="card flash"><div class="big"><i data-ic=circle-check></i>' + FC.ok + " / " + FC.keys.length + '</div><div class="mut">Review fertig</div></div><button class="btn" onclick="App.go(\'review\')">OK</button>'); return; }
     var k = FC.keys[FC.i], info = ALLW[k], rev = FC.i % 3 === 2, c = S.cards[k];
     var front = rev ? info.w[1] : k;
-    set('<div class="mut sm">' + (FC.i + 1) + " / " + FC.keys.length + " · Stärke " + L.strength(c) + '%</div><div class="card flash" onclick="App.flip()"><div class="mut">' + (rev ? "🇬🇧 → 🇩🇪" : "🇩🇪 → 🇬🇧") + '</div><div class="big">' + esc(front) + '</div><div id="back" class="mut">Tippen zum Umdrehen 👆</div></div><div id="fbtn"></div>');
+    set('<div class="mut sm">' + (FC.i + 1) + " / " + FC.keys.length + " · Stärke " + L.strength(c) + '%</div><div class="card flash" onclick="App.flip()"><div class="mut">' + (rev ? "→ " : "→ ") + '</div><div class="big">' + esc(front) + '</div><div id="back" class="mut">Tippen zum Umdrehen <i data-ic=pointer></i></div></div><div id="fbtn"></div>');
     if (!rev) speak(k);
   }
   function flip() {
@@ -346,7 +346,7 @@ var App = (function () {
     if (b.dataset.f) return; b.dataset.f = 1;
     b.innerHTML = '<div style="font-size:21px;font-weight:700;color:var(--ink)">' + esc(w[0]) + " = " + esc(w[1]) + '</div><div style="margin-top:8px">' + esc(w[2]) + "<br><span class=sm>" + esc(w[3]) + "</span></div>";
     speak(w[2]);
-    document.getElementById("fbtn").innerHTML = '<div class="row"><button class="btn" style="background:var(--bad)" onclick="App.grade(0)">❌ Nochmal</button><button class="btn ok" onclick="App.grade(1)">✅ Gewusst</button></div>';
+    document.getElementById("fbtn").innerHTML = '<div class="row"><button class="btn" style="background:var(--bad)" onclick="App.grade(0)"><i data-ic=circle-x></i>Nochmal</button><button class="btn ok" onclick="App.grade(1)"><i data-ic=circle-check></i>Gewusst</button></div>';
   }
   function fcGrade(r) {
     var k = FC.keys[FC.i]; S.cards[k] = L.review(S.cards[k], !!r, T); if (r) FC.ok++; else FC.keys.push(k);
@@ -358,10 +358,10 @@ var App = (function () {
     sub = "mist";
     var list = shuffle(S.mist).slice(0, 15).map(function (m) { return Object.assign({}, m.it); });
     LS = { d: S.cur, step: 2, items: list, i: 0, right: 0, mistMode: 1 };
-    drillDone = function (right) { LS.i++; xp(right ? 5 : 1); if (LS.i >= LS.items.length) { drillDone = null; set('<div class="card flash"><div class="big">💪 ' + LS.right + " / " + LS.items.length + '</div><div class="mut">Richtige Antworten sind aus der Fehlerliste raus.</div></div><button class="btn" onclick="App.go(\'review\')">OK</button>'); LS = null; } else mistPage(); };
+    drillDone = function (right) { LS.i++; xp(right ? 5 : 1); if (LS.i >= LS.items.length) { drillDone = null; set('<div class="card flash"><div class="big">' + LS.right + " / " + LS.items.length + '</div><div class="mut">Richtige Antworten sind aus der Fehlerliste raus.</div></div><button class="btn" onclick="App.go(\'review\')">OK</button>'); LS = null; } else mistPage(); };
     mistPage();
   }
-  function mistPage() { var it = LS.items[LS.i]; set('<h2>❌ Meine Fehler</h2><div class="mut sm">' + (LS.i + 1) + " / " + LS.items.length + "</div>" + drillHtml(it)); if (it.audio) setTimeout(function () { speak(it.audio); }, 250); }
+  function mistPage() { var it = LS.items[LS.i]; set('<h2>Meine Fehler</h2><div class="mut sm">' + (LS.i + 1) + " / " + LS.items.length + "</div>" + drillHtml(it)); if (it.audio) setTimeout(function () { speak(it.audio); }, 250); }
   var DK = null;
   function diktat() {
     sub = "diktat";
@@ -369,9 +369,9 @@ var App = (function () {
     DK = { list: pick(learned, 6), i: 0, ok: 0 }; diktatPage();
   }
   function diktatPage() {
-    if (DK.i >= DK.list.length) { set('<div class="card flash"><div class="big">🎧 ' + DK.ok + " / " + DK.list.length + '</div></div><button class="btn" onclick="App.go(\'review\')">OK</button>'); return; }
+    if (DK.i >= DK.list.length) { set('<div class="card flash"><div class="big"><i data-ic=headphones></i>' + DK.ok + " / " + DK.list.length + '</div></div><button class="btn" onclick="App.go(\'review\')">OK</button>'); return; }
     var s = DK.list[DK.i];
-    set('<h2>🎧 Diktat</h2><div class="mut sm">' + (DK.i + 1) + " / " + DK.list.length + '</div><div class="card"><div class="row"><button class="btn" onclick="App.say(' + q(s) + ')">🔊 Hören</button><button class="btn alt" onclick="App.say(' + q(s) + ',1)">🐢 Langsam</button></div><textarea id="dk" style="min-height:90px" placeholder="Schreib, was du hörst…"></textarea><button class="btn" onclick="App.dkCheck()">Prüfen</button><div id="fb"></div></div>');
+    set('<h2>Diktat</h2><div class="mut sm">' + (DK.i + 1) + " / " + DK.list.length + '</div><div class="card"><div class="row"><button class="btn" onclick="App.say(' + q(s) + ')"><i data-ic=volume-2></i>Hören</button><button class="btn alt" onclick="App.say(' + q(s) + ',1)"><i data-ic=turtle></i>Langsam</button></div><textarea id="dk" style="min-height:90px" placeholder="Schreib, was du hörst…"></textarea><button class="btn" onclick="App.dkCheck()">Prüfen</button><div id="fb"></div></div>');
     setTimeout(function () { speak(s); }, 300);
   }
   function dkCheck() {
@@ -382,7 +382,7 @@ var App = (function () {
   function bank(filter) {
     sub = "bank";
     var f = L.norm(filter || ""), keys = Object.keys(S.cards).filter(function (k) { return !f || L.norm(k + " " + ALLW[k].w[1]).indexOf(f) >= 0; });
-    var h = '<h2>📚 Wortschatz</h2><input class="t" placeholder="🔎 Suchen…" value="' + esc(filter || "") + '" oninput="App.bankF(this.value)">';
+    var h = '<h2>Wortschatz</h2><input class="t" placeholder="Suchen…" value="' + esc(filter || "") + '" oninput="App.bankF(this.value)">';
     keys.sort(function (a, b) { return S.cards[a].b - S.cards[b].b; }).forEach(function (k) {
       var w = ALLW[k].w;
       h += '<div class="card"><div class="row"><div><b>' + esc(w[0]) + '</b> <span class="mut">' + esc(w[1]) + '</span></div><div style="flex:none">' + sayBtn(w[0]) + "</div></div>" + bar(L.strength(S.cards[k])) + "</div>";
@@ -391,28 +391,28 @@ var App = (function () {
     set(h);
     var inp = V().querySelector("input"); if (filter != null) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
   }
-  function library() { sub = "lib"; set('<h2>📐 Grammatik-Bibliothek</h2>' + DAYS.map(function (D, i) { return '<div class="card" onclick="App.gram(' + i + ')"><b>' + (i + 1) + ". " + esc(D.g) + '</b><div class="mut sm">' + esc(D.t) + " · " + esc(D.lv) + "</div></div>"; }).join("")); }
-  function gram(i) { sub = "gram"; set("<h2>" + esc(DAYS[i].t) + "</h2>" + grammarHtml(DAYS[i]) + '<button class="btn alt" onclick="App.lesson(' + i + ',2)">✏️ Übungen dazu</button>'); }
+  function library() { sub = "lib"; set('<h2>Grammatik-Bibliothek</h2>' + DAYS.map(function (D, i) { return '<div class="card" onclick="App.gram(' + i + ')"><b>' + (i + 1) + ". " + esc(D.g) + '</b><div class="mut sm">' + esc(D.t) + " · " + esc(D.lv) + "</div></div>"; }).join("")); }
+  function gram(i) { sub = "gram"; set("<h2>" + esc(DAYS[i].t) + "</h2>" + grammarHtml(DAYS[i]) + '<button class="btn alt" onclick="App.lesson(' + i + ',2)"><i data-ic=pencil></i>Übungen dazu</button>'); }
 
-  // ---------- 🏆 Prüfung ----------
+  // ---------- Prüfung ----------
   var EX = null, CUR = null;
   function exam() {
     stopTimer();
-    var h = '<div class="card hero"><h2>🏆 Modelltests A1 + A2</h2>' + E("10 mock exams in the real Goethe format") + '<div class="mut">🟢 A1 (Start Deutsch 1): Hören 20′ · Lesen 25′ · Schreiben 20′ · Sprechen 15′<br>🔵 A2: Lesen 30′ · Hören 30′ · Schreiben 30′ · Sprechen 15′<br>Pass = 60 / 100 · 🇬🇧 English after you hand in.</div></div>';
+    var h = '<div class="card hero"><h2>Modelltests A1 + A2</h2>' + E("10 mock exams in the real Goethe format") + '<div class="mut">A1 (Start Deutsch 1): Hören 20′ · Lesen 25′ · Schreiben 20′ · Sprechen 15′<br>A2: Lesen 30′ · Hören 30′ · Schreiben 30′ · Sprechen 15′<br>Pass = 60 / 100 · English after you hand in.</div></div>';
     ["A1", "A2"].forEach(function (lv) {
-      h += '<h3 style="margin:16px 4px 4px">' + (lv === "A1" ? "🟢 A1 · Start Deutsch 1" : "🔵 A2 · Goethe-Zertifikat") + "</h3>";
+      h += '<h3 style="margin:16px 4px 4px">' + (lv === "A1" ? "A1 · Start Deutsch 1" : "A2 · Goethe-Zertifikat") + "</h3>";
       MOCK_LIST.filter(function (M) { return M.lv === lv; }).forEach(function (M) {
         var rs = S.exam.filter(function (e) { return (e.id || "a2-1") === M.id && e.total != null; }), best = rs.length ? Math.max.apply(null, rs.map(function (e) { return e.total; })) : null;
-        h += '<div class="card"><div class="row"><b>' + esc(M.name) + '</b><span class="tag" style="flex:none">' + (best == null ? "neu" : (best >= 60 ? "✅ " : "⚠️ ") + best + "/100") + '</span></div><button class="btn gold" onclick="App.examStart(\'' + M.id + '\',\'all\')">🚀 Komplett starten</button><div class="row">' +
-          M.order.map(function (m) { return '<button class="btn alt" style="padding:10px 0;font-size:18px" onclick="App.examStart(\'' + M.id + "','" + m + '\')">' + { lesen: "📖", hoeren: "🎧", schreiben: "✍️", sprechen: "🗣️" }[m] + "</button>"; }).join("") + "</div></div>";
+        h += '<div class="card"><div class="row"><b>' + esc(M.name) + '</b><span class="tag" style="flex:none">' + (best == null ? "neu" : (best >= 60 ? "<i data-ic=circle-check></i>" : "<i data-ic=triangle-alert></i>") + best + "/100") + '</span></div><button class="btn gold" onclick="App.examStart(\'' + M.id + '\',\'all\')"><i data-ic=rocket></i>Komplett starten</button><div class="row">' +
+          M.order.map(function (m) { return '<button class="btn alt" style="padding:10px 0;font-size:18px" onclick="App.examStart(\'' + M.id + "','" + m + '\')">' + { lesen: "<i data-ic=book-open></i>", hoeren: "<i data-ic=headphones></i>", schreiben: "<i data-ic=pencil></i>", sprechen: "<i data-ic=speech></i>" }[m] + "</button>"; }).join("") + "</div></div>";
       });
     });
     if (S.exam.length) {
-      h += '<div class="card"><h3>📈 Ergebnisse</h3>' + S.exam.slice().reverse().map(function (e) {
-        return '<div class="note"><b>' + esc(e.date) + "</b> · " + esc((MOCK_LIST.filter(function (M) { return M.id === (e.id || "a2-1"); })[0] || {}).name || "") + " · " + (e.total != null ? e.total + " / 100 " + (e.total >= 60 ? "✅" : "⚠️") : "") + '<div class="mut sm">' + ["l:📖", "h:🎧", "s:✍️", "sp:🗣️"].map(function (x) { var p = x.split(":"); return e[p[0]] != null ? p[1] + " " + e[p[0]] + "/25" : ""; }).join("  ") + "</div></div>";
+      h += '<div class="card"><h3>Ergebnisse</h3>' + S.exam.slice().reverse().map(function (e) {
+        return '<div class="note"><b>' + esc(e.date) + "</b> · " + esc((MOCK_LIST.filter(function (M) { return M.id === (e.id || "a2-1"); })[0] || {}).name || "") + " · " + (e.total != null ? e.total + " / 100 " + (e.total >= 60 ? "<i data-ic=circle-check></i>" : "<i data-ic=triangle-alert></i>") : "") + '<div class="mut sm">' + ["l:<i data-ic=book-open></i>", "h:<i data-ic=headphones></i>", "s:<i data-ic=pencil></i>", "sp:<i data-ic=speech></i>"].map(function (x) { var p = x.split(":"); return e[p[0]] != null ? p[1] + " " + e[p[0]] + "/25" : ""; }).join("  ") + "</div></div>";
       }).join("") + "</div>";
     }
-    h += '<div class="card"><h3>💡 Tipps</h3><div class="mut sm">• Lesen: questions first, then scan.<br>• Hören: „nicht …, sondern …“ → answer after sondern.<br>• Schreiben: cover EVERY point.<br>• Sprechen: ask back „Und Sie?“, never freeze.</div></div>';
+    h += '<div class="card"><h3>Tipps</h3><div class="mut sm">• Lesen: questions first, then scan.<br>• Hören: „nicht …, sondern …“ → answer after sondern.<br>• Schreiben: cover EVERY point.<br>• Sprechen: ask back „Und Sie?“, never freeze.</div></div>';
     set(h);
   }
   function examStart(id, which) {
@@ -431,32 +431,32 @@ var App = (function () {
   }
   function tick() {
     var el = document.getElementById("tmr"); var s = Math.max(0, Math.round((EX.end - Date.now()) / 1000));
-    if (el) el.textContent = "⏱️ " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-    if (s === 0) { stopTimer(); toast("⏰ Zeit ist um!"); }
+    if (el) el.textContent = "" + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    if (s === 0) { stopTimer(); toast("Zeit ist um!"); }
   }
-  function exHead(title) { return '<div class="row"><div class="mut sm">' + esc(title) + '</div><div class="timer" id="tmr" style="flex:none">⏱️</div></div>'; }
+  function exHead(title) { return '<div class="row"><div class="mut sm">' + esc(title) + '</div><div class="timer" id="tmr" style="flex:none"></div></div>'; }
   function teilPage() {
     var m = EX.mods[EX.m], P = EXAM[m][EX.t], h;
     if (!P) return modEnd();
     if (m === "lesen") {
-      h = exHead("📖 Lesen · " + P.teil) + '<div class="card"><div class="mut sm">' + esc(P.info) + '</div><div class="entry" style="margin-top:8px">' + esc(P.text || P.ads.join("\n\n")) + "</div></div>";
+      h = exHead("Lesen · " + P.teil) + '<div class="card"><div class="mut sm">' + esc(P.info) + '</div><div class="entry" style="margin-top:8px">' + esc(P.text || P.ads.join("\n\n")) + "</div></div>";
       P.q.forEach(function (x, k) { h += '<div class="card"><b>' + (k + 1) + ". " + esc(x.q) + "</b>" + x.o.map(function (o, j) { return '<button class="opt" data-k="' + k + '" data-j="' + j + '" onclick="App.exPick(this)">' + String.fromCharCode(97 + j) + ") " + esc(o) + "</button>"; }).join("") + "</div>"; });
-      h += '<button class="btn" onclick="App.exSubmit()">Abgeben ✔️</button>';
+      h += '<button class="btn" onclick="App.exSubmit()">Abgeben</button>';
     } else if (m === "hoeren") {
-      h = exHead("🎧 Hören · " + P.teil) + '<div class="card mut sm">' + esc(P.info) + " Each audio: max. 2×.</div>";
+      h = exHead("Hören · " + P.teil) + '<div class="card mut sm">' + esc(P.info) + " Each audio: max. 2×.</div>";
       P.items.forEach(function (x, k) {
         var id = EX.t + "_" + k, n = EX.plays[id] || 0;
-        h += '<div class="card"><button class="btn alt" id="pl' + k + '" ' + (n >= 2 ? "disabled" : "") + ' onclick="App.exPlay(' + k + ')">▶️ Abspielen (' + n + "/2)</button><b>" + (k + 1) + ". " + esc(x.q) + "</b>" + x.o.map(function (o, j) { return '<button class="opt" data-k="' + k + '" data-j="' + j + '" onclick="App.exPick(this)">' + esc(o) + "</button>"; }).join("") + "</div>";
+        h += '<div class="card"><button class="btn alt" id="pl' + k + '" ' + (n >= 2 ? "disabled" : "") + ' onclick="App.exPlay(' + k + ')"><i data-ic=play></i>Abspielen (' + n + "/2)</button><b>" + (k + 1) + ". " + esc(x.q) + "</b>" + x.o.map(function (o, j) { return '<button class="opt" data-k="' + k + '" data-j="' + j + '" onclick="App.exPick(this)">' + esc(o) + "</button>"; }).join("") + "</div>";
       });
-      h += '<button class="btn" onclick="App.exSubmit()">Abgeben ✔️</button>';
+      h += '<button class="btn" onclick="App.exSubmit()">Abgeben</button>';
     } else if (m === "schreiben") {
-      h = exHead("✍️ Schreiben · " + P.teil) + '<div class="card"><div class="entry">' + esc(P.task) + "</div>" + (P.taskEn ? E(P.taskEn) : "") + '</div><textarea id="extxt" oninput="document.getElementById(\'exwc\').textContent=L.words(this.value)+\' Wörter (min. ' + P.min + ')\'"></textarea><div class="mut sm" id="exwc">0 Wörter</div><button class="btn" onclick="App.exWrite()">Abgeben ✔️</button><div id="exfb"></div>';
+      h = exHead("Schreiben · " + P.teil) + '<div class="card"><div class="entry">' + esc(P.task) + "</div>" + (P.taskEn ? E(P.taskEn) : "") + '</div><textarea id="extxt" oninput="document.getElementById(\'exwc\').textContent=L.words(this.value)+\' Wörter (min. ' + P.min + ')\'"></textarea><div class="mut sm" id="exwc">0 Wörter</div><button class="btn" onclick="App.exWrite()">Abgeben </button><div id="exfb"></div>';
     } else {
-      h = exHead("🗣️ Sprechen · " + P.teil) + '<div class="card mut sm">' + esc(P.info) + "</div>";
-      if (P.cards) P.cards.forEach(function (c, k) { h += '<div class="card"><div class="row"><b style="font-size:20px">🃏 ' + esc(c[0]) + '</b><button class="btn alt" style="flex:none;width:auto" onclick="App.exSpeak(' + k + ')">🎤 Frage stellen</button></div><div id="sp' + k + '"></div></div>'; });
-      if (P.prompts) h += '<div class="card"><h3>„' + esc(P.topic) + '“</h3>' + (P.topicEn ? E(P.topicEn) : "") + '<div class="chips">' + P.prompts.map(function (p) { return '<span class="chip">' + esc(p) + "</span>"; }).join("") + '</div><button class="btn alt" onclick="App.exSpeak(-1)">🎤 Sprechen (1–2 Min.)</button><div id="sp-1"></div><button class="btn alt" onclick="App.say(' + q(P.m) + ')">🔊 Beispiel hören</button></div>';
-      if (P.cal) h += '<div class="card"><h3>📅 Dein Kalender</h3>' + P.cal.map(function (c) { return '<div class="note">' + esc(c) + "</div>"; }).join("") + "</div>" + P.lines.map(function (l, k) { return '<div class="card"><div class="ex" style="border:0"><div style="flex:1" class="de">' + esc(l) + (P.linesEn ? E(P.linesEn[k]) : "") + "</div>" + sayBtn(l) + '</div><button class="btn alt" onclick="App.exLine(' + k + ')">🎤 Nachsprechen</button><div id="ln' + k + '"></div></div>'; }).join("");
-      h += '<button class="btn" onclick="App.exSpeakDone()">Weiter ✔️</button>';
+      h = exHead("Sprechen · " + P.teil) + '<div class="card mut sm">' + esc(P.info) + "</div>";
+      if (P.cards) P.cards.forEach(function (c, k) { h += '<div class="card"><div class="row"><b style="font-size:20px">' + esc(c[0]) + '</b><button class="btn alt" style="flex:none;width:auto" onclick="App.exSpeak(' + k + ')"><i data-ic=mic></i>Frage stellen</button></div><div id="sp' + k + '"></div></div>'; });
+      if (P.prompts) h += '<div class="card"><h3>„' + esc(P.topic) + '“</h3>' + (P.topicEn ? E(P.topicEn) : "") + '<div class="chips">' + P.prompts.map(function (p) { return '<span class="chip">' + esc(p) + "</span>"; }).join("") + '</div><button class="btn alt" onclick="App.exSpeak(-1)"><i data-ic=mic></i>Sprechen (1–2 Min.)</button><div id="sp-1"></div><button class="btn alt" onclick="App.say(' + q(P.m) + ')"><i data-ic=volume-2></i>Beispiel hören</button></div>';
+      if (P.cal) h += '<div class="card"><h3>Dein Kalender</h3>' + P.cal.map(function (c) { return '<div class="note">' + esc(c) + "</div>"; }).join("") + "</div>" + P.lines.map(function (l, k) { return '<div class="card"><div class="ex" style="border:0"><div style="flex:1" class="de">' + esc(l) + (P.linesEn ? E(P.linesEn[k]) : "") + "</div>" + sayBtn(l) + '</div><button class="btn alt" onclick="App.exLine(' + k + ')"><i data-ic=mic></i>Nachsprechen</button><div id="ln' + k + '"></div></div>'; }).join("");
+      h += '<button class="btn" onclick="App.exSpeakDone()">Weiter</button>';
     }
     set(h); tick();
   }
@@ -464,7 +464,7 @@ var App = (function () {
   function exPlay(k) {
     var P = EXAM.hoeren[EX.t], id = EX.t + "_" + k; EX.plays[id] = (EX.plays[id] || 0) + 1;
     speak(P.items[k].say);
-    var b = document.getElementById("pl" + k); b.textContent = "▶️ Abspielen (" + EX.plays[id] + "/2)"; if (EX.plays[id] >= 2) b.disabled = true;
+    var b = document.getElementById("pl" + k); b.textContent = "<i data-ic=play></i>Abspielen (" + EX.plays[id] + "/2)"; if (EX.plays[id] >= 2) b.disabled = true;
   }
   function exSubmit() {
     var m = EX.mods[EX.m], P = EXAM[m][EX.t], qs = m === "lesen" ? P.q : P.items, right = 0;
@@ -479,10 +479,10 @@ var App = (function () {
     qs.forEach(function (x, k) {
       var card = document.querySelector('.opt[data-k="' + k + '"]').parentNode;
       var t = en ? en.q[k] : hen ? hen[k] : "";
-      if (m === "hoeren") card.insertAdjacentHTML("beforeend", '<div class="note sm"><b>📜 Transkript:</b> ' + esc(x.say) + E(t) + "</div>");
+      if (m === "hoeren") card.insertAdjacentHTML("beforeend", '<div class="note sm"><b><i data-ic=scroll-text></i>Transkript:</b> ' + esc(x.say) + E(t) + "</div>");
       else card.querySelector("b").insertAdjacentHTML("afterend", E(t));
     });
-    if (en) V().querySelector(".card .entry").insertAdjacentHTML("afterend", '<div class="en" style="margin-top:8px">🇬🇧 ' + esc(en.text) + "</div>");
+    if (en) V().querySelector(".card .entry").insertAdjacentHTML("afterend", '<div class="en" style="margin-top:8px">' + esc(en.text) + "</div>");
     if (m === "hoeren") { S.acc.h[0] += right; S.acc.h[1] += qs.length; save(); }
     var last = V().querySelector(".btn:last-child"); last.outerHTML = '<div class="fb ' + (right >= qs.length * 0.6 ? "ok" : "bad") + '">' + right + " / " + qs.length + ' richtig</div><button class="btn" onclick="App.exNext()">Weiter →</button>';
     window.scrollTo(0, 0);
@@ -490,9 +490,9 @@ var App = (function () {
   function exNext() { EX.t++; teilPage(); }
   function exWrite() {
     var P = EXAM.schreiben[EX.t], t = document.getElementById("extxt").value, r = L.check(t, { words: P.min }, []);
-    var h = '<div class="card"><h3>✅ Hast du alle Punkte? (ehrlich ankreuzen)</h3>' + P.points.map(function (p, k) { return '<label class="note" style="display:flex;gap:8px"><input type="checkbox" class="pt"> ' + esc(p) + "</label>"; }).join("") +
-      '<h3 style="margin-top:10px">🔍 Hinweise</h3>' + r.notes.map(function (n) { return '<div class="note">' + esc(n.m) + "</div>"; }).join("") +
-      '<h3 style="margin-top:10px">👀 Musterlösung</h3><div class="entry">' + esc(P.m) + "</div>" + (P.mEn ? E(P.mEn) : "") + '</div><button class="btn" onclick="App.exWriteScore(' + L.words(t) + ')">Bewerten & weiter →</button>';
+    var h = '<div class="card"><h3>Hast du alle Punkte? (ehrlich ankreuzen)</h3>' + P.points.map(function (p, k) { return '<label class="note" style="display:flex;gap:8px"><input type="checkbox" class="pt"> ' + esc(p) + "</label>"; }).join("") +
+      '<h3 style="margin-top:10px">Hinweise</h3>' + r.notes.map(function (n) { return '<div class="note' + (n.ok ? " ok" : "") + '"><i data-ic=' + (n.ok ? "check" : "pencil") + "></i><span>" + esc(n.m) + "</span></div>"; }).join("") +
+      '<h3 style="margin-top:10px">Musterlösung</h3><div class="entry">' + esc(P.m) + "</div>" + (P.mEn ? E(P.mEn) : "") + '</div><button class="btn" onclick="App.exWriteScore(' + L.words(t) + ')">Bewerten & weiter →</button>';
     document.getElementById("exfb").innerHTML = h;
     document.getElementById("exfb").scrollIntoView({ behavior: "smooth" });
   }
@@ -523,27 +523,27 @@ var App = (function () {
     var m = EX.mods[EX.m], key = { lesen: "l", hoeren: "h", schreiben: "s", sprechen: "sp" }[m];
     EX.res[key] = Math.round(25 * EX.right / Math.max(1, EX.n));
     EX.m++;
-    if (EX.m < EX.mods.length) { toast("✅ " + m + ": " + EX.res[key] + "/25"); return modStart(); }
+    if (EX.m < EX.mods.length) { toast("" + m + ": " + EX.res[key] + "/25"); return modStart(); }
     var r = EX.res, parts = ["l", "h", "s", "sp"].filter(function (k) { return r[k] != null; });
     if (parts.length === 4) r.total = r.l + r.h + r.s + r.sp;
     S.exam.push(r); xp(40); save();
     var pass = r.total != null ? r.total >= 60 : null;
-    set('<div class="card flash"><div class="big">' + (r.total != null ? (pass ? "🎉 " : "💪 ") + r.total + " / 100" : "✅ " + r[parts[0]] + " / 25") + '</div><div class="mut">' + (pass === true ? "Bestanden! You're ready." : pass === false ? "Noch nicht — 60 needed. Redo your mistakes and try again." : "Module done.") + "</div></div>" +
-      '<div class="card">' + parts.map(function (k) { return '<div class="note">' + { l: "📖 Lesen", h: "🎧 Hören", s: "✍️ Schreiben", sp: "🗣️ Sprechen" }[k] + ": <b>" + r[k] + "/25</b>" + bar(r[k] * 4) + "</div>"; }).join("") + "</div>" +
+    set('<div class="card flash"><div class="big">' + (r.total != null ? (pass ? "<i data-ic=party-popper></i>" : "") + r.total + " / 100" : "<i data-ic=circle-check></i>" + r[parts[0]] + " / 25") + '</div><div class="mut">' + (pass === true ? "Bestanden! You're ready." : pass === false ? "Noch nicht — 60 needed. Redo your mistakes and try again." : "Module done.") + "</div></div>" +
+      '<div class="card">' + parts.map(function (k) { return '<div class="note">' + { l: "<i data-ic=book-open></i>Lesen", h: "<i data-ic=headphones></i>Hören", s: "<i data-ic=pencil></i>Schreiben", sp: "<i data-ic=speech></i>Sprechen" }[k] + ": <b>" + r[k] + "/25</b>" + bar(r[k] * 4) + "</div>"; }).join("") + "</div>" +
       '<button class="btn" onclick="App.go(\'exam\')">OK</button>');
     sub = "examdone";
   }
 
-  // ---------- ⚙️ Settings ----------
+  // ---------- Settings ----------
   function settings() {
     sub = "settings"; tab = ""; tabs();
-    var h = '<h2>⚙️ Einstellungen</h2><div class="card"><h3>🎯 Tagesziel</h3><div class="row">' + [20, 50, 100].map(function (g) { return '<button class="btn ' + (S.goal === g ? "" : "alt") + '" onclick="App.goal(' + g + ')">' + g + " XP</button>"; }).join("") + "</div></div>";
-    h += '<div class="card"><h3>⏰ Tägliche Erinnerung</h3><div class="mut sm">Only if you haven\'t studied yet that day.</div><div class="row"><input class="t" type="time" id="rem" value="' + (pref("remind", "19:00") === "off" ? "19:00" : pref("remind", "19:00")) + '"><button class="btn" style="flex:none;width:auto" onclick="App.remind(1)">Speichern</button><button class="btn alt" style="flex:none;width:auto" onclick="App.remind(0)">Aus</button></div><div class="mut sm">Now: ' + esc(pref("remind", "19:00")) + "</div></div>";
-    h += '<div class="card"><h3>🔊 Sprechtempo</h3><div class="row">' + [["0.75", "🐢 langsam"], ["0.95", "normal"], ["1.1", "🐇 schnell"]].map(function (r) { return '<button class="btn ' + (pref("rate", "0.95") === r[0] ? "" : "alt") + '" onclick="App.rate(\'' + r[0] + "')\">" + r[1] + "</button>"; }).join("") + '</div><button class="btn alt" onclick="App.say(\'Guten Tag! Ich lerne Deutsch. Mach ich!\')">▶️ Test</button>' + (M && !M.hasVoice() ? '<div class="fb gold">🔇 No German voice found: Android Settings → Text-to-speech → install German.</div>' : "") + "</div>";
-    h += '<div class="card"><h3>🏆 Prüfungsdatum</h3><input class="t" type="date" id="exd" value="' + esc(pref("examDate", "")) + '" onchange="App.examDate(this.value)"></div>';
-    h += '<div class="card"><h3>📅 Kursstart</h3><div class="mut sm">Day 1 = ' + esc(S.start) + '</div><button class="btn alt" onclick="App.restartPlan()">Plan ab heute neu starten</button></div>';
-    h += '<div class="card"><h3>🔄 Updates</h3><label class="note" style="display:flex;gap:8px"><input type="checkbox" ' + (pref("auto", "true") === "true" ? "checked" : "") + ' onchange="App.pref(\'auto\',this.checked)"> 🤫 Automatisch & leise (1× pro Tag)</label><label class="note" style="display:flex;gap:8px"><input type="checkbox" ' + (pref("wifi", "true") === "true" ? "checked" : "") + ' onchange="App.pref(\'wifi\',this.checked)"> 📶 Nur im WLAN</label><button class="btn alt" onclick="App.checkNow()">Jetzt prüfen</button><div id="upd" class="mut sm"></div></div>';
-    h += '<div class="card"><button class="btn alt" style="color:var(--bad)" onclick="App.reset()">🗑️ Fortschritt löschen</button></div>';
+    var h = '<h2>Einstellungen</h2><div class="card"><h3>Tagesziel</h3><div class="row">' + [20, 50, 100].map(function (g) { return '<button class="btn ' + (S.goal === g ? "" : "alt") + '" onclick="App.goal(' + g + ')">' + g + " XP</button>"; }).join("") + "</div></div>";
+    h += '<div class="card"><h3>Tägliche Erinnerung</h3><div class="mut sm">Only if you haven\'t studied yet that day.</div><div class="row"><input class="t" type="time" id="rem" value="' + (pref("remind", "19:00") === "off" ? "19:00" : pref("remind", "19:00")) + '"><button class="btn" style="flex:none;width:auto" onclick="App.remind(1)">Speichern</button><button class="btn alt" style="flex:none;width:auto" onclick="App.remind(0)">Aus</button></div><div class="mut sm">Now: ' + esc(pref("remind", "19:00")) + "</div></div>";
+    h += '<div class="card"><h3>Sprechtempo</h3><div class="row">' + [["0.75", "<i data-ic=turtle></i>langsam"], ["0.95", "normal"], ["1.1", "schnell"]].map(function (r) { return '<button class="btn ' + (pref("rate", "0.95") === r[0] ? "" : "alt") + '" onclick="App.rate(\'' + r[0] + "')\">" + r[1] + "</button>"; }).join("") + '</div><button class="btn alt" onclick="App.say(\'Guten Tag! Ich lerne Deutsch. Mach ich!\')">▶️ Test</button>' + (M && !M.hasVoice() ? '<div class="fb gold"><i data-ic=volume-x></i>No German voice found: Android Settings → Text-to-speech → install German.</div>' : "") + "</div>";
+    h += '<div class="card"><h3>Prüfungsdatum</h3><input class="t" type="date" id="exd" value="' + esc(pref("examDate", "")) + '" onchange="App.examDate(this.value)"></div>';
+    h += '<div class="card"><h3>Kursstart</h3><div class="mut sm">Day 1 = ' + esc(S.start) + '</div><button class="btn alt" onclick="App.restartPlan()">Plan ab heute neu starten</button></div>';
+    h += '<div class="card"><h3>Updates</h3><label class="note" style="display:flex;gap:8px"><input type="checkbox" ' + (pref("auto", "true") === "true" ? "checked" : "") + ' onchange="App.pref(\'auto\',this.checked)"> <i data-ic=bell-off></i>Automatisch & leise (1× pro Tag)</label><label class="note" style="display:flex;gap:8px"><input type="checkbox" ' + (pref("wifi", "true") === "true" ? "checked" : "") + ' onchange="App.pref(\'wifi\',this.checked)"> <i data-ic=wifi></i>Nur im WLAN</label><button class="btn alt" onclick="App.checkNow()">Jetzt prüfen</button><div id="upd" class="mut sm"></div></div>';
+    h += '<div class="card"><button class="btn alt" style="color:var(--bad)" onclick="App.reset()"><i data-ic=trash-2></i>Fortschritt löschen</button></div>';
     h += '<div class="foot">Mach ich! · Version ' + esc(M ? M.version() : "web") + "<br>Designed by Muhammad Toffaha</div>";
     set(h);
   }
@@ -553,9 +553,9 @@ var App = (function () {
   function onUpdate(json) {
     var r = null; try { r = json ? JSON.parse(json) : null; } catch (e) { }
     var el = document.getElementById("upd");
-    if (!r || !M || r.code <= M.versionCode()) { if (manualCheck && el) el.textContent = "✅ Neueste Version (" + (M ? M.version() : "") + ")"; manualCheck = false; return; }
+    if (!r || !M || r.code <= M.versionCode()) { if (manualCheck && el) el.textContent = "Neueste Version (" + (M ? M.version() : "") + ")"; manualCheck = false; return; }
     manualCheck = false;
-    openModal('<h3>🎁 Update verfügbar</h3><div class="mut">' + esc(r.name) + '</div><div class="sm entry" style="margin:8px 0">' + esc((r.notes || "").slice(0, 300)) + '</div><div id="prog"></div><div class="row"><button class="btn alt" onclick="App.closeModal()">Später</button><button class="btn" onclick="App.install(' + q(r.url) + ')">⬇️ Aktualisieren</button></div>');
+    openModal('<h3>Update verfügbar</h3><div class="mut">' + esc(r.name) + '</div><div class="sm entry" style="margin:8px 0">' + esc((r.notes || "").slice(0, 300)) + '</div><div id="prog"></div><div class="row"><button class="btn alt" onclick="App.closeModal()">Später</button><button class="btn" onclick="App.install(' + q(r.url) + ')"><i data-ic=download></i>Aktualisieren</button></div>');
   }
   function onProgress(p) { var e = document.getElementById("prog"); if (e) e.innerHTML = bar(p * 100); }
   function onInstallMsg(m) { toast(m); var e = document.getElementById("prog"); if (e) e.insertAdjacentHTML("beforeend", '<div class="mut sm">' + esc(m) + "</div>"); }
@@ -593,12 +593,12 @@ var App = (function () {
     examStart: examStart, exPick: exPick, exPlay: exPlay, exSubmit: exSubmit, exNext: exNext, exWrite: exWrite, exWriteScore: exWriteScore,
     exSpeak: exSpeak, exLine: exLine, exSpeakDone: exSpeakDone,
     goal: function (g) { S.goal = g; save(); settings(); },
-    remind: function (on) { setPref("remind", on ? document.getElementById("rem").value : "off"); toast(on ? "⏰ Erinnerung gespeichert" : "🔕 Erinnerung aus"); settings(); },
+    remind: function (on) { setPref("remind", on ? document.getElementById("rem").value : "off"); toast(on ? "Erinnerung gespeichert" : "Erinnerung aus"); settings(); },
     rate: function (r) { setPref("rate", r); settings(); speak("So klinge ich jetzt."); },
-    examDate: function (v) { setPref("examDate", v); toast("📅 Gespeichert"); },
+    examDate: function (v) { setPref("examDate", v); toast("Gespeichert"); },
     restartPlan: function () { if (confirm("Day 1 = today?")) { S.start = T; save(); settings(); } },
     pref: function (k, v) { setPref(k, String(v)); },
-    checkNow: function () { manualCheck = true; document.getElementById("upd").textContent = "⏳ …"; if (M) M.checkUpdate(); },
+    checkNow: function () { manualCheck = true; document.getElementById("upd").textContent = "…"; if (M) M.checkUpdate(); },
     install: function (u) { M.installUpdate(u); },
     reset: function () { if (confirm("Wirklich alles löschen?")) { S = null; if (M) M.save(""); else localStorage.removeItem("machich"); load(); save(); go("home"); } },
     onHeard: function (json) { var l = []; try { l = JSON.parse(json); } catch (e) { } var cb = heardCb; heardCb = null; if (cb) cb(l); },
