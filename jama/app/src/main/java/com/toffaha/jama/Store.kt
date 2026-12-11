@@ -34,8 +34,6 @@ object Store {
             "حفظ القرآن للأطفال حتى سورة يس", "Kids' Quran memorization up to Yasin"),
         ManagedApp("bonian", "com.toffaha.bonian", "bonian", "🏢", "بُنيان", "Bonian",
             "حسابات العمارة: الشهرية والمصروفات والمتأخرات", "Building fees, expenses & overdue units"),
-        ManagedApp("remote", "com.toffaha.rowaremote", "arkhas", "📺", "ريموت روا", "ROWA Remote",
-            "الموبايل ريموت لتلفزيون روا على الواي فاي", "Phone remote for the ROWA TV over Wi-Fi", tagPrefix = "remote-v"),
         ManagedApp("zakaa", "com.toffaha.zakaa", "arkhas", "🧠", "ذكاء", "Zakaa",
             "ألغاز وحاجات ذكية للأطفال — 320 مستوى", "Smart puzzles for kids — 320 levels", tagPrefix = "zakaa-v"),
         ManagedApp("machich", "com.toffaha.machich", "arkhas", "🇩🇪", "ماخ إيش!", "Mach ich!",
