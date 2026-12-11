@@ -64,6 +64,7 @@ var App = (function () {
     var d = S.cur, D = DAYS[d], today = (S.st.days || {})[T] || 0, due = L.dueKeys(S.cards, T).length;
     var exd = pref("examDate", ""), left = exd ? L.daysBetween(T, exd) : null, pd = plannedDay();
     var sk = skillPct(), nd = Object.keys(S.done).length, h = "";
+    h += guideCard();
     h += '<div class="card hero"><div class="mut">Tag ' + (d + 1) + " von 30 · " + esc(D.lv) + E("Day " + (d + 1) + " of 30") + '</div><h2 style="font-size:26px;margin:6px 0 2px;letter-spacing:-.8px">' + esc(D.t) + "</h2>" + E(D.my.p.split(/[.:]/)[0]) + '<div class="mut" style="margin-top:6px">' + esc(D.g) + "</div>" + bar(nd * 100 / 30) +
       '<div class="mut sm" style="margin-top:4px">' + nd + "/30 Tage fertig" + (d < pd ? " · <i data-ic=alarm-clock></i>Plan: Tag " + (pd + 1) : d > pd ? " · <i data-ic=rocket></i>vor dem Plan" : "") + E(nd + "/30 days done" + (d < pd ? " · plan says day " + (pd + 1) : d > pd ? " · ahead of plan" : "")) + '</div><button class="btn" onclick="App.lesson(' + d + ')">' + (S.steps[d] ? "<i data-ic=play></i>Weiter" : "<i data-ic=rocket></i>Lektion starten") + E(S.steps[d] ? "Continue" : "Start lesson") + "</button></div>";
     h += '<div class="bento">';
@@ -75,6 +76,56 @@ var App = (function () {
     h += '<div class="card wide"><h3>Deine Skills</h3>' + E("Your skills") + '<div class="skills" style="margin-top:8px">' + Object.keys(sk).map(function (k) { return '<div><div class="sm">' + k + " · " + Math.round(sk[k]) + "%</div>" + bar(sk[k]) + "</div>"; }).join("") + "</div></div>";
     h += '<div class="card wide"><div class="row"><div class="mut"><i data-ic=medal></i>Level ' + L.level(S.st.xp) + '</div><div class="mut" style="text-align:right"><i data-ic=star></i>' + (S.st.xp || 0) + " XP</div></div></div>";
     set(h + "</div>");
+  }
+
+  // ---------- 3-month speaking guide (GUIDE in guide.js) ----------
+  var gMonth = null;
+  function gState() { S.g = S.g || { start: null, weeks: {}, daily: {} }; S.g.weeks = S.g.weeks || {}; S.g.daily = S.g.daily || {}; return S.g; }
+  function gWeek() { var g = gState(); return g.start ? Math.max(0, Math.floor(L.daysBetween(g.start, T) / 7)) : 0; }   // 0-based week since start
+  function gMonthOf(w) { return Math.min(GUIDE.months.length - 1, Math.floor(w / 4)); }
+  function guideCard() {
+    if (typeof GUIDE === "undefined") return "";
+    var g = gState(), w = gWeek(), m = GUIDE.months[gMonthOf(w)];
+    if (!g.start) return '<div class="card gstart" onclick="App.guide()"><div class="ar"><h3 style="margin:0">خطة ٣ شهور للمحادثة</h3><div class="mut">من A1 إلى B1: تتكلم بثقة وتكوّن جمل من نفسك</div></div>' +
+      '<button class="btn gold" style="margin-top:12px"><i data-ic=rocket></i>ابدأ التعلّم</button>' + E("Start learning — 3-month speaking plan") + "</div>";
+    var todo = m.daily, dn = (g.daily[T] || []).length;
+    return '<div class="card gstart" onclick="App.guide()"><div class="ar"><div class="mut sm">خطة المحادثة · الأسبوع ' + (w + 1) + "</div><h3 style=\"margin:2px 0\">" +
+      esc(w < GUIDE.months.length * 4 ? m.weeks[w % 4] : "خلّصت الشهور المكتوبة — في انتظار الشهر الثالث") + '</h3><div class="mut sm">تدريب النهارده: ' + dn + " / " + todo.length + "</div></div>" + bar(dn * 100 / todo.length) + E("Speaking plan · today's routine — tap") + "</div>";
+  }
+  function guide(mi) {
+    sub = "guide"; LS = null;
+    var g = gState(), w = gWeek(), cm = gMonthOf(w);
+    if (mi != null) gMonth = mi; if (gMonth == null) gMonth = cm;
+    var M = GUIDE.months[gMonth], h = '<div class="card ar"><h2 style="margin:0 0 8px">' + esc(GUIDE.title) + ' <span style="font-size:20px">🇩🇪</span></h2><div>' + esc(GUIDE.intro) + '</div><div class="mut sm" style="margin-top:8px">' + esc(GUIDE.level) + "</div>";
+    if (!g.start) h += '<button class="btn gold" onclick="App.gStart()"><i data-ic=rocket></i>ابدأ النهارده</button>' + E("Start today — week 1 begins now");
+    else h += '<div class="mut sm" style="margin-top:8px">بدأت يوم <bdi>' + esc(g.start) + "</bdi> · الأسبوع " + (w + 1) + " من 12</div>";
+    h += "</div>";
+    h += '<div class="gm">' + [0, 1, 2].map(function (i) { return '<button class="' + (i === gMonth ? "on" : "") + '" onclick="App.guide(' + i + ')">Monat ' + (i + 1) + "</button>"; }).join("") + "</div>";
+    if (!M) {
+      h += '<div class="card ar"><h3 style="margin:0">الشهر الثالث</h3><div class="mut">لسه هيتضاف — ابعت محتوى الشهر الثالث ونحطه هنا.</div></div>';
+      return set(h);
+    }
+    h += '<div class="card ar"><h3 style="margin:0">' + esc(M.name) + '</h3><div class="mut" style="margin-top:4px"><b>الهدف:</b> ' + esc(M.goal) + "</div></div>";
+    h += '<div class="card ar"><h3 style="margin:0 0 4px">الأسابيع</h3>' + M.weeks.map(function (t, i) {
+      var k = gMonth * 4 + i, done = !!g.weeks[k];
+      return '<button class="gw' + (done ? " done" : "") + (g.start && k === w ? " cur" : "") + '" onclick="App.gWeekToggle(' + k + ')"><span class="n">' + (done ? "<i data-ic=check></i>" : k + 1) + '</span><span class="t"><b>الأسبوع ' + (k + 1) + (g.start && k === w ? " · النهارده" : "") + "</b><br>" + esc(t) + "</span></button>";
+    }).join("") + '<div class="mut sm" style="margin-top:4px">دوس على الأسبوع لما تخلّصه.</div></div>';
+    var today = g.daily[T] || [], isCur = gMonth === cm, mins = M.daily.reduce(function (a, x) { return a + x[0]; }, 0);
+    h += '<div class="card ar"><h3 style="margin:0 0 4px">التدريب اليومي · ' + mins + " دقيقة</h3>" + M.daily.map(function (x, i) {
+      var on = isCur && today.indexOf(i) >= 0;
+      return '<button class="gd' + (on ? " on" : "") + '"' + (isCur ? ' onclick="App.gDaily(' + i + ')"' : "") + '><span class="c">' + (on ? "<i data-ic=check></i>" : "") + '</span><span class="t" style="flex:1">' + esc(x[1]) + '</span><span class="m"><bdi>' + x[0] + " د</bdi></span></button>";
+    }).join("") + (isCur ? '<div class="mut sm" style="margin-top:4px">علّم كل جزء لما تخلّصه — بيتصفّر كل يوم.</div>' : '<div class="mut sm" style="margin-top:4px">ده تدريب ' + esc(M.name.split(":")[0]) + ".</div>") + "</div>";
+    set(h);
+  }
+  function gStart() { var g = gState(); g.start = T; g.weeks = {}; g.daily = {}; gMonth = 0; save(); toast("يلا بينا — الأسبوع الأول بدأ"); guide(); }
+  function gWeekToggle(k) { var g = gState(); if (g.weeks[k]) delete g.weeks[k]; else { g.weeks[k] = T; xp(10); } save(); guide(); }
+  function gDaily(i) {
+    var g = gState(), a = g.daily[T] = g.daily[T] || [], j = a.indexOf(i);
+    if (j >= 0) a.splice(j, 1); else { a.push(i); xp(5); }
+    Object.keys(g.daily).forEach(function (d) { if (L.daysBetween(d, T) > 120) delete g.daily[d]; });   // keep the file small
+    var M = GUIDE.months[gMonthOf(gWeek())];
+    if (j < 0 && a.length === M.daily.length) toast("تدريب النهارده خلص — برافو");
+    save(); guide();
   }
 
   // ---------- Plan ----------
@@ -584,6 +635,7 @@ var App = (function () {
   }
 
   return {
+    guide: guide, gStart: gStart, gWeekToggle: gWeekToggle, gDaily: gDaily,
     init: init, go: go, back: back, lesson: lesson, next: nextStep, write: write, freeWrite: freeWrite,
     say: function (t, slow) { speak(t, slow); }, toast: toast, yt: function (g) { var u = "https://www.youtube.com/results?search_query=" + encodeURIComponent("German grammar " + g + " A2"); if (M) M.openUrl(u); else open(u); },
     mc: mc, gapCheck: gapCheck, chip: chip, orderReset: orderReset, orderCheck: orderCheck, drillNext: drillNext,
