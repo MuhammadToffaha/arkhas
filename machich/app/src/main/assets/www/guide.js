@@ -3,6 +3,20 @@ var GUIDE = {
   title: "خطة ٣ شهور لتطوير المحادثة باللغة الألمانية",
   intro: "لو هدفك إنك خلال 90 يوم تنتقل من إنك بتفهم الألماني لكن بتتردد في الكلام إلى إنك تقدر تتكلم بثقة، تكوّن جمل من نفسك، وتدخل في محادثات أطول؛ فأنا أقترح نمشي بنظام تدريجي.",
   level: "الخطة مناسبة لمتعلم من A1 إلى B1، وممكن نرفع مستواها حسب مستواك الحالي.",
+  // B1 exam topic areas (Themenbereiche), each with 3 questions to talk about
+  topics: [
+    { de: "Person", ar: "الشخص", qs: ["Stell dich bitte kurz vor.", "Wie würdest du deinen Charakter beschreiben?", "Wer ist eine wichtige Person in deinem Leben und warum?"] },
+    { de: "Menschlicher Körper / Gesundheit", ar: "جسم الإنسان والصحة", qs: ["Was machst du, um gesund zu bleiben?", "Wann warst du das letzte Mal beim Arzt? Was ist passiert?", "Was ist ungesund, und warum machen es viele Menschen trotzdem?"] },
+    { de: "Wohnen", ar: "السكن", qs: ["Beschreib bitte deine Wohnung.", "Wohnst du lieber in der Stadt oder auf dem Land? Warum?", "Wie findet man in Deutschland eine Wohnung?"] },
+    { de: "Umwelt", ar: "البيئة", qs: ["Was machst du für die Umwelt?", "Wie trennst du zu Hause den Müll?", "Welche Umweltprobleme gibt es in deinem Heimatland?"] },
+    { de: "Reisen / Verkehr", ar: "السفر والمواصلات", qs: ["Erzähl von deiner letzten Reise.", "Fährst du lieber mit dem Auto oder mit Bus und Bahn? Warum?", "Was muss man vor einer Reise organisieren?"] },
+    { de: "Essen / Trinken", ar: "الأكل والشرب", qs: ["Was isst du normalerweise zum Frühstück?", "Was ist ein typisches Gericht aus deinem Land?", "Kochst du lieber selbst oder gehst du ins Restaurant?"] },
+    { de: "Einkaufen / Gebrauchsartikel", ar: "التسوق والأدوات اليومية", qs: ["Kaufst du lieber im Geschäft oder online ein?", "Was hast du zuletzt gekauft und warum?", "Was machst du, wenn ein Produkt kaputt ist?"] },
+    { de: "Dienstleistungen", ar: "الخدمات: البنك، البريد، الصيانة", qs: ["Wie eröffnet man ein Konto bei der Bank?", "Du brauchst einen Termin beim Bürgeramt. Was sagst du am Telefon?", "Welche Erfahrung hast du mit einem Kundenservice gemacht?"] },
+    { de: "Erziehung / Ausbildung / Lernen", ar: "التربية والتعليم والتعلّم", qs: ["Wie lernst du Deutsch?", "Wie ist das Schulsystem in deinem Heimatland?", "Sollen Kinder schon früh eine Fremdsprache lernen?"] },
+    { de: "Arbeit / Beruf", ar: "العمل والمهنة", qs: ["Was ist dein Beruf und was machst du bei der Arbeit?", "Was ist dir bei einem Job wichtig?", "Ist Homeoffice besser als die Arbeit im Büro?"] },
+    { de: "Freizeit / Unterhaltung", ar: "وقت الفراغ والترفيه", qs: ["Was machst du am Wochenende?", "Welche Filme oder Serien siehst du gern?", "Wie viel Zeit verbringst du am Handy?"] }
+  ],
   months: [
     {
       name: "الشهر الأول: بناء أساس الكلام",

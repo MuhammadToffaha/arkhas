@@ -115,8 +115,24 @@ var App = (function () {
       var on = isCur && today.indexOf(i) >= 0;
       return '<button class="gd' + (on ? " on" : "") + '"' + (isCur ? ' onclick="App.gDaily(' + i + ')"' : "") + '><span class="c">' + (on ? "<i data-ic=check></i>" : "") + '</span><span class="t" style="flex:1">' + esc(x[1]) + '</span><span class="m"><bdi>' + x[0] + " د</bdi></span></button>";
     }).join("") + (isCur ? '<div class="mut sm" style="margin-top:4px">علّم كل جزء لما تخلّصه — بيتصفّر كل يوم.</div>' : '<div class="mut sm" style="margin-top:4px">ده تدريب ' + esc(M.name.split(":")[0]) + ".</div>") + "</div>";
+    if (GUIDE.topics) h += gTopics();
     set(h);
   }
+  var gTopic = -1;
+  function gTopics() {
+    var g = gState(); g.topics = g.topics || {};
+    var n = Object.keys(g.topics).length;
+    return '<div class="card"><div class="ar"><h3 style="margin:0">مواضيع امتحان B1</h3><div class="mut sm">١١ موضوع لازم تعرف تتكلم فيهم · اتكلمت في ' + n + " / " + GUIDE.topics.length + "</div></div>" + bar(n * 100 / GUIDE.topics.length) +
+      GUIDE.topics.map(function (t, i) {
+        var done = !!g.topics[i], open = i === gTopic;
+        var h = '<button class="gt' + (done ? " done" : "") + '" onclick="App.gTopic(' + i + ')"><span class="n">' + (done ? "<i data-ic=check></i>" : i + 1) + '</span><span class="t"><b>' + esc(t.de) + '</b><span class="ar mut sm">' + esc(t.ar) + "</span></span></button>";
+        if (open) h += '<div class="gq">' + t.qs.map(function (x) { return '<div class="ex"><div style="flex:1" class="de">' + esc(x) + "</div>" + sayBtn(x) + "</div>"; }).join("") +
+          '<div class="mut sm ar">اتكلم دقيقة أو اتنين عن كل سؤال من غير ما تقرا، وسجّل صوتك.</div><button class="btn ' + (done ? "alt" : "ok") + '" onclick="App.gTopicDone(' + i + ')">' + (done ? "مش متأكد، رجّعه" : "<i data-ic=check></i>اتكلمت فيه") + "</button></div>";
+        return h;
+      }).join("") + "</div>";
+  }
+  function gTopicOpen(i) { gTopic = gTopic === i ? -1 : i; var y = V().scrollTop; guide(); V().scrollTop = y; }
+  function gTopicDone(i) { var g = gState(); g.topics = g.topics || {}; if (g.topics[i]) delete g.topics[i]; else { g.topics[i] = T; xp(10); toast("برافو — " + GUIDE.topics[i].de); } save(); var y = V().scrollTop; guide(); V().scrollTop = y; }
   function gStart() { var g = gState(); g.start = T; g.weeks = {}; g.daily = {}; gMonth = 0; save(); toast("يلا بينا — الأسبوع الأول بدأ"); guide(); }
   function gWeekToggle(k) { var g = gState(); if (g.weeks[k]) delete g.weeks[k]; else { g.weeks[k] = T; xp(10); } save(); guide(); }
   function gDaily(i) {
@@ -635,6 +651,7 @@ var App = (function () {
   }
 
   return {
+    gTopic: gTopicOpen, gTopicDone: gTopicDone,
     guide: guide, gStart: gStart, gWeekToggle: gWeekToggle, gDaily: gDaily,
     init: init, go: go, back: back, lesson: lesson, next: nextStep, write: write, freeWrite: freeWrite,
     say: function (t, slow) { speak(t, slow); }, toast: toast, yt: function (g) { var u = "https://www.youtube.com/results?search_query=" + encodeURIComponent("German grammar " + g + " A2"); if (M) M.openUrl(u); else open(u); },
