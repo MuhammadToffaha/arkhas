@@ -231,7 +231,7 @@ var App = (function () {
     if (D.d && D.d.length) out.push(Object.assign({ gram: 1 }, pick(D.d, 1)[0]));
     return shuffle(out);
   }
-  function mascot(mood) { var m = document.querySelector("#top .mascot"); return m ? '<div class="mbig ' + mood + '">' + m.outerHTML + "</div>" : ""; }
+  function mascot(mood) { var t = document.getElementById("brezel"), m = t && t.content.querySelector(".mascot"); return m ? '<div class="mbig ' + mood + '">' + m.outerHTML + "</div>" : ""; }
   function testIntro(d, first) {
     sub = "done";
     set('<div class="card flash">' + mascot("hop") + '<div class="big"><i data-ic=party-popper></i>Tag ' + (d + 1) + ' geschafft!</div><div class="mut">' + (first ? "+50 XP · " : "") + "Station " + (d + 1) + " · " + esc(CITY[d]) + "</div>" + E("Day done — now the short test") + "</div>" +
