@@ -185,6 +185,11 @@ table.g{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;marg
 .stop.fcs{width:48px;height:48px;margin:4px;border-radius:14px;background:#efe3ff;transform:rotate(-6deg)}
 .stop.fcs.done{background:var(--ok)}
 .deckstop .lb{top:2px}
+.card h2 > .ic{margin-inline-end:8px;vertical-align:-3px}
+.exs .pr{display:inline-block;font:600 13px/24px var(--sans);padding:0 10px;border-radius:12px;background:var(--de-black);color:#fff}
+.exs .pr.mut{background:var(--bg2);color:var(--mut)}
+.hl{color:var(--brand);font-weight:700}
+#tabs button{font-size:10.5px}
 .foot{text-align:center;color:var(--ink3);font-size:12px;margin:24px 0 8px}
 a{color:var(--brand)}
 .btn:focus-visible,.opt:focus-visible,.chip:focus-visible,#tabs button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
@@ -198,6 +203,7 @@ a{color:var(--brand)}
     <button data-t="home" onclick="App.go('home')"><b><i data-ic=house></i></b>Heute</button>
     <button data-t="plan" onclick="App.go('plan')"><b><i data-ic=map></i></b>Reise</button>
     <button data-t="review" onclick="App.go('review')"><b><i data-ic=repeat></i></b>Review</button>
+    <button data-t="beispiele" onclick="App.go('beispiele')"><b><i data-ic=message-circle></i></b>Beispiele</button>
     <button data-t="leben" onclick="App.go('leben')"><b><i data-ic=pencil></i></b>Mein Leben</button>
     <button data-t="exam" onclick="App.go('exam')"><b><i data-ic=trophy></i></b>Prüfung</button>
   </nav>
@@ -213,6 +219,7 @@ a{color:var(--brand)}
 <script src="mocks_a2.js"></script>
 <script src="guide.js"></script>
 <script src="guide_a2.js"></script>
+<script src="verbs_de.js"></script>
 <script src="logic.js"></script>
 <script src="app.js"></script>
 </body>

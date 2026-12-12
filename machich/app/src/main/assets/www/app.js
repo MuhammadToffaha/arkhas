@@ -316,6 +316,131 @@ var App = (function () {
     DC = null;
   }
 
+  // ---------- Beispiele: any word or verb → 5 example sentences with pronouns + English (Tatoeba) ----------
+  var VMAP = null, HTTP = {}, httpN = 0, EXQ = null;
+  var PRON = [["ich", "I"], ["du", "you"], ["er", "he"], ["sie", "she"], ["es", "it"], ["wir", "we"], ["ihr", "you (all)"], ["sie", "they"], ["Sie", "you (formal)"]];
+  function verbs() {
+    if (VMAP || typeof VERBS_DE === "undefined") return VMAP || {};
+    VMAP = {};
+    VERBS_DE.split(";").forEach(function (e) {
+      var i = e.indexOf(":"), inf = i < 0 ? e : e.slice(0, i);
+      VMAP[inf] = i < 0 ? null : e.slice(i + 1).split(",");
+    });
+    return VMAP;
+  }
+  function conj(inf) {   // → [ich, du, er, wir, ihr, sie] or null
+    var V = verbs(); if (!(inf in V)) return null;
+    if (V[inf]) return V[inf];
+    var st = inf.replace(/e?n$/, "");
+    return [st + "e", st + "st", st + "t", inf, st + "t", inf];
+  }
+  function httpGet(url) {
+    return new Promise(function (res) {
+      if (M && M.httpGet) { var id = "h" + (++httpN); HTTP[id] = res; M.httpGet(id, url); setTimeout(function () { if (HTTP[id]) { delete HTTP[id]; res(null); } }, 20000); }
+      else fetch(url).then(function (r) { return r.ok ? r.text() : null; }).then(res, function () { res(null); });
+    });
+  }
+  function onHttp(id, body) { var r = HTTP[id]; if (r) { delete HTTP[id]; r(body); } }
+  function tato(q, limit) {
+    var u = "https://api.tatoeba.org/v1/sentences?lang=deu&sort=relevance&word_count=3-12&trans:lang=eng&showtrans:lang=eng&limit=" + (limit || 10) + "&q=" + encodeURIComponent(q);
+    return httpGet(u).then(function (t) {
+      if (!t) return null;
+      try {
+        return (JSON.parse(t).data || []).map(function (s) {
+          var tr = [].concat.apply([], (s.translations || []).map(function (x) { return Array.isArray(x) ? x : [x]; })).filter(function (x) { return x && x.lang === "eng"; });
+          return tr.length ? { de: s.text, en: tr[0].text } : null;
+        }).filter(Boolean);
+      } catch (e) { return null; }
+    });
+  }
+  function subjOf(de) {   // the pronoun a sentence starts with (or right after the verb in a question)
+    var w = de.replace(/[„“"«»]/g, "").split(/[\s,.!?]+/).filter(Boolean), P = ["ich", "du", "er", "sie", "es", "wir", "ihr"];
+    for (var k = 0; k < Math.min(3, w.length); k++) { var lw = w[k].toLowerCase(); if (P.indexOf(lw) >= 0) return w[k] === "Sie" && k > 0 ? "Sie" : lw; }
+    return null;
+  }
+  function beispiele() {
+    var last = (S.exq || [])[0] || "";
+    var h = '<div class="card"><h2 style="margin:0">' + ic("message-circle") + 'Beispiele</h2>' + E("Type any German verb or word — get 5 example sentences with pronouns, in English too") +
+      '<div class="row" style="margin-top:12px"><input class="t" id="exw" placeholder="z. B. gehen, anrufen, der Termin" autocapitalize="off" autocomplete="off" value="' + esc(last) + '" onkeydown="if(event.key===\'Enter\')App.exGo()"><button class="btn gold" style="flex:none;width:auto;margin:0" onclick="App.exGo()">' + ic("search") + "Los</button></div>";
+    if ((S.exq || []).length) h += '<div class="chips" style="margin:12px 0 0">' + S.exq.map(function (w) { return '<button class="chip" onclick="App.exGo(' + q(w) + ')">' + esc(w) + "</button>"; }).join("") + "</div>";
+    h += '</div><div id="exout">' + (EXQ ? "" : '<div class="card mut">Gib ein Verb (gehen, sich freuen, anrufen) oder ein Wort (Termin, schnell) ein.' + E("Verbs get a sentence for ich, du, er/sie, wir and sie/ihr.") + "</div>") + "</div>";
+    set(h);
+    if (EXQ) exGo(EXQ);
+  }
+  function hl(de, forms) {
+    var t = esc(de);
+    forms.filter(Boolean).forEach(function (f) { f.split(" ").forEach(function (p) { if (p.length > 1) t = t.replace(new RegExp("(^|[^\\wäöüß])(" + p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?![\\wäöüß])", "gi"), "$1<b class=\"hl\">$2</b>"); }); });
+    return t;
+  }
+  function exCard(x, forms) {
+    var p = x.p ? '<span class="pr">' + esc(x.p) + " · " + esc(x.pe) + "</span>" : '<span class="pr mut">Beispiel</span>';
+    return '<div class="card exs">' + p + '<div class="row" style="align-items:flex-start;margin-top:8px"><div style="flex:1"><div class="de" style="font-size:18px">' + hl(x.de, forms) + '</div><div class="mut" style="margin-top:4px">' + esc(x.en) + "</div></div>" + sayBtn(x.de) + "</div></div>";
+  }
+  function exGo(w) {
+    var inp = document.getElementById("exw");
+    w = String(w != null ? w : inp ? inp.value : "").trim().replace(/\s+/g, " ");
+    if (!w) return;
+    if (inp) inp.value = w;
+    EXQ = w;
+    S.exq = [w].concat((S.exq || []).filter(function (x) { return x.toLowerCase() !== w.toLowerCase(); })).slice(0, 8); save();
+    var out = document.getElementById("exout"); if (!out) return;
+    var refl = /^sich\s+/i.test(w), inf = w.replace(/^sich\s+/i, "").toLowerCase(), F = /^[a-zäöüß]+$/.test(inf) ? conj(inf) : null;
+    var h = "";
+    if (F) {
+      var R = ["mich", "dich", "sich", "uns", "euch", "sich"];
+      var row = function (i, p, pe) { var f = F[i].split(" "); var de = p + " " + f[0] + (refl ? " " + R[i] : "") + (f[1] ? " … " + f[1] : ""); return "<tr><td><b>" + esc(de) + '</b></td><td class="mut">' + esc(pe) + "</td></tr>"; };
+      h += '<div class="card"><h3 style="margin:0 0 8px">' + esc((refl ? "sich " : "") + inf) + ' · Präsens</h3><table class="g"><tr><td>Deutsch</td><td>English</td></tr>' +
+        row(0, "ich", "I") + row(1, "du", "you") + row(2, "er / sie / es", "he / she / it") + row(3, "wir", "we") + row(4, "ihr", "you (all)") + row(5, "sie / Sie", "they / you (formal)") + "</table></div>";
+    }
+    h += '<div id="exlist"><div class="card mut">' + ic("search") + "Suche Beispiele …</div></div>";
+    out.innerHTML = h;
+    var done = function (list, forms) {
+      if (EXQ !== w) return;
+      var el = document.getElementById("exlist"); if (!el) return;
+      if (list === null) { el.innerHTML = '<div class="card fb bad">Keine Verbindung — Beispielsätze brauchen Internet.' + E("No connection — example sentences need the internet.") + "</div>"; return; }
+      if (!list.length) { el.innerHTML = '<div class="card mut">Keine Beispiele für „' + esc(w) + '“ gefunden. Prüf die Schreibweise (Nomen groß: der Termin → Termin).' + E("Nothing found — check the spelling.") + "</div>"; return; }
+      el.innerHTML = '<div class="mut sm" style="margin:12px 0 0">' + list.length + " Beispiele · Sätze von Tatoeba.org (CC BY 2.0 FR)</div>" + list.map(function (x) { return exCard(x, forms); }).join("");
+    };
+    if (F) {
+      var part = function (i) { var f = F[i].split(" "); return { v: f[0], pre: f[1] || "" }; };
+      var G = [[["ich", 0]], [["du", 1]], [["er", 2], ["sie", 2], ["es", 2]], [["wir", 3]], [["sie", 5], ["ihr", 4]]];
+      var LBL = { ich: "I", du: "you", er: "he", sie: "she", es: "it", wir: "we", ihr: "you (all)" };
+      var forms = F.map(function (x) { return x; });
+      Promise.all(G.map(function (g) {
+        var qs = g.map(function (pp) { var f = part(pp[1]); return '"' + pp[0] + " " + f.v + '" | "' + f.v + " " + pp[0] + '"'; }).join(" | ");
+        var pre = part(g[0][1]).pre;
+        return tato("(" + qs + ")" + (pre ? " " + pre : "") + (refl ? " (mich | dich | sich | uns | euch)" : ""), 8).then(function (r) { return { g: g, r: r }; });
+      })).then(function (res) {
+        if (res.every(function (x) { return x.r === null; })) return done(null);
+        var used = {}, list = [];
+        res.forEach(function (x, gi) {
+          var pick = (x.r || []).filter(function (s) { return !used[s.de]; }).sort(function (a, b) { return a.de.length - b.de.length; })[Math.min(1, Math.max(0, (x.r || []).length - 1))] || (x.r || [])[0];
+          if (!pick || used[pick.de]) return;
+          used[pick.de] = 1;
+          var sp = subjOf(pick.de) || x.g[0][0];
+          var pe = gi === 4 ? (sp === "ihr" ? "you (all)" : sp === "Sie" ? "you (formal)" : "they") : (LBL[sp] || LBL[x.g[0][0]]);
+          list.push({ de: pick.de, en: pick.en, p: gi === 4 && sp === "sie" ? "sie" : sp, pe: pe });
+        });
+        if (list.length >= 5) return done(list, forms);
+        // fill up with any sentence that uses the verb
+        tato("(" + F.map(function (x) { return '"' + x.split(" ")[0] + '"'; }).join(" | ") + ")", 20).then(function (more) {
+          (more || []).forEach(function (s) { if (list.length < 5 && !used[s.de]) { used[s.de] = 1; var sp = subjOf(s.de); list.push({ de: s.de, en: s.en, p: sp, pe: sp ? (LBL[sp] || "you (formal)") : "" }); } });
+          done(list, forms);
+        });
+      });
+    } else {
+      tato('"' + w.replace(/"/g, "") + '"', 40).then(function (r) {
+        if (r === null) return done(null);
+        var byP = {}, rest = [];
+        r.sort(function (a, b) { return a.de.length - b.de.length; }).forEach(function (s) { var p = subjOf(s.de); if (p && !byP[p]) byP[p] = s; else rest.push(s); });
+        var order = ["ich", "du", "er", "sie", "wir", "ihr", "es", "Sie"], list = [];
+        order.forEach(function (p) { if (byP[p] && list.length < 5) list.push({ de: byP[p].de, en: byP[p].en, p: p, pe: { ich: "I", du: "you", er: "he", sie: "she / they", es: "it", wir: "we", ihr: "you (all)", Sie: "you (formal)" }[p] }); });
+        rest.forEach(function (s) { if (list.length < 5) list.push({ de: s.de, en: s.en, p: null }); });
+        done(list, [w.replace(/^(der|die|das)\s+/i, "")]);
+      });
+    }
+  }
+
   // ---------- Plan ----------
   function plan() {
     var passed = DAYS.filter(function (D, i) { return testPassed(i); }).length, allSt = DAYS.reduce(function (t, D, i) { return t + stars(i); }, 0);
@@ -835,7 +960,7 @@ var App = (function () {
     stopTimer(); drillDone = null;
     if (t === "settings") return settings();
     tab = t; sub = null; LS = null; tabs();
-    ({ home: home, plan: plan, review: review, leben: leben, exam: exam })[t]();
+    ({ home: home, plan: plan, review: review, leben: leben, exam: exam, beispiele: beispiele })[t]();
   }
   function back() {
     if (document.getElementById("modal").classList.contains("on")) { closeModal(); return true; }
@@ -852,6 +977,7 @@ var App = (function () {
   }
 
   return {
+    exGo: function (w) { exGo(w); }, onHttp: onHttp, _conj: conj,
     deck: deck, deckFlip: deckFlip, deckGrade: deckGrade,
     test: test, stop: stop,
     gPlan: function (p) { gPlan = p; guide(); }, a2Month: function (i) { a2Month = i; a2Redraw(); }, a2Tick: a2Tick, a2Daily: a2Daily, a2Weekly: a2Weekly,

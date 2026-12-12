@@ -166,6 +166,25 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   ok((await txt()).includes("Designed by Muhammad Toffaha"), "settings credit");
   ok(await p.evaluate(() => App.back()) === true, "back from settings handled");
 
+  // Beispiele: any verb → conjugation table + 5 sentences with pronouns and English (Tatoeba stubbed)
+  const TS = (de, en) => ({ id: 1, text: de, lang: "deu", translations: [[{ text: en, lang: "eng", is_direct: true }]] });
+  const TDB = [TS("Ich gehe jeden Tag zur Arbeit.", "I go to work every day."), TS("Gehst du heute ins Kino?", "Are you going to the cinema today?"), TS("Er geht nach Hause.", "He is going home."),
+    TS("Wir gehen morgen schwimmen.", "We are going swimming tomorrow."), TS("Sie gehen oft spazieren.", "They often go for a walk.")];
+  await p.route(/api\.tatoeba\.org/, (r) => { const q = new URL(r.request().url()).searchParams.get("q"); const t = [...q.matchAll(/"([^"]+)"/g)].map((m) => m[1].toLowerCase());
+    r.fulfill({ status: 200, headers: { "access-control-allow-origin": "*", "content-type": "application/json" }, body: JSON.stringify({ data: TDB.filter((s) => t.some((x) => s.text.toLowerCase().includes(x))) }) }); });
+  await p.evaluate(() => App.go("beispiele"));
+  await p.fill("#exw", "gehen"); await p.click("text=Los");
+  await p.waitForSelector(".exs");
+  const ex = await p.$$eval(".exs .pr", (e) => e.map((x) => x.textContent));
+  ok(ex.length === 5 && ex[0].startsWith("ich") && ex[4].includes("they"), "5 examples with pronouns: " + ex.join(", "));
+  ok((await txt()).includes("I go to work every day.") && (await txt()).includes("du gehst"), "English + conjugation table");
+  ok((await p.evaluate(() => App._conj("anrufen")))[0] === "rufe an", "separable verbs conjugate");
+  await p.unroute(/api\.tatoeba\.org/);
+  await p.route(/api\.tatoeba\.org/, (r) => r.abort());
+  await p.fill("#exw", "Termin"); await p.click("text=Los");
+  await p.waitForSelector("#exlist .fb");
+  ok((await txt()).includes("Keine Verbindung"), "offline message when there is no internet");
+
   ok(errors.length === 0, "no JS errors: " + errors.join(" | "));
   await b.close();
   console.log(failed ? `❌ ${failed} failed` : "✅ robot finished everything");

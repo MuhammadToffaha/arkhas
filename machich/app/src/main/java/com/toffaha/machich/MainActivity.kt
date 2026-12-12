@@ -98,6 +98,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     // ---------- in-app viewer for learning sites (Nicos Weg, VHS, Lingoni, Easy German, Goethe…) ----------
+    private val net = Executors.newFixedThreadPool(3)
     private var viewer: WebView? = null
     private var viewerBox: android.widget.LinearLayout? = null
 
@@ -227,6 +228,20 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface fun openInApp(url: String, title: String) = openViewer(url, title)
+        /** Example sentences: GET from the Tatoeba API only; answer comes back via App.onHttp(id, body|null). */
+        @JavascriptInterface fun httpGet(id: String, url: String) {
+            if (!url.startsWith("https://api.tatoeba.org/")) { js("App.onHttp(${JSONObject.quote(id)}, null)"); return }
+            net.execute {
+                val body = runCatching {
+                    val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                    c.connectTimeout = 10000; c.readTimeout = 15000
+                    c.setRequestProperty("User-Agent", "MachIch-Android (github.com/MuhammadToffaha/arkhas)")
+                    c.setRequestProperty("Accept", "application/json")
+                    try { if (c.responseCode in 200..299) c.inputStream.bufferedReader().use { it.readText() } else null } finally { c.disconnect() }
+                }.getOrNull()
+                js("App.onHttp(${JSONObject.quote(id)}, ${if (body == null) "null" else JSONObject.quote(body)})")
+            }
+        }
         @JavascriptInterface fun openUrl(url: String) = runOnUiThread {
             try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: ActivityNotFoundException) { }
         }
