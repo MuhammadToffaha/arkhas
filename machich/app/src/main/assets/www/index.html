@@ -164,6 +164,27 @@ table.g{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;marg
 .ride .train i[data-ic]{margin:0}
 @keyframes ride{to{left:calc(100% - 32px)}}
 @media (prefers-reduced-motion:reduce){.ride .train{animation:none;left:calc(100% - 32px)}}
+/* colour icons (Twemoji) */
+.ic.emo{width:20px;height:20px;object-fit:contain;vertical-align:-4px}
+.btn > .ic,.mut > .ic{margin-inline-end:8px}
+#tabs button b .ic.emo{width:22px;height:22px}
+#tabs button:not(.on) .ic.emo{filter:grayscale(.5);opacity:.7}
+.pill .ic.emo{width:16px;height:16px}
+.stop .ic.emo{width:28px;height:28px}
+.mbig .ic.emo,.flash .big .ic.emo{width:32px;height:32px}
+/* flip cards: der blue, die red, das green */
+.fc{perspective:1000px;margin:12px 0;cursor:pointer}
+.fc-in{position:relative;min-height:260px;transition:transform .5s var(--ease);transform-style:preserve-3d}
+.fc-in.on{transform:rotateY(180deg)}
+.fc-f,.fc-b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:2px solid var(--line);box-shadow:0 6px 0 var(--line)}
+.fc-b{transform:rotateY(180deg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+.fc-w{font-size:32px;font-weight:600;line-height:1.2}.fc-w.sm2{font-size:24px}
+.fc-f.a-der{border-color:#3d7be0;box-shadow:0 6px 0 #3d7be0}.fc-f.a-der .fc-w{color:#2a63c4}
+.fc-f.a-die{border-color:#e0443d;box-shadow:0 6px 0 #e0443d}.fc-f.a-die .fc-w{color:#c4302a}
+.fc-f.a-das{border-color:#2f9a57;box-shadow:0 6px 0 #2f9a57}.fc-f.a-das .fc-w{color:#23804a}
+.stop.fcs{width:48px;height:48px;margin:4px;border-radius:14px;background:#efe3ff;transform:rotate(-6deg)}
+.stop.fcs.done{background:var(--ok)}
+.deckstop .lb{top:2px}
 .foot{text-align:center;color:var(--ink3);font-size:12px;margin:24px 0 8px}
 a{color:var(--brand)}
 .btn:focus-visible,.opt:focus-visible,.chip:focus-visible,#tabs button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}

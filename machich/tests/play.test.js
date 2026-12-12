@@ -72,9 +72,10 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   const st2 = await p.evaluate(() => App._state());
   ok(st2.cur === 1 && st2.tests[0] === 3, "test passed moves the train: " + JSON.stringify({ cur: st2.cur, tests: st2.tests }));
   await p.click("text=Zur Reisekarte");
-  ok((await p.$$(".stop.done")).length === 1 && (await p.textContent(".stop.cur + .lb")).includes("Bremen"), "journey map: Hamburg done, Bremen current");
-  ok((await p.$$(".stop.lock")).length === 28, "stations after Bremen are locked");
-  await p.click(".stop.lock >> nth=0");
+  ok((await p.$$(".stop.done:not(.fcs)")).length === 1 && (await p.textContent(".stop.cur + .lb")).includes("Bremen"), "journey map: Hamburg done, Bremen current");
+  ok((await p.$$(".stop.lock:not(.fcs)")).length === 28, "stations after Bremen are locked");
+  ok((await p.$$(".stop.fcs")).length === 10, "a flashcard stop after every 3 stations");
+  await p.click(".stop.lock:not(.fcs) >> nth=0");
   ok((await p.textContent("#toast")).includes("Test"), "locked station explains why");
   // a failed test keeps the stars and does not move the train
   await p.evaluate(() => App.test(0));
@@ -88,6 +89,24 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   }
   const st3 = await p.evaluate(() => App._state());
   ok(st3.cur === 1 && st3.tests[0] === 3 && (await txt()).includes("Noch nicht"), "failed retry keeps 3 stars and position")
+
+  // flashcards after 3 lessons: locked first, then a full deck of the 3 days' words
+  await p.evaluate(() => App.deck(0));
+  ok((await p.textContent("#toast")).includes("Tag 3"), "deck locked until day 3 is done");
+  await p.evaluate(() => { const s = App._state(); s.done[1] = s.done[2] = "2026-01-01"; });
+  await p.evaluate(() => App.deck(0));
+  ok(await p.$(".fc"), "deck opens after day 3");
+  let cards = 0;
+  for (let k = 0; k < 60; k++) {
+    if (!(await p.$(".fc"))) break;
+    await p.click(".fc"); await p.waitForTimeout(30);
+    ok(await p.$(".fc-in.on"), "card turns over");
+    await p.click(k === 0 ? "#fcbtn button:has-text(\"Nochmal\")" : "#fcbtn button:has-text(\"Gewusst\")"); cards++;
+  }
+  const st4 = await p.evaluate(() => App._state());
+  ok((await txt()).includes("Wörter") && st4.decks && st4.decks[0], "deck finished and saved (" + cards + " cards, 1 repeated)");
+  await p.evaluate(() => App.go("plan"));
+  ok((await p.$$(".stop.fcs.done")).length === 1, "map shows the finished deck");
 
   // flashcards (make cards due)
   await p.evaluate(() => { const S = App._state(); Object.keys(S.cards).forEach(k => S.cards[k].due = "2000-01-01"); });

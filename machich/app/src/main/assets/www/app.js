@@ -263,12 +263,57 @@ var App = (function () {
       (st ? (d === 29 ? "Ziel erreicht: Berlin! Du hast die Reise geschafft." : "Bestanden! Der Zug fährt weiter.") : "Noch nicht ganz. 4 von 6 brauchst du.") + "</div>" +
       E(st ? (d === 29 ? "You reached Berlin — journey complete!" : "Passed! The train moves on.") : "Not yet — you need 4 of 6.") + "</div>";
     if (st && d < 29) h += '<div class="card ride"><div class="rt"><span>' + esc(from) + '</span><span class="line"><i class="train"><i data-ic=train-front></i></i></span><span>' + esc(to) + '</span></div><div class="mut sm" style="text-align:center;margin-top:8px">Nächster Halt: ' + esc(to) + " · Tag " + (d + 2) + "</div></div>";
-    if (st && d < 29) h += '<button class="btn gold" onclick="App.lesson(' + (d + 1) + ')"><i data-ic=train-front></i>Weiter nach ' + esc(to) + E("Continue to the next station") + "</button>";
+    if (st && d % 3 === 2 && !deckDone((d - 2) / 3)) h += '<button class="btn gold" onclick="App.deck(' + (d - 2) / 3 + ')">' + ic("layers") + "Karteikarten Tag " + (d - 1) + "–" + (d + 1) + E("Flashcards for the last 3 days") + "</button>";
+    else if (st && d < 29) h += '<button class="btn gold" onclick="App.lesson(' + (d + 1) + ')"><i data-ic=train-front></i>Weiter nach ' + esc(to) + E("Continue to the next station") + "</button>";
     if (st < 3) h += '<button class="btn alt" onclick="App.test(' + d + ')"><i data-ic=repeat></i>' + (st ? "Nochmal für mehr Sterne" : "Test wiederholen") + "</button>";
     h += '<button class="btn alt" onclick="App.go(\'plan\')"><i data-ic=map></i>Zur Reisekarte' + E("Journey map") + "</button>";
     set(h);
     speak(st ? "Bestanden! Nächster Halt: " + to : "Noch einmal versuchen!");
     LS = null;
+  }
+
+  // ---------- Karteikarten: a flip-card deck after every 3 lessons ----------
+  var DC = null;
+  function deckDays(g) { return [3 * g, 3 * g + 1, 3 * g + 2]; }
+  function deckOpen(g) { var d = 3 * g + 2; return !!S.done[d] || testPassed(d); }
+  function deckDone(g) { return !!(S.decks || {})[g]; }
+  function artCls(w) { var m = /^(der|die|das)\s/.exec(w); return m ? " a-" + m[1] : ""; }
+  function deck(g) {
+    if (!deckOpen(g)) { toast("Erst Tag " + (3 * g + 3) + " schaffen"); return; }
+    sub = "deck"; stopTimer();
+    var seen = {}, keys = [];
+    deckDays(g).forEach(function (d) { DAYS[d].w.forEach(function (w) { if (!seen[w[0]]) { seen[w[0]] = 1; keys.push(w[0]); } }); });
+    DC = { g: g, keys: shuffle(keys), n: keys.length, i: 0, ok: 0, again: 0 };
+    deckCard();
+  }
+  function deckCard() {
+    if (DC.i >= DC.keys.length) return deckEnd();
+    var k = DC.keys[DC.i], w = ALLW[k].w, left = DC.keys.length - DC.i;
+    set('<div class="steps">' + '<i class="on" style="flex:' + DC.ok + '"></i><i style="flex:' + Math.max(1, DC.n - DC.ok) + '"></i></div>' +
+      '<div class="mut sm">Karteikarten · Tag ' + (3 * DC.g + 1) + "–" + (3 * DC.g + 3) + " · " + DC.ok + " / " + DC.n + " gewusst · noch " + left + "</div>" + E("Flashcards — tap the card to turn it") +
+      '<div class="fc" onclick="App.deckFlip()"><div class="fc-in" id="fcin"><div class="fc-f' + artCls(w[0]) + '"><div class="mut sm">Was bedeutet das?</div><div class="fc-w">' + esc(w[0]) + '</div><div class="mut sm">' + ic("pointer") + "Antippen zum Umdrehen</div></div>" +
+      '<div class="fc-b"><div class="fc-w sm2">' + esc(w[1]) + '</div><div class="de" style="margin-top:12px">' + esc(w[2]) + '</div><div class="mut sm">' + esc(w[3]) + "</div></div></div></div>" +
+      '<div id="fcbtn"><button class="btn alt" onclick="App.say(' + q(w[0]) + ')">' + ic("volume-2") + "Anhören</button></div>");
+    speak(k);
+  }
+  function deckFlip() {
+    var el = document.getElementById("fcin"); if (!el || el.classList.contains("on")) return;
+    el.classList.add("on"); var w = ALLW[DC.keys[DC.i]].w; speak(w[2]);
+    document.getElementById("fcbtn").innerHTML = '<div class="row"><button class="btn" style="background:var(--bad)" onclick="App.deckGrade(0)">' + ic("repeat") + 'Nochmal</button><button class="btn ok" onclick="App.deckGrade(1)">' + ic("circle-check") + "Gewusst</button></div>";
+  }
+  function deckGrade(r) {
+    var k = DC.keys[DC.i];
+    if (S.cards[k]) S.cards[k] = L.review(S.cards[k], !!r, T);
+    if (r) { DC.ok++; xp(2); } else { DC.again++; DC.keys.push(k); xp(1); }
+    DC.i++; save(); deckCard();
+  }
+  function deckEnd() {
+    var g = DC.g, first = !deckDone(g);
+    S.decks = S.decks || {}; S.decks[g] = T; if (first) xp(30); save(); sub = "done";
+    set('<div class="card flash">' + mascot("hop") + '<div class="big">' + DC.n + ' Wörter</div><div class="mut">' + (DC.again ? DC.again + "× nochmal gebraucht" : "alles beim ersten Mal gewusst!") + (first ? " · +30 XP" : "") + "</div>" + E("Deck done") + "</div>" +
+      (g < 9 && unlocked(3 * g + 3) ? '<button class="btn gold" onclick="App.lesson(' + (3 * g + 3) + ')">' + ic("train-front") + "Weiter nach " + esc(CITY[3 * g + 3]) + "</button>" : "") +
+      '<button class="btn alt" onclick="App.deck(' + g + ')">' + ic("repeat") + 'Nochmal durchgehen</button><button class="btn alt" onclick="App.go(\'plan\')">' + ic("map") + "Zur Reisekarte</button>");
+    DC = null;
   }
 
   // ---------- Plan ----------
@@ -283,10 +328,21 @@ var App = (function () {
       var cls = "stop" + (done ? " done" : "") + (isCur ? " cur" : "") + (!open ? " lock" : "") + (ex ? " ex" : "");
       var icon = done ? ic("check") : !open ? ic("lock") : isCur ? ic("train-front") : ex ? ic("flag") : String(i + 1);
       var tag = done ? starRow(stars(i)) : S.done[i] ? '<span class="tt">Test offen</span>' : isCur ? '<span class="tt">Nächster Halt</span>' : "";
-      return { x: x, html: '<div class="stn" style="--x:' + x + '%;top:' + (i * 96) + 'px"><button class="' + cls + '" onclick="App.stop(' + i + ')" aria-label="Tag ' + (i + 1) + '">' + icon + '</button><div class="lb' + (x > 55 ? " l" : "") + '"><b>' + esc(CITY[i]) + '</b><span>Tag ' + (i + 1) + " · " + esc(D.t) + "</span>" + tag + "</div></div>" };
+      return { x: x, idx: i, html: '<div class="stn" style="--x:' + x + '%;top:' + (i * 96) + 'px"><button class="' + cls + '" onclick="App.stop(' + i + ')" aria-label="Tag ' + (i + 1) + '">' + icon + '</button><div class="lb' + (x > 55 ? " l" : "") + '"><b>' + esc(CITY[i]) + '</b><span>Tag ' + (i + 1) + " · " + esc(D.t) + "</span>" + tag + "</div></div>" };
     });
+    // a flashcard stop after every 3 stations
+    var all = [], k = 0;
+    rows.forEach(function (r, i) {
+      all.push(r);
+      if (i % 3 === 2) {
+        var g = (i - 2) / 3, op = deckOpen(g), dn = deckDone(g), x = [36, 64][g % 2];
+        all.push({ x: x, deck: 1, cur: false, html: function (top) { return '<div class="stn deckstop" style="--x:' + x + "%;top:" + top + 'px"><button class="stop fcs' + (dn ? " done" : "") + (!op ? " lock" : "") + '" onclick="App.deck(' + g + ')" aria-label="Karteikarten">' + (dn ? ic("check") : ic("layers")) + '</button><div class="lb' + (x > 55 ? " l" : "") + '"><b>Karteikarten</b><span>Wörter von Tag ' + (i - 1) + "–" + (i + 1) + "</span>" + (dn ? '<span class="tt" style="color:var(--ok)">geschafft</span>' : op ? '<span class="tt">bereit</span>' : "") + "</div></div>"; } });
+      }
+    });
+    rows = all.map(function (r, i) { return { x: r.x, html: typeof r.html === "function" ? r.html(i * 96) : r.html.replace(/top:\d+px/, "top:" + (i * 96) + "px"), idx: r.idx } });
+    var curRow = 0; all.forEach(function (r, i) { if (!r.deck && r.idx === cur) curRow = i; });
     var H = 96, pts = rows.map(function (r, i) { return r.x + "," + (i * H + 28); }).join(" ");
-    var donePts = rows.filter(function (r, i) { return i <= cur; }).map(function (r, i) { return r.x + "," + (i * H + 28); }).join(" ");
+    var donePts = rows.filter(function (r, i) { return i <= curRow; }).map(function (r, i) { return r.x + "," + (i * H + 28); }).join(" ");
     h += '<div class="journey" style="height:' + (rows.length * H) + 'px"><svg viewBox="0 0 100 ' + (rows.length * H) + '" preserveAspectRatio="none" aria-hidden="true"><polyline class="rail" points="' + pts + '"/><polyline class="rail on" points="' + donePts + '"/></svg>' + rows.map(function (r) { return r.html; }).join("") + "</div>";
     set(h);
     var c = document.querySelector(".stop.cur"); if (c) setTimeout(function () { c.scrollIntoView({ block: "center" }); }, 50);
@@ -784,6 +840,7 @@ var App = (function () {
   function back() {
     if (document.getElementById("modal").classList.contains("on")) { closeModal(); return true; }
     if (sub === "lesson" && LS && LS.step > 0) { LS.step--; runStep(); return true; }
+    if (sub === "deck") { DC = null; go("plan"); return true; }
     if (sub) { var t = tab || "home"; if (sub === "exam" && !confirm("Prüfung abbrechen?")) return true; go(t); return true; }
     if (tab !== "home") { go("home"); return true; }
     return false;
@@ -795,6 +852,7 @@ var App = (function () {
   }
 
   return {
+    deck: deck, deckFlip: deckFlip, deckGrade: deckGrade,
     test: test, stop: stop,
     gPlan: function (p) { gPlan = p; guide(); }, a2Month: function (i) { a2Month = i; a2Redraw(); }, a2Tick: a2Tick, a2Daily: a2Daily, a2Weekly: a2Weekly,
     a2Start: a2Start, a2Reset: a2Reset, a2Open: a2Open,
