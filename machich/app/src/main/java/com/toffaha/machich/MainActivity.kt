@@ -86,6 +86,8 @@ class MainActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                val v = viewer
+                if (v != null) { if (v.canGoBack()) v.goBack() else closeViewer(); return }
                 web.evaluateJavascript("App.back()") { r -> if (r != "true") finish() }
             }
         })
@@ -93,6 +95,70 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
         UpdateWorker.schedule(this)
         Reminder.schedule(this)
+    }
+
+    // ---------- in-app viewer for learning sites (Nicos Weg, VHS, Lingoni, Easy German, Goethe…) ----------
+    private var viewer: WebView? = null
+    private var viewerBox: android.widget.LinearLayout? = null
+
+    @android.annotation.SuppressLint("SetJavaScriptEnabled")
+    fun openViewer(url: String, title: String) = runOnUiThread {
+        val target = Uri.parse(url); if (target.scheme != "https") return@runOnUiThread
+        viewer?.let { it.loadUrl(url); return@runOnUiThread }
+        val dp = resources.displayMetrics.density
+        val ink = Color.parseColor("#1C1C1A")
+        val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setBackgroundColor(Color.WHITE); isClickable = true }
+        val bar = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
+            setBackgroundColor(ink); setPadding((12 * dp).toInt(), (6 * dp).toInt(), (8 * dp).toInt(), (6 * dp).toInt())
+        }
+        val name = android.widget.TextView(this).apply {
+            text = title; textSize = 16f; setTextColor(Color.WHITE); setTypeface(typeface, android.graphics.Typeface.BOLD)
+            maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+        }
+        fun barBtn(label: String, click: () -> Unit) = android.widget.TextView(this).apply {
+            text = label; textSize = 15f; setTextColor(Color.WHITE); gravity = android.view.Gravity.CENTER
+            setPadding((12 * dp).toInt(), 0, (12 * dp).toInt(), 0)
+            background = android.graphics.drawable.GradientDrawable().apply { setStroke((1 * dp).toInt(), 0x40FFFFFF); cornerRadius = 8 * dp }
+            setOnClickListener { click() }
+        }
+        val browser = barBtn("Browser") { viewer?.url?.let { u -> runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))) } } }
+        val close = barBtn("✕") { closeViewer() }
+        val stripe = android.view.View(this).apply { setBackgroundColor(Color.parseColor("#DD0000")) }
+        val prog = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
+        val w = WebView(this).apply {
+            settings.javaScriptEnabled = true; settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = true; settings.loadWithOverviewMode = true; settings.useWideViewPort = true
+            webViewClient = object : android.webkit.WebViewClient() {
+                override fun shouldOverrideUrlLoading(v: WebView, req: android.webkit.WebResourceRequest): Boolean {
+                    val s = req.url.scheme ?: ""
+                    if (s == "https" || s == "http") return false
+                    runCatching { startActivity(Intent(Intent.ACTION_VIEW, req.url)) }   // app links (intent:, market:, mailto:)
+                    return true
+                }
+            }
+            webChromeClient = object : android.webkit.WebChromeClient() {
+                override fun onProgressChanged(v: WebView, p: Int) { prog.progress = p; prog.visibility = if (p >= 100) android.view.View.GONE else android.view.View.VISIBLE }
+            }
+        }
+        val lp = { wd: Int, h: Int -> android.widget.LinearLayout.LayoutParams(wd, h) }
+        bar.addView(name, android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        bar.addView(browser, lp(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, (36 * dp).toInt()))
+        bar.addView(android.view.View(this), lp((8 * dp).toInt(), 1))
+        bar.addView(close, lp((44 * dp).toInt(), (36 * dp).toInt()))
+        box.addView(bar, lp(android.view.ViewGroup.LayoutParams.MATCH_PARENT, (52 * dp).toInt()))
+        box.addView(stripe, lp(android.view.ViewGroup.LayoutParams.MATCH_PARENT, (3 * dp).toInt()))
+        box.addView(prog, lp(android.view.ViewGroup.LayoutParams.MATCH_PARENT, (3 * dp).toInt()))
+        box.addView(w, android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        (web.parent as android.widget.FrameLayout).addView(box, android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
+        viewer = w; viewerBox = box
+        w.loadUrl(url)
+    }
+    fun closeViewer() = runOnUiThread {
+        val w = viewer ?: return@runOnUiThread
+        w.stopLoading(); w.loadUrl("about:blank")
+        (viewerBox?.parent as? android.widget.FrameLayout)?.removeView(viewerBox)
+        w.destroy(); viewer = null; viewerBox = null
     }
 
     override fun onResume() { super.onResume(); Prefs.inForeground = true }
@@ -160,6 +226,7 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) { installMsg("⚠️ Download failed: ${e.message}") }
         }
 
+        @JavascriptInterface fun openInApp(url: String, title: String) = openViewer(url, title)
         @JavascriptInterface fun openUrl(url: String) = runOnUiThread {
             try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: ActivityNotFoundException) { }
         }

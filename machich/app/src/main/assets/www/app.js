@@ -65,6 +65,11 @@ var App = (function () {
     var exd = pref("examDate", ""), left = exd ? L.daysBetween(T, exd) : null, pd = plannedDay();
     var sk = skillPct(), nd = Object.keys(S.done).length, h = "";
     h += guideCard();
+    if (typeof GUIDE_A2 !== "undefined") {
+      var a = a2S(), ad = Object.keys(a.daily[T] || {}).length;
+      h += '<div class="card gstart" onclick="App.gPlan(\'a2\')"><div class="ar"><h3 style="margin:0">A2 في 3 شهور من البيت</h3><div class="mut sm">' +
+        (a.start ? "الأسبوع " + (a2Week() + 1) + " من 12 · مذاكرة النهارده " + ad + " / " + GUIDE_A2.daily.length : "ساعتين يوميًا · الأربع مهارات · مصادر مجانية") + "</div></div>" + (a.start ? bar(ad * 100 / GUIDE_A2.daily.length) : "") + E("A2 plan — tap to open") + "</div>";
+    }
     h += '<div class="card hero"><div class="mut">Tag ' + (d + 1) + " von 30 · " + esc(D.lv) + E("Day " + (d + 1) + " of 30") + '</div><h2 style="font-size:26px;margin:6px 0 2px;letter-spacing:-.8px">' + esc(D.t) + "</h2>" + E(D.my.p.split(/[.:]/)[0]) + '<div class="mut" style="margin-top:6px">' + esc(D.g) + "</div>" + bar(nd * 100 / 30) +
       '<div class="mut sm" style="margin-top:4px">' + nd + "/30 Tage fertig" + (d < pd ? " · <i data-ic=alarm-clock></i>Plan: Tag " + (pd + 1) : d > pd ? " · <i data-ic=rocket></i>vor dem Plan" : "") + E(nd + "/30 days done" + (d < pd ? " · plan says day " + (pd + 1) : d > pd ? " · ahead of plan" : "")) + '</div><button class="btn" onclick="App.lesson(' + d + ')">' + (S.steps[d] ? "<i data-ic=play></i>Weiter" : "<i data-ic=rocket></i>Lektion starten") + E(S.steps[d] ? "Continue" : "Start lesson") + "</button></div>";
     h += '<div class="bento">';
@@ -86,17 +91,18 @@ var App = (function () {
   function guideCard() {
     if (typeof GUIDE === "undefined") return "";
     var g = gState(), w = gWeek(), m = GUIDE.months[gMonthOf(w)];
-    if (!g.start) return '<div class="card gstart" onclick="App.guide()"><div class="ar"><h3 style="margin:0">خطة ٣ شهور للمحادثة</h3><div class="mut">من A1 إلى B1: تتكلم بثقة وتكوّن جمل من نفسك</div></div>' +
+    if (!g.start) return '<div class="card gstart" onclick="App.gPlan(\'talk\')"><div class="ar"><h3 style="margin:0">خطة ٣ شهور للمحادثة</h3><div class="mut">من A1 إلى B1: تتكلم بثقة وتكوّن جمل من نفسك</div></div>' +
       '<button class="btn gold" style="margin-top:12px"><i data-ic=rocket></i>ابدأ التعلّم</button>' + E("Start learning — 3-month speaking plan") + "</div>";
     var todo = m.daily, dn = (g.daily[T] || []).length;
-    return '<div class="card gstart" onclick="App.guide()"><div class="ar"><div class="mut sm">خطة المحادثة · الأسبوع ' + (w + 1) + "</div><h3 style=\"margin:2px 0\">" +
+    return '<div class="card gstart" onclick="App.gPlan(\'talk\')"><div class="ar"><div class="mut sm">خطة المحادثة · الأسبوع ' + (w + 1) + "</div><h3 style=\"margin:2px 0\">" +
       esc(w < GUIDE.months.length * 4 ? m.weeks[w % 4] : "خلّصت الخطة كلها — برافو، كمّل محادثات حرة") + '</h3><div class="mut sm">تدريب النهارده: ' + dn + " / " + todo.length + "</div></div>" + bar(dn * 100 / todo.length) + E("Speaking plan · today's routine — tap") + "</div>";
   }
   function guide(mi) {
+    if (gPlan === "a2") return guideA2();
     sub = "guide"; LS = null;
     var g = gState(), w = gWeek(), cm = gMonthOf(w);
     if (mi != null) gMonth = mi; if (gMonth == null) gMonth = cm;
-    var M = GUIDE.months[gMonth], h = '<div class="card ar"><h2 style="margin:0 0 8px">' + esc(GUIDE.title) + ' <span style="font-size:20px">🇩🇪</span></h2><div>' + esc(GUIDE.intro) + '</div><div class="mut sm" style="margin-top:8px">' + esc(GUIDE.level) + "</div>";
+    var M = GUIDE.months[gMonth], h = planTabs() + '<div class="card ar"><h2 style="margin:0 0 8px">' + esc(GUIDE.title) + ' <span style="font-size:20px">🇩🇪</span></h2><div>' + esc(GUIDE.intro) + '</div><div class="mut sm" style="margin-top:8px">' + esc(GUIDE.level) + "</div>";
     if (!g.start) h += '<button class="btn gold" onclick="App.gStart()"><i data-ic=rocket></i>ابدأ النهارده</button>' + E("Start today — week 1 begins now");
     else h += '<div class="mut sm" style="margin-top:8px">بدأت يوم <bdi>' + esc(g.start) + "</bdi> · الأسبوع " + (w + 1) + " من 12</div>";
     h += "</div>";
@@ -133,6 +139,75 @@ var App = (function () {
   }
   function gTopicOpen(i) { gTopic = gTopic === i ? -1 : i; var y = V().scrollTop; guide(); V().scrollTop = y; }
   function gTopicDone(i) { var g = gState(); g.topics = g.topics || {}; if (g.topics[i]) delete g.topics[i]; else { g.topics[i] = T; xp(10); toast("برافو — " + GUIDE.topics[i].de); } save(); var y = V().scrollTop; guide(); V().scrollTop = y; }
+  // ---------- A2 in 3 months from home (GUIDE_A2 in guide_a2.js) ----------
+  var gPlan = "talk", a2Month = null;
+  function a2S() { S.a2 = S.a2 || {}; ["items", "daily", "gram", "vocab", "week", "ch"].forEach(function (k) { S.a2[k] = S.a2[k] || {}; }); return S.a2; }
+  function a2Week() { var a = a2S(); return a.start ? Math.max(0, Math.floor(L.daysBetween(a.start, T) / 7)) : 0; }
+  function planTabs() {
+    if (typeof GUIDE_A2 === "undefined") return "";
+    return '<div class="gplan" dir="rtl"><button class="' + (gPlan === "talk" ? "on" : "") + '" onclick="App.gPlan(\'talk\')">خطة المحادثة</button><button class="' + (gPlan === "a2" ? "on" : "") + '" onclick="App.gPlan(\'a2\')">A2 في 3 شهور من البيت</button></div>';
+  }
+  function gTick(on, label, click, extra) {
+    return '<button class="gd' + (on ? " on" : "") + '" onclick="' + click + '"><span class="c">' + (on ? "<i data-ic=check></i>" : "") + '</span><span class="t" style="flex:1">' + label + "</span>" + (extra || "") + "</button>";
+  }
+  function guideA2(mi) {
+    sub = "guide"; LS = null;
+    var G = GUIDE_A2, a = a2S(), w = a2Week(), cm = Math.min(2, Math.floor(w / 4));
+    if (mi != null) a2Month = mi; if (a2Month == null) a2Month = a.start ? cm : 0;
+    var h = planTabs() + '<div class="card ar"><h2 style="margin:0">' + esc(G.title) + ' <span style="font-size:20px">🇩🇪</span></h2><div class="mut sm" style="margin:4px 0 8px">' + esc(G.sub) + "</div>" + G.intro.map(function (p) { return "<p style=\"margin:0 0 8px\">" + esc(p) + "</p>"; }).join("");
+    h += a.start ? '<div class="mut sm">بدأت يوم <bdi>' + esc(a.start) + "</bdi> · الأسبوع " + (w + 1) + " من 12</div>" : '<button class="btn gold" onclick="App.a2Start()"><i data-ic=rocket></i>ابدأ خطة A2 النهارده</button>';
+    h += "</div>";
+    // 1) months
+    h += '<div class="card ar"><h3 style="margin:0 0 8px">أولًا: تقسيم الـ 3 شهور</h3><div class="gm" dir="rtl">' + [0, 1, 2].map(function (i) { return '<button class="' + (i === a2Month ? "on" : "") + '" onclick="App.a2Month(' + i + ')">الشهر ' + (i + 1) + "</button>"; }).join("") + "</div>";
+    var M = G.months[a2Month];
+    h += '<div><b>' + esc(M.name) + '</b> <span class="mut sm">' + esc(M.weeks) + (a.start && a2Month === cm ? " · ده شهرك الحالي" : "") + "</span></div>" +
+      M.items.map(function (t, i) { var k = a2Month + "-" + i; return gTick(!!a.items[k], esc(t), "App.a2Tick('items','" + k + "')"); }).join("") + "</div>";
+    // 2) resources
+    h += '<div class="card ar"><h3 style="margin:0 0 4px">ثانيًا: أفضل المصادر المجانية والمدفوعة</h3><div class="mut sm">' + esc(G.resNote) + "</div>" + G.resources.map(function (r, i) {
+      return '<div class="gres"><b dir="ltr">' + esc(r.name) + "</b>" + (r.tag ? '<span class="tg">' + esc(r.tag) + "</span>" : "") + "<div>" + esc(r.d) + '</div><button class="btn alt" onclick="App.a2Open(' + i + ')"><i data-ic=external-link></i>' + esc(r.btn) + "</button></div>";
+    }).join("") + "</div>";
+    // 3) daily
+    var today = a.daily[T] || {}, mins = G.daily.reduce(function (s, x) { return s + x[0]; }, 0), nd = Object.keys(today).length;
+    h += '<div class="card ar"><h3 style="margin:0 0 4px">ثالثًا: تذاكر إزاي كل يوم؟</h3><div class="mut sm">جدول مقترح لو عندك ساعتين يوميًا · ' + mins + " دقيقة · النهارده " + nd + " / " + G.daily.length + "</div>" +
+      G.daily.map(function (x, i) { return gTick(!!today[i], esc(x[1]), "App.a2Daily(" + i + ")", '<span class="m"><bdi>' + x[0] + " د</bdi></span>"); }).join("") + "</div>";
+    h += '<div class="card ar gtip"><b>' + esc(G.tip) + '</b><div class="mut sm" style="margin-top:8px">مثال:</div><div class="ex" dir="ltr"><div style="flex:1"><div class="de">' + esc(G.example.de) + ' = <span dir="rtl">' + esc(G.example.ar) + '</span></div><div class="de">' + esc(G.example.s) + '</div><div class="mut sm" dir="rtl" style="text-align:left">' + esc(G.example.sAr) + "</div></div>" + sayBtn(G.example.s) + "</div></div>";
+    // 4) topics
+    var ng = Object.keys(a.gram).length, nv = Object.keys(a.vocab).length;
+    h += '<div class="card ar"><h3 style="margin:0 0 4px">رابعًا: أهم موضوعات A2 اللي لازم تتقنها</h3><div class="mut sm">دوس على الموضوع لما تتقنه.</div><div style="margin:12px 0 8px"><b>القواعد Grammatik</b> <span class="mut sm">' + ng + " / " + G.grammar.length + '</span></div><div class="gchips">' +
+      G.grammar.map(function (t, i) { return '<button class="' + (a.gram[i] ? "on" : "") + '" onclick="App.a2Tick(\'gram\',' + i + ')">' + (a.gram[i] ? "<i data-ic=check></i>" : "") + esc(t) + "</button>"; }).join("") +
+      '</div><div style="margin:16px 0 8px"><b>المفردات Wortschatz</b> <span class="mut sm">' + nv + " / " + G.vocab.length + '</span></div><div class="gchips">' +
+      G.vocab.map(function (t, i) { return '<button class="' + (a.vocab[i] ? "on" : "") + '" onclick="App.a2Tick(\'vocab\',' + i + ')">' + (a.vocab[i] ? "<i data-ic=check></i>" : "") + esc(t) + "</button>"; }).join("") + "</div></div>";
+    // 5) weekly self-test (resets every week)
+    var wk = a.week[w] || {};
+    h += '<div class="card ar"><h3 style="margin:0 0 4px">خامسًا: اختبر نفسك كل أسبوع</h3><div class="mut sm">في نهاية كل أسبوع لازم تعمل الآتي' + (a.start ? " · الأسبوع " + (w + 1) : "") + "</div>" +
+      G.weekly.map(function (t, i) { return gTick(!!wk[i], esc(t), "App.a2Weekly(" + i + ")"); }).join("") +
+      '<p style="margin:12px 0 0">' + esc(G.exam.note) + '</p><div class="gres"><b dir="ltr">' + esc(G.exam.name) + '</b><span class="tg">مصدر مهم جدًا للامتحان</span><div>' + esc(G.exam.d) + '</div><button class="btn alt" onclick="App.a2Open(-1)"><i data-ic=external-link></i>' + esc(G.exam.btn) + "</button></div></div>";
+    // 6) can-do
+    h += '<div class="card ar"><h3 style="margin:0 0 4px">سادسًا: إزاي تعرف إنك خلصت A2 فعلًا؟</h3><div class="mut sm">بنهاية الثلاث شهور المفروض تكون قادر على:</div><ul style="margin:8px 0 0;padding-inline-start:20px">' + G.canDo.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div>";
+    // 90-day challenge
+    var nc = Object.keys(a.ch).length;
+    h += '<div class="card ar"><h3 style="margin:0">تحدي الـ 90 يوم</h3><div class="mut sm">متابعة التزامك · <bdi>' + nc + "/" + G.challenge.length + "</bdi></div>" + bar(nc * 100 / G.challenge.length) +
+      G.challenge.map(function (t, i) { return gTick(!!a.ch[i], esc(t), "App.a2Tick('ch'," + i + ")"); }).join("") +
+      '<button class="btn alt" onclick="App.a2Reset()"><i data-ic=refresh-cw></i>إعادة ضبط المتابعة</button></div>';
+    h += '<div class="card ar gtip">' + G.advice.map(function (p) { return "<p style=\"margin:0 0 8px\">" + esc(p) + "</p>"; }).join("") + "</div>";
+    var y = V().scrollTop; set(h); if (mi === "keep") V().scrollTop = y;
+  }
+  function a2Redraw() { var y = V().scrollTop; guideA2(); V().scrollTop = y; }
+  function a2Tick(kind, k) { var a = a2S(); if (a[kind][k]) delete a[kind][k]; else { a[kind][k] = T; xp(5); } save(); a2Redraw(); }
+  function a2Daily(i) {
+    var a = a2S(), d = a.daily[T] = a.daily[T] || {};
+    if (d[i]) delete d[i]; else { d[i] = 1; xp(5); if (Object.keys(d).length === GUIDE_A2.daily.length) toast("خلصت ساعتين النهارده — برافو"); }
+    Object.keys(a.daily).forEach(function (x) { if (L.daysBetween(x, T) > 120) delete a.daily[x]; });
+    save(); a2Redraw();
+  }
+  function a2Weekly(i) { var a = a2S(), w = a2Week(), d = a.week[w] = a.week[w] || {}; if (d[i]) delete d[i]; else { d[i] = 1; xp(5); } save(); a2Redraw(); }
+  function a2Start() { var a = a2S(); a.start = T; a2Month = 0; save(); toast("يلا بينا — الشهر الأول بدأ"); guideA2(); }
+  function a2Reset() { if (!confirm("تمسح متابعة تحدي الـ 90 يوم؟")) return; a2S().ch = {}; save(); a2Redraw(); }
+  // learning sites open inside the app (older app versions without the viewer: the browser)
+  function a2Open(i) {
+    var r = i < 0 ? { url: GUIDE_A2.exam.url, name: GUIDE_A2.exam.name } : GUIDE_A2.resources[i];
+    if (M && M.openInApp) M.openInApp(r.url, r.name); else if (M) M.openUrl(r.url); else open(r.url);
+  }
   function gStart() { var g = gState(); g.start = T; g.weeks = {}; g.daily = {}; gMonth = 0; save(); toast("يلا بينا — الأسبوع الأول بدأ"); guide(); }
   function gWeekToggle(k) { var g = gState(); if (g.weeks[k]) delete g.weeks[k]; else { g.weeks[k] = T; xp(10); } save(); guide(); }
   function gDaily(i) {
@@ -651,6 +726,8 @@ var App = (function () {
   }
 
   return {
+    gPlan: function (p) { gPlan = p; guide(); }, a2Month: function (i) { a2Month = i; a2Redraw(); }, a2Tick: a2Tick, a2Daily: a2Daily, a2Weekly: a2Weekly,
+    a2Start: a2Start, a2Reset: a2Reset, a2Open: a2Open,
     gTopic: gTopicOpen, gTopicDone: gTopicDone,
     guide: guide, gStart: gStart, gWeekToggle: gWeekToggle, gDaily: gDaily,
     init: init, go: go, back: back, lesson: lesson, next: nextStep, write: write, freeWrite: freeWrite,
