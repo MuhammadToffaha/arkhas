@@ -29,7 +29,7 @@ i[data-ic]{display:inline-flex;font-style:normal;vertical-align:-3px;margin-inli
 .mbig{display:flex;justify-content:center;margin-bottom:4px}
 .mbig .mascot{width:104px;height:100px;animation:none}
 .mbig.hop .mascot{animation:hop .6s var(--ease) 2}
-.mbig.sad .mascot{transform:rotate(-10deg);filter:saturate(.6)}
+.mbig.sad .mascot{transform:rotate(-10deg)}
 @keyframes hop{50%{transform:translateY(-14px) rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.mascot,.mbig.hop .mascot{animation:none}}
 .pill{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border:1px solid rgba(255,255,255,.18);border-radius:8px;font:500 14px var(--mono);font-variant-numeric:tabular-nums;color:#fff;background:rgba(255,255,255,.06)}
@@ -54,7 +54,7 @@ h2{font-weight:600;font-size:20px}
 .btn:active,.opt:active,.chip:active,.day:active{transform:scale(.98)}
 .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.alt i[data-ic]{color:var(--mut)}
 .btn.ok{background:var(--ok);color:#fff}.btn.gold{background:var(--brand);color:var(--on-brand)}
-.btn:disabled{opacity:.4}
+.btn:disabled{background:var(--bg2);color:var(--mut)}
 .opt .en{opacity:.8}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
 /* today's card is a page of Kästchen paper */
@@ -149,7 +149,7 @@ table.g{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;marg
 .stop i[data-ic]{margin:0}.stop .ic{width:24px;height:24px}
 .stop.done{background:var(--ok);color:#fff}
 .stop.cur{background:var(--brand);color:#fff;box-shadow:0 0 0 4px var(--brand2)}
-.stop.lock{color:var(--ink3);opacity:.75}
+.stop.lock{color:var(--ink3);background:#eef0f4}
 .stop.ex:not(.done):not(.cur){border-color:var(--de-gold)}
 .stop:active{transform:scale(.95)}
 .stn .lb{position:absolute;top:4px;left:64px;width:max-content;max-width:150px;display:flex;flex-direction:column;line-height:1.3}
@@ -168,7 +168,14 @@ table.g{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;marg
 .ic.emo{width:20px;height:20px;object-fit:contain;vertical-align:-4px}
 .btn > .ic,.mut > .ic{margin-inline-end:8px}
 #tabs button b .ic.emo{width:22px;height:22px}
-#tabs button:not(.on) .ic.emo{filter:grayscale(.5);opacity:.7}
+/* full-colour tabs, each on its own pastel bubble */
+#tabs button b{background:var(--tb)}
+#tabs button:nth-child(1){--tb:#ffe9d6}#tabs button:nth-child(2){--tb:#dff0ff}#tabs button:nth-child(3){--tb:#efe3ff}
+#tabs button:nth-child(4){--tb:#dcf7e8}#tabs button:nth-child(5){--tb:#fff4c2}#tabs button:nth-child(6){--tb:#ffe1ea}
+#tabs button.on b{background:var(--tb);box-shadow:inset 0 0 0 2px var(--brand);transform:scale(1.08)}
+#tabs button b{transition:transform .15s var(--ease)}
+@media (prefers-color-scheme:dark){#tabs button b{background:rgba(255,255,255,.08)}}
+.stop:not(.done):not(.cur):not(.lock):not(.fcs){background:#fff;border-color:var(--de-gold)}
 .pill .ic.emo{width:16px;height:16px}
 .stop .ic.emo{width:28px;height:28px}
 .mbig .ic.emo,.flash .big .ic.emo{width:32px;height:32px}
