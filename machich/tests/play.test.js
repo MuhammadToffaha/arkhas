@@ -53,7 +53,41 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   await p.click("text=Lektion abschließen");
   ok((await txt()).includes("geschafft"), "lesson finished");
   const st = await p.evaluate(() => App._state());
-  ok(st.done[0] && st.cur === 1 && st.my.length === 1 && st.st.xp > 100 && Object.keys(st.cards).length === 12, "state after lesson: " + JSON.stringify({ done: st.done, cur: st.cur, xp: st.st.xp, cards: Object.keys(st.cards).length }));
+  ok(st.done[0] && st.cur === 0 && st.my.length === 1 && st.st.xp > 100 && Object.keys(st.cards).length === 12, "state after lesson: " + JSON.stringify({ done: st.done, cur: st.cur, xp: st.st.xp, cards: Object.keys(st.cards).length }));
+
+  // day test → journey: 6 questions, all right = 3 stars and the train moves on to Bremen
+  ok((await txt()).includes("Tagestest"), "day test offered after the lesson");
+  await p.click("text=Test starten");
+  for (let k = 0; k < 10; k++) {
+    const it = await p.evaluate(() => App._item());
+    if (!it) break;
+    if (it.k === "mc") await p.click(`.opt >> nth=${it.a}`);
+    if (it.k === "gap") { await p.fill("#gap", it.a[0]); await p.click("text=Prüfen"); }
+    if (it.k === "order") { for (let j = 0; j < it.w.length; j++) await p.click(`#c${j}`); await p.click("text=Prüfen"); }
+    ok(await p.$(".fb.ok"), `test ${k + 1} (${it.k}) right answer accepted`);
+    await p.click("#fb .btn");
+  }
+  ok((await txt()).includes("6 / 6") && (await p.$$(".flash .st.on")).length === 3, "test 6/6 = 3 stars");
+  ok((await txt()).includes("Weiter nach Bremen"), "next station offered");
+  const st2 = await p.evaluate(() => App._state());
+  ok(st2.cur === 1 && st2.tests[0] === 3, "test passed moves the train: " + JSON.stringify({ cur: st2.cur, tests: st2.tests }));
+  await p.click("text=Zur Reisekarte");
+  ok((await p.$$(".stop.done")).length === 1 && (await p.textContent(".stop.cur + .lb")).includes("Bremen"), "journey map: Hamburg done, Bremen current");
+  ok((await p.$$(".stop.lock")).length === 28, "stations after Bremen are locked");
+  await p.click(".stop.lock >> nth=0");
+  ok((await p.textContent("#toast")).includes("Test"), "locked station explains why");
+  // a failed test keeps the stars and does not move the train
+  await p.evaluate(() => App.test(0));
+  for (let k = 0; k < 10; k++) {
+    const it = await p.evaluate(() => App._item());
+    if (!it) break;
+    if (it.k === "mc") await p.click(`.opt >> nth=${(it.a + 1) % it.o.length}`);
+    if (it.k === "gap") { await p.fill("#gap", "falsch"); await p.click("text=Prüfen"); }
+    if (it.k === "order") { for (let j = it.w.length - 1; j >= 0; j--) await p.click(`#c${j}`); await p.click("text=Prüfen"); }
+    await p.click("#fb .btn");
+  }
+  const st3 = await p.evaluate(() => App._state());
+  ok(st3.cur === 1 && st3.tests[0] === 3 && (await txt()).includes("Noch nicht"), "failed retry keeps 3 stars and position")
 
   // flashcards (make cards due)
   await p.evaluate(() => { const S = App._state(); Object.keys(S.cards).forEach(k => S.cards[k].due = "2000-01-01"); });

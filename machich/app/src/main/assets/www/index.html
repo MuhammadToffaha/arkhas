@@ -128,6 +128,31 @@ table.g{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;marg
 .gchips button.on{background:var(--okbg);border-color:transparent;color:var(--ok)}
 .gchips button i[data-ic]{margin:0 4px 0 0}
 .gtip{border-inline-start:4px solid var(--de-gold)}
+/* journey map */
+.journey{position:relative;margin:8px 0 24px}
+.journey>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rail{fill:none;stroke:var(--line);stroke-width:6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.rail.on{stroke:var(--de-gold)}
+.stn{position:absolute;left:var(--x);height:96px;transform:translateX(-28px)}
+.stop{position:relative;z-index:1;width:56px;height:56px;border-radius:50%;border:3px solid var(--card);background:var(--bg2);color:var(--ink);font:600 18px var(--mono);display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 0 var(--line)}
+.stop i[data-ic]{margin:0}.stop .ic{width:24px;height:24px}
+.stop.done{background:var(--ok);color:#fff}
+.stop.cur{background:var(--brand);color:#fff;box-shadow:0 0 0 4px var(--brand2)}
+.stop.lock{color:var(--ink3);opacity:.75}
+.stop.ex:not(.done):not(.cur){border-color:var(--de-gold)}
+.stop:active{transform:scale(.95)}
+.stn .lb{position:absolute;top:4px;left:64px;width:max-content;max-width:150px;display:flex;flex-direction:column;line-height:1.3}
+.stn .lb.l{left:auto;right:64px;text-align:right;align-items:flex-end}
+.stn .lb b{font-size:15px}.stn .lb span{font-size:12px;color:var(--mut)}
+.stn .lb .tt{font-weight:600;color:var(--brand)}
+.stars{display:inline-flex;gap:1px}.stars .st{font-style:normal;color:var(--line);font-size:14px;margin:0}.stars .st.on{color:var(--de-gold)}
+.flash .stars .st{font-size:28px}
+.ride .rt{display:flex;align-items:center;gap:8px;font-weight:600}
+.ride .line{flex:1;position:relative;height:4px;border-radius:2px;background:var(--de-gold)}
+.ride .train{position:absolute;top:-14px;left:0;width:32px;height:32px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;animation:ride 1.6s var(--ease) .3s forwards}
+.ride .train i[data-ic]{margin:0}
+@keyframes ride{to{left:calc(100% - 32px)}}
+@media (prefers-reduced-motion:reduce){.ride .train{animation:none;left:calc(100% - 32px)}}
 .foot{text-align:center;color:var(--ink3);font-size:12px;margin:24px 0 8px}
 a{color:var(--brand)}
 .btn:focus-visible,.opt:focus-visible,.chip:focus-visible,#tabs button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
@@ -139,7 +164,7 @@ a{color:var(--brand)}
   <div id="view"></div>
   <nav id="tabs">
     <button data-t="home" onclick="App.go('home')"><b><i data-ic=house></i></b>Heute</button>
-    <button data-t="plan" onclick="App.go('plan')"><b><i data-ic=calendar></i></b>30 Tage</button>
+    <button data-t="plan" onclick="App.go('plan')"><b><i data-ic=map></i></b>Reise</button>
     <button data-t="review" onclick="App.go('review')"><b><i data-ic=repeat></i></b>Review</button>
     <button data-t="leben" onclick="App.go('leben')"><b><i data-ic=pencil></i></b>Mein Leben</button>
     <button data-t="exam" onclick="App.go('exam')"><b><i data-ic=trophy></i></b>Prüfung</button>

@@ -219,15 +219,81 @@ var App = (function () {
     save(); guide();
   }
 
+  // ---------- Journey: 30 stations through Germany, a short test closes every day ----------
+  var CITY = ["Hamburg", "Bremen", "Hannover", "Münster", "Dortmund", "Essen", "Düsseldorf", "Köln", "Bonn", "Koblenz", "Mainz", "Frankfurt", "Heidelberg", "Stuttgart", "Freiburg", "Konstanz", "Ulm", "Augsburg", "München", "Regensburg", "Nürnberg", "Würzburg", "Erfurt", "Weimar", "Leipzig", "Dresden", "Magdeburg", "Wittenberg", "Potsdam", "Berlin"];
+  function stars(d) { return (S.tests || {})[d] || 0; }
+  function testPassed(d) { return stars(d) > 0; }
+  function unlocked(i) { return i === 0 || i <= S.cur || testPassed(i - 1); }
+  function starRow(n) { var h = ""; for (var k = 0; k < 3; k++) h += '<i class="st' + (k < n ? " on" : "") + '">★</i>'; return '<span class="stars">' + h + "</span>"; }
+  function testItems(D) {
+    var a = autoDrills(D), mc = a.filter(function (x) { return x.k === "mc" && !x.hear; }), hear = a.filter(function (x) { return x.hear; }), gap = a.filter(function (x) { return x.k === "gap"; });
+    var out = mc.slice(0, 3).concat(hear.slice(0, 1), gap.slice(0, 1));
+    if (D.d && D.d.length) out.push(Object.assign({ gram: 1 }, pick(D.d, 1)[0]));
+    return shuffle(out);
+  }
+  function testIntro(d, first) {
+    sub = "done";
+    set('<div class="card flash"><div class="big"><i data-ic=party-popper></i>Tag ' + (d + 1) + ' geschafft!</div><div class="mut">' + (first ? "+50 XP · " : "") + "Station " + (d + 1) + " · " + esc(CITY[d]) + "</div>" + E("Day done — now the short test") + "</div>" +
+      '<div class="card"><h3>Tagestest · 6 Fragen</h3>' + E("Day test · 6 questions, about 3 minutes") + '<div class="mut" style="margin-top:8px">4 von 6 richtig = weiter nach <b>' + esc(CITY[Math.min(29, d + 1)]) + "</b>. Mehr richtig = mehr Sterne.</div>" + E("4 of 6 right = the train goes on. More right = more stars.") + "</div>" +
+      '<button class="btn gold" onclick="App.test(' + d + ')"><i data-ic=train-front></i>Test starten' + E("Start the test") + '</button><button class="btn alt" onclick="App.go(\'plan\')">Später' + E("Later") + "</button>");
+    speak("Super! Tag " + (d + 1) + " geschafft! Jetzt ein kleiner Test.");
+  }
+  function test(d) {
+    sub = "test"; stopTimer();
+    LS = { d: d, items: testItems(DAYS[d]), i: 0, right: 0, test: 1 };
+    drillDone = function (right) { LS.i++; xp(right ? 5 : 1); if (LS.i >= LS.items.length) { drillDone = null; return testResult(); } testPage(); };
+    testPage();
+  }
+  function testPage() {
+    var it = LS.items[LS.i];
+    set('<div class="steps">' + LS.items.map(function (x, k) { return "<i" + (k <= LS.i ? ' class="on"' : "") + "></i>"; }).join("") + '</div><div class="mut sm">Tagestest · Station ' + (LS.d + 1) + " · " + esc(CITY[LS.d]) + " · " + (LS.i + 1) + " / " + LS.items.length + "</div>" + drillHtml(it));
+    if (it.audio) setTimeout(function () { speak(it.audio); }, 250);
+  }
+  function testResult() {
+    var d = LS.d, r = LS.right, n = LS.items.length, st = r >= n ? 3 : r >= n - 1 ? 2 : r >= n - 2 ? 1 : 0;
+    S.tests = S.tests || {};
+    var before = stars(d);
+    if (st > before) { xp(20 * (st - before)); S.tests[d] = st; }
+    var moved = st > 0 && S.cur === d && d < 29;
+    if (moved) S.cur = d + 1;
+    save(); sub = "done";
+    var from = CITY[d], to = CITY[Math.min(29, d + 1)];
+    var h = '<div class="card flash"><div class="big">' + r + " / " + n + "</div>" + starRow(Math.max(st, before)) + '<div class="mut" style="margin-top:8px">' +
+      (st ? (d === 29 ? "Ziel erreicht: Berlin! Du hast die Reise geschafft." : "Bestanden! Der Zug fährt weiter.") : "Noch nicht ganz. 4 von 6 brauchst du.") + "</div>" +
+      E(st ? (d === 29 ? "You reached Berlin — journey complete!" : "Passed! The train moves on.") : "Not yet — you need 4 of 6.") + "</div>";
+    if (st && d < 29) h += '<div class="card ride"><div class="rt"><span>' + esc(from) + '</span><span class="line"><i class="train"><i data-ic=train-front></i></i></span><span>' + esc(to) + '</span></div><div class="mut sm" style="text-align:center;margin-top:8px">Nächster Halt: ' + esc(to) + " · Tag " + (d + 2) + "</div></div>";
+    if (st && d < 29) h += '<button class="btn gold" onclick="App.lesson(' + (d + 1) + ')"><i data-ic=train-front></i>Weiter nach ' + esc(to) + E("Continue to the next station") + "</button>";
+    if (st < 3) h += '<button class="btn alt" onclick="App.test(' + d + ')"><i data-ic=repeat></i>' + (st ? "Nochmal für mehr Sterne" : "Test wiederholen") + "</button>";
+    h += '<button class="btn alt" onclick="App.go(\'plan\')"><i data-ic=map></i>Zur Reisekarte' + E("Journey map") + "</button>";
+    set(h);
+    speak(st ? "Bestanden! Nächster Halt: " + to : "Noch einmal versuchen!");
+    LS = null;
+  }
+
   // ---------- Plan ----------
   function plan() {
-    var pd = plannedDay(), h = '<div class="card"><h2>30 Tage bis A2</h2>' + E("30 days to A2") + '<div class="mut">Day 1 = ' + esc(S.start) + ". One lesson a day (~30 min). <i data-ic=circle-check></i>done · current · dashed = exam days.</div></div><div class=\"days\">";
-    DAYS.forEach(function (D, i) {
-      h += '<button class="day' + (S.done[i] ? " done" : "") + (i === S.cur ? " cur" : "") + (D.lv === "Exam" ? " ex" : "") + '" onclick="App.lesson(' + i + ')">' + (S.done[i] ? "<i data-ic=circle-check></i>" : i + 1) + "<small>" + (i === pd ? "heute" : D.lv) + "</small></button>";
+    var passed = DAYS.filter(function (D, i) { return testPassed(i); }).length, allSt = DAYS.reduce(function (t, D, i) { return t + stars(i); }, 0);
+    var cur = Math.min(29, S.cur), h = '<div class="card"><h2>Deine Reise bis A2</h2>' + E("Your journey to A2 — 30 stations, Hamburg → Berlin") +
+      '<div class="row" style="margin-top:8px"><div><div class="big-n">' + passed + '<span class="mut" style="font-size:15px"> / 30</span></div><div class="mut sm">Stationen</div></div><div><div class="big-n">' + allSt + '<span class="mut" style="font-size:15px"> / 90</span></div><div class="mut sm">Sterne</div></div></div>' +
+      '<div class="mut sm" style="margin-top:8px">Jetzt in <b>' + esc(CITY[cur]) + "</b> · jeder Tag endet mit einem kurzen Test.</div>" + E("Each day ends with a short test; pass it and the train moves on.") + "</div>";
+    var rows = DAYS.map(function (D, i) {
+      var x = [50, 74, 82, 66, 40, 22, 18, 34][i % 8];
+      var done = testPassed(i), open = unlocked(i), isCur = i === cur, ex = D.lv === "Exam";
+      var cls = "stop" + (done ? " done" : "") + (isCur ? " cur" : "") + (!open ? " lock" : "") + (ex ? " ex" : "");
+      var icon = done ? ic("check") : !open ? ic("lock") : isCur ? ic("train-front") : ex ? ic("flag") : String(i + 1);
+      var tag = done ? starRow(stars(i)) : S.done[i] ? '<span class="tt">Test offen</span>' : isCur ? '<span class="tt">Nächster Halt</span>' : "";
+      return { x: x, html: '<div class="stn" style="--x:' + x + '%;top:' + (i * 96) + 'px"><button class="' + cls + '" onclick="App.stop(' + i + ')" aria-label="Tag ' + (i + 1) + '">' + icon + '</button><div class="lb' + (x > 55 ? " l" : "") + '"><b>' + esc(CITY[i]) + '</b><span>Tag ' + (i + 1) + " · " + esc(D.t) + "</span>" + tag + "</div></div>" };
     });
-    h += "</div>";
-    DAYS.forEach(function (D, i) { h += '<div class="card" onclick="App.lesson(' + i + ')"><div class="row"><div><b>' + (i + 1) + ". " + esc(D.t) + '</b>' + E(D.my.p.split(/[.:]/)[0]) + '<div class="mut sm">' + esc(D.g) + "</div></div><div style=\"flex:none\">" + (S.done[i] ? "<i data-ic=circle-check></i>" : "›") + "</div></div></div>"; });
+    var H = 96, pts = rows.map(function (r, i) { return r.x + "," + (i * H + 28); }).join(" ");
+    var donePts = rows.filter(function (r, i) { return i <= cur; }).map(function (r, i) { return r.x + "," + (i * H + 28); }).join(" ");
+    h += '<div class="journey" style="height:' + (rows.length * H) + 'px"><svg viewBox="0 0 100 ' + (rows.length * H) + '" preserveAspectRatio="none" aria-hidden="true"><polyline class="rail" points="' + pts + '"/><polyline class="rail on" points="' + donePts + '"/></svg>' + rows.map(function (r) { return r.html; }).join("") + "</div>";
     set(h);
+    var c = document.querySelector(".stop.cur"); if (c) setTimeout(function () { c.scrollIntoView({ block: "center" }); }, 50);
+  }
+  function stop(i) {
+    if (!unlocked(i)) { toast("Erst den Test von Tag " + i + " bestehen"); return; }
+    if (S.done[i] && !testPassed(i)) return testIntro(i, false);
+    lesson(i);
   }
 
   // ---------- Lesson: words → grammar → practice → speak → write ----------
@@ -450,8 +516,10 @@ var App = (function () {
     var first = !S.done[LS.d];
     S.done[LS.d] = T; S.steps[LS.d] = 0;
     if (first) xp(50);
-    if (S.cur === LS.d && LS.d < 29) S.cur = LS.d + 1;
     save();
+    var dd = LS.d;
+    if (!testPassed(dd)) { LS = null; sub = "done"; return testIntro(dd, first); }
+    if (S.cur === dd && dd < 29) { S.cur = dd + 1; save(); }
     set('<div class="card flash"><div class="big"><i data-ic=party-popper></i>Tag ' + (LS.d + 1) + " geschafft!</div><div class=\"mut\">" + (first ? "+50 XP · " : "") + "<i data-ic=flame></i>" + L.liveStreak(S.st, T) + " Tage Streak</div><div style=\"margin-top:10px\">„Mach ich!“ — und du hast es gemacht.</div>" + E("“I'll do it!” — and you did it.") + "</div>" +
       '<button class="btn" onclick="App.go(\'home\')"><i data-ic=house></i>Zurück</button>' + (L.dueKeys(S.cards, T).length ? '<button class="btn alt" onclick="App.flash()"><i data-ic=repeat></i>Noch schnell wiederholen</button>' : ""));
     speak("Super! Tag " + (LS.d + 1) + " geschafft!");
@@ -726,6 +794,7 @@ var App = (function () {
   }
 
   return {
+    test: test, stop: stop,
     gPlan: function (p) { gPlan = p; guide(); }, a2Month: function (i) { a2Month = i; a2Redraw(); }, a2Tick: a2Tick, a2Daily: a2Daily, a2Weekly: a2Weekly,
     a2Start: a2Start, a2Reset: a2Reset, a2Open: a2Open,
     gTopic: gTopicOpen, gTopicDone: gTopicDone,
