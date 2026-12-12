@@ -231,9 +231,10 @@ var App = (function () {
     if (D.d && D.d.length) out.push(Object.assign({ gram: 1 }, pick(D.d, 1)[0]));
     return shuffle(out);
   }
+  function mascot(mood) { var m = document.querySelector("#top .mascot"); return m ? '<div class="mbig ' + mood + '">' + m.outerHTML + "</div>" : ""; }
   function testIntro(d, first) {
     sub = "done";
-    set('<div class="card flash"><div class="big"><i data-ic=party-popper></i>Tag ' + (d + 1) + ' geschafft!</div><div class="mut">' + (first ? "+50 XP · " : "") + "Station " + (d + 1) + " · " + esc(CITY[d]) + "</div>" + E("Day done — now the short test") + "</div>" +
+    set('<div class="card flash">' + mascot("hop") + '<div class="big"><i data-ic=party-popper></i>Tag ' + (d + 1) + ' geschafft!</div><div class="mut">' + (first ? "+50 XP · " : "") + "Station " + (d + 1) + " · " + esc(CITY[d]) + "</div>" + E("Day done — now the short test") + "</div>" +
       '<div class="card"><h3>Tagestest · 6 Fragen</h3>' + E("Day test · 6 questions, about 3 minutes") + '<div class="mut" style="margin-top:8px">4 von 6 richtig = weiter nach <b>' + esc(CITY[Math.min(29, d + 1)]) + "</b>. Mehr richtig = mehr Sterne.</div>" + E("4 of 6 right = the train goes on. More right = more stars.") + "</div>" +
       '<button class="btn gold" onclick="App.test(' + d + ')"><i data-ic=train-front></i>Test starten' + E("Start the test") + '</button><button class="btn alt" onclick="App.go(\'plan\')">Später' + E("Later") + "</button>");
     speak("Super! Tag " + (d + 1) + " geschafft! Jetzt ein kleiner Test.");
@@ -258,7 +259,7 @@ var App = (function () {
     if (moved) S.cur = d + 1;
     save(); sub = "done";
     var from = CITY[d], to = CITY[Math.min(29, d + 1)];
-    var h = '<div class="card flash"><div class="big">' + r + " / " + n + "</div>" + starRow(Math.max(st, before)) + '<div class="mut" style="margin-top:8px">' +
+    var h = '<div class="card flash">' + mascot(st ? "hop" : "sad") + '<div class="big">' + r + " / " + n + "</div>" + starRow(Math.max(st, before)) + '<div class="mut" style="margin-top:8px">' +
       (st ? (d === 29 ? "Ziel erreicht: Berlin! Du hast die Reise geschafft." : "Bestanden! Der Zug fährt weiter.") : "Noch nicht ganz. 4 von 6 brauchst du.") + "</div>" +
       E(st ? (d === 29 ? "You reached Berlin — journey complete!" : "Passed! The train moves on.") : "Not yet — you need 4 of 6.") + "</div>";
     if (st && d < 29) h += '<div class="card ride"><div class="rt"><span>' + esc(from) + '</span><span class="line"><i class="train"><i data-ic=train-front></i></i></span><span>' + esc(to) + '</span></div><div class="mut sm" style="text-align:center;margin-top:8px">Nächster Halt: ' + esc(to) + " · Tag " + (d + 2) + "</div></div>";
