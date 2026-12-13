@@ -189,7 +189,7 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
 
   // Prüfungszentrum: dashboard, training per skill, writing report, Wordle, Redemittel
   await p.evaluate(() => App.go("exam"));
-  ok((await txt()).includes("Goethe-Zertifikat A2") && (await txt()).includes("Training nach Prüfungsteil") && (await txt()).includes("Lernkalender"), "exam cockpit shows goal, skills, calendar");
+  ok((await txt()).includes("Goethe-Zertifikat A2") && (await txt()).includes("Wähle eine Fertigkeit") && (await txt()).includes("Lernkalender"), "exam cockpit shows goal, skills, calendar");
   for (const k of ["l", "h"]) {
     await p.evaluate((k) => App.train(k), k);
     await p.click('.opt[data-k="0"] >> nth=0'); await p.click("#trend .btn");
@@ -233,6 +233,18 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   await p.evaluate(() => App.podcast()); await p.click(".zpart >> nth=0");
   for (let k = 0; k < 3; k++) await p.click(`.opt[data-k="${k}"] >> nth=0`);
   await p.click("#pcend .btn"); ok((await txt()).includes("/ 3 richtig"), "Hörcast episode quiz");
+
+  // Zertifly-style dashboard: journey stage, word sheet → test, level picker, helper
+  await p.evaluate(() => App.go("home"));
+  ok((await txt()).includes("Meine Prüfungsreise") && (await txt()).includes("Muhammad!"), "dashboard journey card");
+  await p.evaluate(() => App.stageGo(0, "v")); await p.click(".tcard"); await p.click("text=Test starten");
+  ok((await txt()).includes("Wort-Quiz"), "stage words → test");
+  await p.evaluate(() => App.lvPick()); await p.click("text=telc B1");
+  ok(await p.evaluate(() => App._state().org === "telc" && App._state().lvl === "B1"), "level picker sets telc B1");
+  await p.evaluate(() => App.pickLv("A2", "goethe"));
+  await p.evaluate(() => App.help()); await p.fill("#hw", "Beruf"); await p.click("#mbox .row .btn");
+  ok((await p.textContent("#hout")).includes("job"), "helper looks up a word");
+  await p.evaluate(() => App.closeModal());
   ok(errors.length === 0, "no JS errors: " + errors.join(" | "));
   await b.close();
   console.log(failed ? `❌ ${failed} failed` : "✅ robot finished everything");

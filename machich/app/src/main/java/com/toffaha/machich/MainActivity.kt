@@ -48,7 +48,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         instance = this
         val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
-        val bars = BarsBg(0, if (dark) 0xFF171717.toInt() else 0xFF1E3A8A.toInt(), if (dark) 0xFF0D0D0D.toInt() else 0xFFF3F4F6.toInt())
+        val bars = BarsBg(0, if (dark) 0xFF0D0D0D.toInt() else 0xFFF2F2F2.toInt(), if (dark) 0xFF0D0D0D.toInt() else 0xFFF2F2F2.toInt())
         val root = FrameLayout(this).apply { background = bars }
         web = WebView(this).apply {
             settings.javaScriptEnabled = true
@@ -74,7 +74,7 @@ class MainActivity : AppCompatActivity() {
             bars.set(top = b.top)
             v.setPadding(b.left, b.top, b.right, b.bottom); WindowInsetsCompat.CONSUMED
         }
-        androidx.core.view.WindowCompat.getInsetsController(window, root).apply { isAppearanceLightStatusBars = false; isAppearanceLightNavigationBars = !dark }
+        androidx.core.view.WindowCompat.getInsetsController(window, root).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
         web.loadUrl("file:///android_asset/www/index.html")
 
         tts = TextToSpeech(this) { st ->
@@ -107,7 +107,7 @@ class MainActivity : AppCompatActivity() {
         val target = Uri.parse(url); if (target.scheme != "https") return@runOnUiThread
         viewer?.let { it.loadUrl(url); return@runOnUiThread }
         val dp = resources.displayMetrics.density
-        val ink = Color.parseColor("#1E3A8A")
+        val ink = Color.parseColor("#023A8C")
         val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setBackgroundColor(Color.WHITE); isClickable = true }
         val bar = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
