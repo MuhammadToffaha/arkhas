@@ -790,10 +790,11 @@ var App = (function () {
   // ---------- Prüfung ----------
   var EX = null, CUR = null;
   function mocksHtml() {
-    var LVINFO = { A1: "Hören 20′ · Lesen 25′ · Schreiben 20′ · Sprechen 15′ · Bestanden = 60 / 100", A2: "Lesen 30′ · Hören 30′ · Schreiben 30′ · Sprechen 15′ · Bestanden = 60 / 100", B1: "Lesen 65′ · Hören 40′ · Schreiben 60′ · Sprechen 15′ · jedes Modul einzeln ≥ 60 %" };
-    var h = '<h3 class="zh">' + ic("trophy") + "Modelltests " + lvl() + '</h3><div class="mut sm" style="margin:0 4px 8px">' + LVINFO[lvl()] + E("Timed simulations in the real Goethe format. English after you hand in.") + "</div>";
+    var LVINFO = { A1: "Hören 20′ · Lesen 25′ · Schreiben 20′ · Sprechen 15′ · Bestanden = 60 / 100", A2: "Lesen 30′ · Hören 30′ · Schreiben 30′ · Sprechen 15′ · Bestanden = 60 / 100", B1: "Lesen 65′ · Hören 40′ · Schreiben 60′ · Sprechen 15′ · jedes Modul einzeln ≥ 60 %",
+      telc: "Leseverstehen + Sprachbausteine 90′ · Hören 30′ · Schreiben 30′ · Sprechen 15′ · Bestanden = 60 %", dtz: "Hören 25′ · Lesen 45′ · Schreiben 30′ · Sprechen 16′ · Ergebnis A2 oder B1" };
+    var h = '<h3 class="zh">' + ic("trophy") + "Modelltests " + (org() === "goethe" ? lvl() : ORGS[org()][0]) + '</h3><div class="mut sm" style="margin:0 4px 8px">' + LVINFO[org() === "goethe" ? lvl() : org()] + E("Timed simulations in the real Goethe format. English after you hand in.") + "</div>";
     [lvl()].forEach(function (lv) {
-      MOCK_LIST.filter(function (M) { return M.lv === lv; }).forEach(function (M) {
+      curMocks().forEach(function (M) {
         var rs = S.exam.filter(function (e) { return (e.id || "a2-1") === M.id && e.total != null; }), best = rs.length ? Math.max.apply(null, rs.map(function (e) { return e.total; })) : null;
         h += '<div class="card"><div class="row"><b>' + esc(M.name) + '</b><span class="tag" style="flex:none">' + (best == null ? "neu" : (best >= 60 ? "<i data-ic=circle-check></i>" : "<i data-ic=triangle-alert></i>") + best + "/100") + '</span></div><button class="btn gold" onclick="App.examStart(\'' + M.id + '\',\'all\')"><i data-ic=rocket></i>Komplett starten</button><div class="row">' +
           M.order.map(function (m) { return '<button class="btn alt" style="padding:10px 0;font-size:18px" onclick="App.examStart(\'' + M.id + "','" + m + '\')">' + { lesen: "<i data-ic=book-open></i>", hoeren: "<i data-ic=headphones></i>", schreiben: "<i data-ic=pencil></i>", sprechen: "<i data-ic=speech></i>" }[m] + "</button>"; }).join("") + "</div></div>";
@@ -832,13 +833,13 @@ var App = (function () {
     if (!P) return modEnd();
     if (m === "lesen") {
       h = exHead("Lesen · " + P.teil) + '<div class="card"><div class="mut sm">' + esc(P.info) + '</div><div class="entry" onclick="App.tapWord(event)" style="margin-top:8px">' + esc(P.text || P.ads.join("\n\n")) + "</div></div>";
-      P.q.forEach(function (x, k) { h += '<div class="card"><b>' + (k + 1) + ". " + esc(x.q) + "</b>" + x.o.map(function (o, j) { return '<button class="opt" data-k="' + k + '" data-j="' + j + '" onclick="App.exPick(this)">' + String.fromCharCode(97 + j) + ") " + esc(o) + "</button>"; }).join("") + "</div>"; });
+      P.q.forEach(function (x, k) { h += '<div class="card"><b>' + (k + 1) + ". " + esc(x.q) + "</b>" + optList(x.o, k, "App.exPick(this)", 1) + "</div>"; });
       h += '<button class="btn" onclick="App.exSubmit()">Abgeben</button>';
     } else if (m === "hoeren") {
       h = exHead("Hören · " + P.teil) + '<div class="card mut sm">' + esc(P.info) + (P.once ? " Each audio: only ONCE." : " Each audio: max. 2×.") + "</div>";
       P.items.forEach(function (x, k) {
         var id = EX.t + "_" + k, n = EX.plays[id] || 0;
-        h += '<div class="card"><button class="btn alt" id="pl' + k + '" ' + (n >= (P.once ? 1 : 2) ? "disabled" : "") + ' onclick="App.exPlay(' + k + ')"><i data-ic=play></i>Abspielen (' + n + "/" + (P.once ? 1 : 2) + ")</button><b>" + (k + 1) + ". " + esc(x.q) + "</b>" + x.o.map(function (o, j) { return '<button class="opt" data-k="' + k + '" data-j="' + j + '" onclick="App.exPick(this)">' + esc(o) + "</button>"; }).join("") + "</div>";
+        h += '<div class="card"><button class="btn alt" id="pl' + k + '" ' + (n >= (P.once ? 1 : 2) ? "disabled" : "") + ' onclick="App.exPlay(' + k + ')"><i data-ic=play></i>Abspielen (' + n + "/" + (P.once ? 1 : 2) + ")</button><b>" + (k + 1) + ". " + esc(x.q) + "</b>" + optList(x.o, k, "App.exPick(this)", 0) + "</div>";
       });
       h += '<button class="btn" onclick="App.exSubmit()">Abgeben</button>';
     } else if (m === "schreiben") {
@@ -869,7 +870,7 @@ var App = (function () {
     EX.right += right; EX.n += qs.length;
     var en = m === "lesen" ? EXAM_EN.lesen[EX.t] : null, hen = m === "hoeren" ? EXAM_EN.hoeren[EX.t] : null;
     qs.forEach(function (x, k) {
-      var card = document.querySelector('.opt[data-k="' + k + '"]').parentNode;
+      var card = document.querySelector('.opt[data-k="' + k + '"]').closest(".card");
       var t = en ? en.q[k] : hen ? hen[k] : "";
       if (m === "hoeren") card.insertAdjacentHTML("beforeend", '<div class="note sm"><b><i data-ic=scroll-text></i>Transkript:</b> ' + esc(x.say) + E(t) + "</div>");
       else card.querySelector("b").insertAdjacentHTML("afterend", E(t));
@@ -931,7 +932,16 @@ var App = (function () {
   var SKK = ["l", "h", "s", "sp"], TRT = null, TR = null, WQ = null, QD = null, WI = "", WDICT = null;
   function trS() { S.trl = S.trl || {}; if (S.tr && !S.trl.A2) { S.trl.A2 = S.tr; delete S.tr; } var L0 = lvl(); S.trl[L0] = S.trl[L0] || { l: [0, 0], h: [0, 0], s: [0, 0], sp: [0, 0] }; S.daily = S.daily || {}; return S.trl[L0]; }
   function lvl() { return S.lvl || "A2"; }
-  function lvExams() { var p = lvl().toLowerCase() + "-"; return S.exam.filter(function (e) { return (e.id || "a2-1").indexOf(p) === 0; }); }
+  var ORGS = { goethe: ["Goethe", "Goethe-Zertifikat"], telc: ["telc", "telc Deutsch"], dtz: ["DTZ", "Deutsch-Test für Zuwanderer"] };
+  function orgsFor(L0) { return L0 === "A1" ? ["goethe"] : L0 === "A2" ? ["goethe", "dtz"] : ["goethe", "telc", "dtz"]; }
+  function org() { var o = S.org || "goethe"; return orgsFor(lvl()).indexOf(o) >= 0 ? o : "goethe"; }
+  function setOrg(v) { S.org = v; save(); exam(); }
+  function curMocks() { return MOCK_LIST.filter(function (M) { var o = M.org || "goethe"; return o === org() && (M.lv === lvl() || o === "dtz"); }); }
+  function orgSeg() {
+    var os = orgsFor(lvl()); if (os.length < 2) return "";
+    return '<div class="zchips">' + os.map(function (o) { return '<button class="' + (o === org() ? "on" : "") + '" onclick="App.setOrg(\'' + o + '\')">' + ORGS[o][0] + (o === "dtz" ? " A2–B1" : " " + lvl()) + "</button>"; }).join("") + "</div>";
+  }
+  function lvExams() { var ids = curMocks().map(function (M) { return M.id; }); return S.exam.filter(function (e) { return ids.indexOf(e.id || "a2-1") >= 0; }); }
   function lvDays() { var L0 = lvl(), out = []; DAYS.forEach(function (D, i) { if (String(D.lv).indexOf(L0) === 0) out.push(i); }); return out; }
   function setLvl(v) { S.lvl = v; save(); if (sub === "lernen" || tab === "lernen") lernen(); else if (tab === "profil") profil(); else exam(); }
   function lvlSeg() {
@@ -962,10 +972,10 @@ var App = (function () {
     stopTimer(); trS();
     var c = chance(), exd = pref("examDate", ""), left = exd ? L.daysBetween(T, exd) : null, d = dly();
     var h = '<div class="zhero"><div class="zring" style="--p:' + (c || 0) + '"><b>' + (c == null ? "–" : c + "%") + '</b><span>Chance</span></div>' +
-      '<div class="zinfo"><div class="zlab">Dein Ziel</div><div class="zgoal">' + { A1: "Goethe A1 · Start Deutsch 1", A2: "Goethe-Zertifikat A2", B1: "Goethe-Zertifikat B1" }[lvl()] + "</div>" +
+      '<div class="zinfo"><div class="zlab">Dein Ziel</div><div class="zgoal">' + (org() === "goethe" ? { A1: "Goethe A1 · Start Deutsch 1", A2: "Goethe-Zertifikat A2", B1: "Goethe-Zertifikat B1" }[lvl()] : org() === "telc" ? "telc Deutsch B1" : "DTZ · Deutsch-Test für Zuwanderer") + "</div>" +
       (left != null ? '<div class="zcount"><b>' + Math.max(0, left) + "</b> " + (left === 1 ? "Tag" : "Tage") + " bis zur Prüfung</div>" : '<div class="zcount">Noch kein Prüfungsdatum</div>') +
       '<label class="zdate">' + ic("calendar") + "<span>" + (exd ? "Datum ändern" : "Prüfungsdatum setzen") + '</span><input type="date" value="' + esc(exd) + '" onchange="App.examDate(this.value);App.go(\'exam\')"></label></div></div>';
-    h = lvlSeg() + h;
+    h = lvlSeg() + orgSeg() + h;
     h += '<div class="mut sm" style="margin:4px 4px 0">' + (c == null ? "Mach ein Training oder einen Modelltest, dann schätzt die App deine Bestehenschance." : "Geschätzt aus Training, Modelltests und deiner Reise. Ab 60 % bestehst du.") + E(c == null ? "Do one practice set or mock test to get your chance of passing." : "Estimated from practice, mock tests and your journey. 60% = pass.") + "</div>";
     h += '<h3 class="zh">Täglich</h3><div class="zdaily">' + [["qotd", "lightbulb", "Frage des Tages"], ["wquiz", "brain", "Wort-Quiz"], ["wordle", "target", "Wordle"]].map(function (a) {
       return '<button class="zd' + (d[a[0]] ? " done" : "") + '" onclick="App.' + a[0] + '()">' + ic(d[a[0]] ? "circle-check" : a[1]) + "<b>" + a[2] + "</b><span>" + (d[a[0]] ? "erledigt" : "heute neu") + "</span></button>";
@@ -1089,7 +1099,7 @@ var App = (function () {
   function toks(s) { return (L.norm(s).match(/[a-zäöüß0-9]+/g) || []).filter(function (w) { return w.length >= 4 || /^\d+$/.test(w); }).map(function (w) { return w.slice(0, 5); }); }
   function evidence(sents, x) {
     var opt = String(x.o[x.a]).trim();
-    if (/^[a-jA-J]$/.test(opt)) { for (var k = 0; k < sents.length; k++) if (sents[k].trim().indexOf(opt.toUpperCase() + ")") === 0) return k; }
+    if (/^[a-oA-O]$/.test(opt)) { for (var k = 0; k < sents.length; k++) if (sents[k].trim().toLowerCase().indexOf(opt.toLowerCase() + ")") === 0) return k; }
     if (/^(x|0)$/i.test(opt)) return -1;
     var want = toks(x.q + " " + opt), best = -1, bs = 0;
     sents.forEach(function (s, i) { var have = toks(s), sc = 0; want.forEach(function (w) { if (have.indexOf(w) >= 0) sc++; }); if (sc > bs) { bs = sc; best = i; } });
@@ -1097,16 +1107,21 @@ var App = (function () {
   }
   function pick1(list) { return list[Math.floor(Math.random() * list.length)]; }
   function trHead(k, t) { return '<div class="zlab2 zk-' + k + '">' + ic(SKN[k][1]) + "Training " + SKN[k][0] + " · " + esc(t) + "</div>"; }
-  function optsHtml(x, k) { return x.o.map(function (o, j) { return '<button class="opt" data-k="' + k + '" data-j="' + j + '" onclick="App.trPick(this)">' + String.fromCharCode(97 + j) + ") " + esc(o) + "</button>"; }).join(""); }
+  function optsHtml(x, k) { return optList(x.o, k, "App.trPick(this)", 1); }
+  function optList(o, k, fn, letters) {
+    var short = o.every(function (v) { return String(v).length <= 2; });
+    var b = o.map(function (v, j) { return '<button class="opt" data-k="' + k + '" data-j="' + j + '" onclick="' + fn + '">' + (letters && !short ? String.fromCharCode(97 + j) + ") " : "") + esc(v) + "</button>"; }).join("");
+    return short ? '<div class="og">' + b + "</div>" : b;
+  }
   var SKEY = { l: "lesen", h: "hoeren", s: "schreiben", sp: "sprechen" };
   function trainMenu(k) {
     sub = "tr"; trS();
-    var M0 = MOCK_LIST.filter(function (M) { return M.lv === lvl(); })[0], parts = M0.ex[SKEY[k]], n = MOCK_LIST.filter(function (M) { return M.lv === lvl(); }).length;
-    var h = '<div class="zlab2 zk-' + k + '">' + ic(SKN[k][1]) + SKN[k][0] + " · Goethe " + lvl() + "</div>" + E(SKN[k][2] + " — every part of the exam, " + n + " versions each");
+    var CM = curMocks(), M0 = CM[0], parts = M0.ex[SKEY[k]], n = CM.length;
+    var h = '<div class="zlab2 zk-' + k + '">' + ic(SKN[k][1]) + SKN[k][0] + " · " + ORGS[org()][0] + " " + (org() === "dtz" ? "A2–B1" : lvl()) + "</div>" + E(SKN[k][2] + " — every part of the exam, " + n + " versions each");
     parts.forEach(function (P, ti) {
       if (k === "sp" && !P.prompts) return;
       var t = String(P.teil).split("—"), title = (t[1] || t[0]).replace(/\(.*?\)/, "").trim(), cnt = P.q ? P.q.length : P.items ? P.items.length : 1;
-      h += '<button class="zpart zs-' + k + '" onclick="App.train(\'' + k + "'," + ti + ')"><div class="zcov">' + ic(SKN[k][1]) + '<span class="zno">' + (ti + 1) + '</span></div><div class="zpb"><div class="zlab">Teil ' + (ti + 1) + (k === "l" || k === "h" ? " · " + cnt + " Aufgaben" : "") + "</div><b>" + esc(title) + "</b><div class=\"mut sm\">" + esc(P.info || P.taskEn || P.topicEn || "") + '</div><span class="zgo">Übung starten →</span></div></button>';
+      h += '<button class="zpart zs-' + k + '" onclick="App.train(\'' + k + "'," + ti + ')"><div class="zcov">' + ic(SKN[k][1]) + '<span class="zno">' + (ti + 1) + '</span></div><div class="zpb"><div class="zlab">' + esc(t[1] ? t[0].trim() : "Teil " + (ti + 1)) + (k === "l" || k === "h" ? " · " + cnt + " Aufgaben" : "") + "</div><b>" + esc(title) + "</b><div class=\"mut sm\">" + esc(P.info || P.taskEn || P.topicEn || "") + '</div><span class="zgo">Übung starten →</span></div></button>';
     });
     set(h);
   }
@@ -1114,10 +1129,10 @@ var App = (function () {
     sub = "tr"; trS();
     var pool = [];
     MOCK_LIST.forEach(function (M, mi) {
-      if (M.lv !== lvl()) return;
+      if (curMocks().indexOf(M) < 0) return;
       M.ex[SKEY[k]].forEach(function (P, t) { if ((ti == null || ti === t) && (k !== "sp" || P.prompts)) pool.push([mi, t]); });
     });
-    if (!pool.length) MOCK_LIST.forEach(function (M, mi) { if (M.lv === lvl()) M.ex[SKEY[k]].forEach(function (P, t) { if (P.prompts || k !== "sp") pool.push([mi, t]); }); });
+    if (!pool.length) MOCK_LIST.forEach(function (M, mi) { if (curMocks().indexOf(M) >= 0) M.ex[SKEY[k]].forEach(function (P, t) { if (P.prompts || k !== "sp") pool.push([mi, t]); }); });
     TRT = ti;
     var p = pick1(pool), M = MOCK_LIST[p[0]], h;
     if (k === "l") {
@@ -1313,6 +1328,7 @@ var App = (function () {
       ["vocab", "layers", "Wortschatz", Object.keys(kn).length + " / " + words + " Wörter gewusst", "zs-l"],
       ["grammar", "ruler", "Grammatik", ds.length + " Themen · " + lvl(), "zs-s"],
       ["review", "repeat", "Wiederholen", due ? due + " Karten fällig" : "nichts fällig", "zs-h"],
+      ["podcast", "headphones", "Hörcast", PODCAST.filter(function (P) { return P.lv === lvl(); }).length + " Folgen · " + lvl(), "zs-h"],
       ["redemittel", "message-circle", "Redemittel", "Sätze für Schreiben & Sprechen", "zs-sp"],
       ["beispiele", "search", "Beispiele", "5 Sätze zu jedem Wort", "zs-l"],
       ["leben", "pen-line", "Mein Leben", S.my.length + " Texte geschrieben", "zs-s"]];
@@ -1394,6 +1410,40 @@ var App = (function () {
       '<button class="btn" onclick="App.grammar()">Alle Themen</button>';
   }
 
+  // ----- Hörcast: podcast episodes by level -----
+  var PC = null;
+  function podcast() {
+    sub = "lernen"; S.pod = S.pod || {};
+    var h = '<div class="zlab2">' + ic("headphones") + "Hörcast · " + lvl() + "</div>" + E("Short German podcast episodes for your level — listen, read the transcript, answer 3 questions.");
+    PODCAST.forEach(function (P, i) {
+      if (P.lv !== lvl()) return;
+      var d = S.pod[i];
+      h += '<button class="zpart zs-h" onclick="App.episode(' + i + ')"><div class="zcov">' + ic("headphones") + '<span class="zno">' + (i + 1) + '</span></div><div class="zpb"><div class="zlab">' + P.lv + " · " + P.lines.length + " Sätze" + (d != null ? " · " + d + "/3 ✓" : "") + "</div><b>" + esc(P.t) + '</b><div class="mut sm">' + esc(P.en) + '</div><span class="zgo">Anhören →</span></div></button>';
+    });
+    set(h);
+  }
+  function episode(i) {
+    sub = "lernen"; var P = PODCAST[i]; PC = { i: i };
+    var all = P.lines.map(function (l) { return l[1]; }).join(" ");
+    var h = '<div class="zlab2">' + ic("headphones") + esc(P.t) + "</div>" +
+      '<div class="zhero zpod"><div class="zinfo"><div class="zlab">Hörcast · ' + P.lv + '</div><div class="zgoal">' + esc(P.en) + '</div><div class="row" style="margin-top:10px"><button class="zdate" style="border:0" onclick="App.say(' + q(all) + ')">' + ic("play") + 'Ganze Folge</button><button class="zdate" style="border:0" onclick="App.say(' + q(all) + ',1)">' + ic("turtle") + "Langsam</button></div></div></div>" +
+      '<details class="card"><summary><b>Transkript</b></summary>' + P.lines.map(function (l) { return '<div class="note"><span><b>' + esc(l[0]) + ":</b> " + esc(l[1]) + E(l[2]) + "</span>" + sayBtn(l[1]) + "</div>"; }).join("") + "</details>" +
+      '<h3 class="zh">' + ic("circle-check") + "Fragen</h3>";
+    P.q.forEach(function (x, k) { h += '<div class="card"><b>' + (k + 1) + ". " + esc(x[0]) + "</b>" + optList(x[1], k, "App.trPick(this)", 1) + "</div>"; });
+    h += '<div id="pcend"><button class="btn" onclick="App.epCheck()">Prüfen</button></div>';
+    set(h);
+  }
+  function epCheck() {
+    var P = PODCAST[PC.i], right = 0;
+    P.q.forEach(function (x, k) {
+      var all = document.querySelectorAll('.opt[data-k="' + k + '"]'), sel = document.querySelector('.opt[data-k="' + k + '"][data-sel]'), ok = sel && +sel.dataset.j === x[2];
+      [].forEach.call(all, function (b) { b.disabled = true; }); all[x[2]].classList.add("ok"); if (sel && !ok) sel.classList.add("bad"); if (ok) right++;
+    });
+    S.pod = S.pod || {}; var first = S.pod[PC.i] == null; S.pod[PC.i] = Math.max(S.pod[PC.i] || 0, right); xp(first ? right * 3 : 1);
+    var tr = trS().h; tr[0] += right; tr[1] += P.q.length; save();
+    document.getElementById("pcend").innerHTML = '<div class="fb ' + (right >= 2 ? "ok" : "bad") + '">' + right + " / 3 richtig</div>" + '<button class="btn" onclick="App.podcast()">Alle Folgen</button>';
+  }
+
   // ---------- Profil ----------
   function profil() {
     sub = null; tab = "profil"; tabs();
@@ -1468,7 +1518,7 @@ var App = (function () {
     a2Start: a2Start, a2Reset: a2Reset, a2Open: a2Open,
     gTopic: gTopicOpen, gTopicDone: gTopicDone,
     guide: guide, gStart: gStart, gWeekToggle: gWeekToggle, gDaily: gDaily,
-    setLvl: setLvl, trainMenu: trainMenu, tapWord: tapWord, lernen: lernen, vocab: vocab, vcGrade: vcGrade, grammar: grammar, gram: gram, gramCheck: gramCheck, profil: profil,
+    setLvl: setLvl, setOrg: setOrg, podcast: podcast, episode: episode, epCheck: epCheck, trainMenu: trainMenu, tapWord: tapWord, lernen: lernen, vocab: vocab, vcGrade: vcGrade, grammar: grammar, gram: gram, gramCheck: gramCheck, profil: profil,
     qotd: qotd, qPick: qPick, wquiz: wquiz, wqPick: wqPick, wqNext: wqNext, wordle: wordle, wKey: wKey, train: train, trPick: trPick, trHint: trHint, trPlay: trPlay, trCheck: trCheck, trIns: trIns, trWrite: trWrite, trSpeak: trSpeak, redemittel: redemittel, _autoFix: autoFix, _chance: chance, _wAns: wAns,
     init: init, go: go, back: back, lesson: lesson, next: nextStep, write: write, freeWrite: freeWrite,
     say: function (t, slow) { speak(t, slow); }, toast: toast, yt: function (g) { var u = "https://www.youtube.com/results?search_query=" + encodeURIComponent("German grammar " + g + " A2"); if (M) M.openUrl(u); else open(u); },

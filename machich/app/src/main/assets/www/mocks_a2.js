@@ -233,7 +233,7 @@ var MOCK_LIST = (function () {
     var en = {
       lesen: M.lesen.map(function (t) { return { text: t.en, q: t.q.map(function (r) { return r[1]; }) }; }),
       hoeren: M.hoeren.map(function (t) { return t.items.map(function (r) { return r[1] + " — " + r[3]; }); }) };
-    out.push({ id: M.id, lv: M.lv, name: M.name, min: M.min, order: M.lv === "A1" ? ["hoeren", "lesen", "schreiben", "sprechen"] : ["lesen", "hoeren", "schreiben", "sprechen"], ex: ex, en: en });
+    out.push({ id: M.id, org: M.org || "goethe", lv: M.lv, name: M.name, min: M.min, order: M.lv === "A1" ? ["hoeren", "lesen", "schreiben", "sprechen"] : ["lesen", "hoeren", "schreiben", "sprechen"], ex: ex, en: en });
   });
   out.splice(5, 0, { id: "a2-1", lv: "A2", name: "A2 · Modelltest 1", min: { lesen: 30, hoeren: 30, schreiben: 30, sprechen: 15 }, order: ["lesen", "hoeren", "schreiben", "sprechen"], ex: EXAM, en: EXAM_EN });
   return out;

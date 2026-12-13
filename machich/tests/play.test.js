@@ -140,7 +140,7 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   for (const lv of ["A1", "A2", "B1"]) { await p.evaluate((v) => App.setLvl(v), lv); ok((await txt()).includes(lv + " · Modelltest " + (lv === "B1" ? 3 : 5)), lv + " mocks listed"); }
   await p.evaluate(() => App.setLvl("A2"));
   const ids = await p.evaluate(() => MOCK_LIST.map(M => M.id));
-  ok(ids.length === 13, "13 mocks (5 A1, 5 A2, 3 B1)");
+  ok(ids.length === 17, "17 mocks (5 A1, 5 A2, 3 B1, 2 telc, 2 DTZ)");
   for (const id of ids) {
     await p.evaluate(i => App.examStart(i, "all"), id);
     const M = await p.evaluate(() => App._cur()), E = M.ex;
@@ -223,6 +223,16 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   ok((await txt()).includes("richtig"), "grammar practice");
   await p.evaluate(() => App.go("profil")); ok((await txt()).includes("Mein Profil"), "profile page");
   await p.evaluate(() => App.setLvl("A2"));
+
+  // telc + DTZ + Hörcast
+  await p.evaluate(() => App.go("exam")); await p.evaluate(() => App.setLvl("B1")); await p.evaluate(() => App.setOrg("telc"));
+  ok((await txt()).includes("telc Deutsch B1") && (await txt()).includes("telc B1 · Test 2"), "telc B1 hub + mocks");
+  await p.evaluate(() => App.trainMenu("l")); ok((await txt()).includes("Sprachbausteine"), "Sprachbausteine in telc training");
+  await p.evaluate(() => App.setOrg("dtz")); ok((await txt()).includes("DTZ A2–B1 · Test 2"), "DTZ mocks");
+  await p.evaluate(() => App.setOrg("goethe")); await p.evaluate(() => App.setLvl("A2"));
+  await p.evaluate(() => App.podcast()); await p.click(".zpart >> nth=0");
+  for (let k = 0; k < 3; k++) await p.click(`.opt[data-k="${k}"] >> nth=0`);
+  await p.click("#pcend .btn"); ok((await txt()).includes("/ 3 richtig"), "Hörcast episode quiz");
   ok(errors.length === 0, "no JS errors: " + errors.join(" | "));
   await b.close();
   console.log(failed ? `❌ ${failed} failed` : "✅ robot finished everything");
