@@ -1126,7 +1126,7 @@ var App = (function () {
     var CM = curMocks(), M0 = CM[0], parts = M0.ex[SKEY[k]], n = CM.length;
     var h = '<div class="zlab2 zk-' + k + '">' + ic(SKN[k][1]) + SKN[k][0] + " · " + ORGS[org()][0] + " " + (org() === "dtz" ? "A2–B1" : lvl()) + "</div>" + E(SKN[k][2] + " — every part of the exam, " + n + " versions each");
     parts.forEach(function (P, ti) {
-      if (k === "sp" && !P.prompts) return;
+      
       var t = String(P.teil).split("—"), title = (t[1] || t[0]).replace(/\(.*?\)/, "").trim(), cnt = P.q ? P.q.length : P.items ? P.items.length : 1;
       h += '<button class="zpart zs-' + k + '" onclick="App.train(\'' + k + "'," + ti + ')"><div class="zcov">' + ic(SKN[k][1]) + '<span class="zno">' + (ti + 1) + '</span></div><div class="zpb"><div class="zlab">' + esc(t[1] ? t[0].trim() : "Teil " + (ti + 1)) + (k === "l" || k === "h" ? " · " + cnt + " Aufgaben" : "") + "</div><b>" + esc(title) + "</b><div class=\"mut sm\">" + esc(P.info || P.taskEn || P.topicEn || "") + '</div><span class="zgo">Übung starten →</span></div></button>';
     });
@@ -1137,7 +1137,7 @@ var App = (function () {
     var pool = [];
     MOCK_LIST.forEach(function (M, mi) {
       if (curMocks().indexOf(M) < 0) return;
-      M.ex[SKEY[k]].forEach(function (P, t) { if ((ti == null || ti === t) && (k !== "sp" || P.prompts)) pool.push([mi, t]); });
+      M.ex[SKEY[k]].forEach(function (P, t) { if (ti == null || ti === t) pool.push([mi, t]); });
     });
     if (!pool.length) MOCK_LIST.forEach(function (M, mi) { if (curMocks().indexOf(M) >= 0) M.ex[SKEY[k]].forEach(function (P, t) { if (P.prompts || k !== "sp") pool.push([mi, t]); }); });
     TRT = ti; var PICK = null;
@@ -1168,6 +1168,16 @@ var App = (function () {
         '<button class="btn" onclick="App.trWrite()">' + ic("sparkles") + 'Bewerten</button><div id="trrep"></div>';
     } else {
       var P2 = M.ex.sprechen[p[1]];
+      if (!P2.prompts) {
+        TR = { k: k, P: P2, sc: [] };
+        var rows = P2.cards ? P2.cards.map(function (c) { return [c[0], c[1], c[2]]; }) : P2.lines.map(function (l, n) { return ["Satz " + (n + 1), l, (P2.linesEn || [])[n]]; });
+        TR.rows = rows;
+        h = trHead(k, M.lv + " · " + P2.teil) + '<div class="card mut sm">' + esc(P2.info) + "</div>" + (P2.cal ? '<div class="card"><h3>Dein Kalender</h3>' + P2.cal.map(function (c) { return '<div class="note">' + esc(c) + "</div>"; }).join("") + "</div>" : "") +
+          rows.map(function (r, n) { return '<div class="card"><div class="row"><b style="font-size:19px">' + esc(r[0]) + '</b><button class="btn alt" style="flex:none;width:auto;margin:0" onclick="App.trCard(' + n + ')">' + ic("mic") + 'Sprechen</button></div><details><summary class="mut sm">Musterlösung</summary><div class="note"><span>' + esc(r[1]) + E(r[2]) + "</span>" + sayBtn(r[1]) + '</div></details><div id="tc' + n + '"></div></div>'; }).join("") +
+          '<button class="btn" onclick="App.trCardsDone()">Fertig</button>';
+        set(h); TR.mi = p[0]; TR.ti = p[1]; S.lastTr = { k: k, ti: p[1], title: String(P2.teil), lv: lvLabel(), t: Date.now() }; save();
+        return;
+      }
       TR = { k: k, P: P2 };
       h = trHead(k, M.lv + " · " + P2.teil) + '<div class="card"><h2 style="margin:0">„' + esc(P2.topic) + "“</h2>" + E(P2.topicEn) + '<div class="mut sm" style="margin-top:8px">Sprich 1–2 Minuten. Diese Punkte helfen dir:</div><div class="chips">' + P2.prompts.map(function (x) { return '<span class="chip">' + esc(x) + "</span>"; }).join("") + "</div></div>" +
         '<div class="card"><h3>Redemittel</h3>' + REDEMITTEL.filter(function (c) { return c.t === "Meinung sagen" || c.t === "Präsentieren (B1)"; }).map(function (c) {
@@ -1176,6 +1186,18 @@ var App = (function () {
         '<button class="btn" onclick="App.trSpeak()">' + ic("mic") + 'Sprechen starten</button><div id="trrep"></div>';
     }
     set(h); TR.mi = p[0]; TR.ti = p[1]; S.lastTr = { k: k, ti: p[1], title: String(M.ex[SKEY[k]][p[1]].teil), lv: lvLabel(), t: Date.now() }; save();
+  }
+  function trCard(n) {
+    var r = TR.rows[n];
+    listen(r[0], function (list) {
+      var pc = L.bestSimilarity(list, r[1]); TR.sc[n] = pc;
+      document.getElementById("tc" + n).innerHTML = '<div class="fb ' + (pc >= 60 ? "ok" : "gold") + '">' + pc + "% · „" + esc(list[0] || "—") + '“<div class="sm" style="font-weight:400">Muster: ' + esc(r[1]) + "</div></div>";
+    });
+  }
+  function trCardsDone() {
+    var v = TR.sc.filter(function (x) { return x != null; }), avg = v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : 0;
+    var tr = trS().sp; tr[0] += avg / 100; tr[1] += 1; xp(5 + v.length * 2); markSolved();
+    set('<div class="card flash"><div class="big">' + Math.round(avg) + ' %</div><div class="mut">' + v.length + " von " + TR.rows.length + ' gesprochen</div></div><button class="btn" onclick="App.train(\'sp\',' + (TRT == null ? "null" : TRT) + ')">Nächste Aufgabe →</button><button class="btn alt" onclick="App.trainMenu(\'sp\')">Alle Teile</button>');
   }
   function trPick(el) {
     [].forEach.call(document.querySelectorAll('.opt[data-k="' + el.dataset.k + '"]'), function (b) { b.style.borderColor = ""; delete b.dataset.sel; });
@@ -1523,7 +1545,7 @@ var App = (function () {
   function mascotMini() { var t = document.getElementById("brezel"), m = t && t.content.querySelector(".mascot"); return m ? '<span class="mmini">' + m.outerHTML + "</span>" : ""; }
   function solvedKey(k) { return org() + lvl() + k; }
   function solvedOf(k) { return Object.keys(((S.solved || {})[solvedKey(k)]) || {}).length; }
-  function totalOf(k) { var n = 0; curMocks().forEach(function (M) { M.ex[SKEY[k]].forEach(function (P) { if (k !== "sp" || P.prompts) n++; }); }); return n; }
+  function totalOf(k) { var n = 0; curMocks().forEach(function (M) { n += M.ex[SKEY[k]].length; }); return n; }
   function markSolved() { if (!TR || TR.mi == null) return; S.solved = S.solved || {}; var key = solvedKey(TR.k); (S.solved[key] = S.solved[key] || {})[TR.mi + "-" + TR.ti] = 1; save(); }
 
   // ---------- Profil ----------
@@ -1604,7 +1626,7 @@ var App = (function () {
     a2Start: a2Start, a2Reset: a2Reset, a2Open: a2Open,
     gTopic: gTopicOpen, gTopicDone: gTopicDone,
     guide: guide, gStart: gStart, gWeekToggle: gWeekToggle, gDaily: gDaily,
-    setLvl: setLvl, setOrg: setOrg, lvPick: lvPick, pickLv: pickLv, stageGo: stageGo, swFlip: swFlip, swMove: swMove, swDetail: swDetail, swTest: swTest, help: help, helpLook: helpLook, podcast: podcast, episode: episode, epCheck: epCheck, trainMenu: trainMenu, tapWord: tapWord, lernen: lernen, vocab: vocab, vcGrade: vcGrade, grammar: grammar, gram: gram, gramCheck: gramCheck, profil: profil,
+    setLvl: setLvl, setOrg: setOrg, trCard: trCard, trCardsDone: trCardsDone, lvPick: lvPick, pickLv: pickLv, stageGo: stageGo, swFlip: swFlip, swMove: swMove, swDetail: swDetail, swTest: swTest, help: help, helpLook: helpLook, podcast: podcast, episode: episode, epCheck: epCheck, trainMenu: trainMenu, tapWord: tapWord, lernen: lernen, vocab: vocab, vcGrade: vcGrade, grammar: grammar, gram: gram, gramCheck: gramCheck, profil: profil,
     qotd: qotd, qPick: qPick, wquiz: wquiz, wqPick: wqPick, wqNext: wqNext, wordle: wordle, wKey: wKey, train: train, trPick: trPick, trHint: trHint, trPlay: trPlay, trCheck: trCheck, trIns: trIns, trWrite: trWrite, trSpeak: trSpeak, redemittel: redemittel, _autoFix: autoFix, _chance: chance, _wAns: wAns,
     init: init, go: go, back: back, lesson: lesson, next: nextStep, write: write, freeWrite: freeWrite,
     say: function (t, slow) { speak(t, slow); }, toast: toast, yt: function (g) { var u = "https://www.youtube.com/results?search_query=" + encodeURIComponent("German grammar " + g + " A2"); if (M) M.openUrl(u); else open(u); },

@@ -245,6 +245,13 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   await p.evaluate(() => App.help()); await p.fill("#hw", "Beruf"); await p.click("#mbox .row .btn");
   ok((await p.textContent("#hout")).includes("job"), "helper looks up a word");
   await p.evaluate(() => App.closeModal());
+
+  // every exam part is complete and trainable
+  ok(await p.evaluate(() => MOCK_LIST.every(M => { const L = M.ex.lesen.reduce((t, x) => t + x.q.length, 0), H = M.ex.hoeren.reduce((t, x) => t + x.items.length, 0); return ({ A1: [15, 15], A2: [20, 20] }[M.lv] && M.org === "goethe") ? (M.lv === "A1" ? L === 15 && H === 15 : L === 20 && H === 20) : true; })), "Goethe A1/A2 mocks have full item counts");
+  await p.evaluate(() => App.setLvl("A1")); await p.evaluate(() => App.trainMenu("sp"));
+  ok((await p.$$(".zpart")).length === 3, "all 3 A1 Sprechen parts trainable");
+  await p.click(".zpart >> nth=1"); await p.click("text=Fertig"); ok((await txt()).includes("gesprochen"), "card speaking practice");
+  await p.evaluate(() => App.setLvl("A2"));
   ok(errors.length === 0, "no JS errors: " + errors.join(" | "));
   await b.close();
   console.log(failed ? `❌ ${failed} failed` : "✅ robot finished everything");
