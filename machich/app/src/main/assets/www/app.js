@@ -1329,6 +1329,7 @@ var App = (function () {
     while (a > 0 && re.test(t[a - 1])) a--; while (b < t.length && re.test(t[b])) b++;
     var word = t.slice(a, b).replace(/^-|-$/g, ""); if (word.length < 2) return;
     var hit = lookup(word);
+    if (hit) return wordDetail(hit[0]);
     openModal('<div class="zlab">Wort</div><h2 style="margin:2px 0 6px">' + esc(word) + " " + sayBtn(word) + "</h2>" +
       (hit ? '<div class="note"><span><b>' + esc(hit[0]) + "</b> — " + esc(hit[1]) + '<span class="en">' + "Gelernt an Tag " + (hit[2] + 1) + " · " + esc(String(DAYS[hit[2]].lv).replace(" ↺", "")) + "</span></span></div>" : '<div class="mut">Nicht im Kurs-Wörterbuch.</div>') +
       '<button class="btn alt" onclick="App.closeModal();App.go(\'beispiele\');App.exGo(' + q(hit ? String(hit[0]).replace(/^(der|die|das)\s+/i, "") : word) + ')">' + ic("message-circle") + "5 Beispiele ansehen</button>" +
@@ -1374,7 +1375,7 @@ var App = (function () {
       '<div class="zcnt"><span class="ok">' + VC.known + ' gewusst</span><span class="no">' + VC.learn + " noch lernen</span></div>" +
       '<div class="tcard" id="zfc" onclick="this.classList.toggle(\'flip\')"><div class="fr"><span class="cap">DEUTSCH · ' + lvl() + '</span><b>' + esc(w[0]) + '</b><button class="spk" onclick="event.stopPropagation();App.say(' + q(w[0]) + ')">' + gl("volume-2") + '</button><span class="sm">Tippen zum Umdrehen</span></div>' +
       '<div class="bk"><span class="cap">ENGLISCH</span><b>' + esc(w[1]) + '</b><span class="sm">' + esc(w[2] || "") + "</span>" + (w[3] ? '<span class="sm" style="opacity:.75">' + esc(w[3]) + "</span>" : "") + "</div></div>" +
-      '<div class="row"><button class="btn alt" onclick="App.vcGrade(0)">Noch lernen</button><button class="btn tv" onclick="App.vcGrade(1)">' + gl("check") + "Ich weiß es</button></div>");
+      '<button class="lnk an" onclick="App.wordDetail(' + q(w[0]) + ')">' + gl("eye") + 'Wort-Details</button><div class="row"><button class="btn alt" onclick="App.vcGrade(0)">Noch lernen</button><button class="btn tv" onclick="App.vcGrade(1)">' + gl("check") + "Ich weiß es</button></div>");
   }
   function vcGrade(ok) {
     var w = VC.list[VC.i], kn = S.vk[lvl()];
@@ -1514,7 +1515,7 @@ var App = (function () {
   }
   function swFlip() { SW.flip = !SW.flip; swRender(); }
   function swMove(n) { var L0 = DAYS[SW.d].w.length; SW.i = (SW.i + n + L0) % L0; SW.flip = 0; swRender(); }
-  function swDetail() { var w = DAYS[SW.d].w[SW.i]; closeModal(); go("beispiele"); exGo(String(w[0]).replace(/^(der|die|das|sich)\s+/i, "")); }
+  function swDetail() { wordDetail(DAYS[SW.d].w[SW.i][0]); }
   function swTest() {
     var D = DAYS[SW.d]; closeModal(); sub = "wquiz";
     D.w.forEach(function (w) { if (!S.cards[w[0]]) S.cards[w[0]] = L.newCard(T); });
@@ -1782,6 +1783,41 @@ var App = (function () {
     });
   }
 
+  // ---------- Wort-Details sheet (Zertifly-style) ----------
+  var PPX = null, SEIN = { gehen: 1, kommen: 1, fahren: 1, fliegen: 1, laufen: 1, rennen: 1, reisen: 1, bleiben: 1, sein: 1, werden: 1, sterben: 1, fallen: 1, steigen: 1, wachsen: 1, schwimmen: 1, ziehen: 1, passieren: 1, geschehen: 1, wandern: 1, springen: 1, folgen: 1, begegnen: 1, gelingen: 1, klettern: 1, landen: 1, joggen: 1, segeln: 1, reiten: 1, wachen: 1, schlafen: 0, erscheinen: 1, entstehen: 1, verschwinden: 1, umziehen: 1, aufstehen: 1, einschlafen: 1, aufwachen: 1, ankommen: 1, abfahren: 1, abfliegen: 1, umsteigen: 1, einsteigen: 1, aussteigen: 1, zurückkommen: 1, mitkommen: 1, vorbeikommen: 1, losfahren: 1, auswandern: 1, einziehen: 1, ausziehen: 1, hinfallen: 1, vergehen: 1, gelangen: 1, misslingen: 1 };
+  function ppx() { if (PPX) return PPX; PPX = {}; (typeof VERBS_PP === "string" ? VERBS_PP : "").split(";").forEach(function (e) { var i = e.indexOf(":"); if (i > 0) PPX[e.slice(0, i)] = e.slice(i + 1).split(","); }); return PPX; }
+  function verbInfo(inf) {
+    var f = conj(inf); if (!f) return null;
+    var sep = (f[0].split(" ")[1]) || "", base = sep && inf.indexOf(sep) === 0 ? inf.slice(sep.length) : inf, st = base.replace(/e?n$/, ""), tail = /[dt]$/.test(st) ? "et" : "t";
+    var insep = /^(be|ge|er|ver|zer|ent|emp|miss)/.test(base) || /ieren$/.test(base), x = ppx()[inf] || ["", ""];
+    var pa2 = x[0] || sep + (insep ? "" : "ge") + st + tail, prt = x[1] || st + (/[dt]$/.test(st) ? "ete" : "te");
+    if (sep && prt.indexOf(" ") < 0) prt += " " + sep;
+    var aux = SEIN[inf] != null ? (SEIN[inf] ? "sein" : "haben") : SEIN[base] ? "sein" : "haben";
+    return { f: f, sep: sep, pa2: pa2, prt: prt, aux: aux };
+  }
+  function findWord(word) {
+    var w = String(word).trim(); if (ALLW[w]) return ALLW[w]; var k = Object.keys(ALLW).filter(function (k) { return k === w || String(ALLW[k].w[0]).replace(/^(der|die|das|sich)\s+/i, "") === w.replace(/^(der|die|das|sich)\s+/i, ""); })[0];
+    if (k) return ALLW[k];
+    var hit = lookup(w); if (hit) return { w: [hit[0], hit[1], "", ""], day: hit[2] };
+    return null;
+  }
+  function wordDetail(word) {
+    var rec = findWord(word), w = rec ? rec.w : [word, "", "", ""], head = String(w[0]), art = (head.match(/^(der|die|das)\s/) || [])[1];
+    var bare = head.replace(/^(der|die|das|sich)\s+/i, ""), vi = !art && /^[a-zäöüß]+en$/.test(bare) ? verbInfo(bare) : null;
+    var type = art ? "Nomen" : vi ? (/^sich /.test(head) ? "Verb (reflexiv)" : "Verb") : /\s/.test(head) ? "Ausdruck" : /^[a-zäöüß]+$/.test(head) ? "Adjektiv / Adverb" : "Wort";
+    var D = rec ? DAYS[rec.day] : null, lv = D ? String(D.lv).replace(/\s*↺/, "").replace("Exam", "A2") : lvl();
+    var row = function (l, v) { return '<div class="wdr"><span>' + l + "</span><b>" + v + "</b></div>"; };
+    var h = '<div class="shead"><h3 class="wdt">' + esc(head) + ' <button class="wspk" onclick="App.say(' + q(head) + ')">' + gl("volume-2") + '</button></h3><button class="ib2" onclick="App.closeModal()">' + gl("x") + "</button></div>" +
+      '<div class="wdc"><h4>' + gl("languages") + 'Übersetzung</h4><div class="wdr"><span>Englisch</span><b class="wdv">' + esc(w[1] || "–") + "</b></div></div>" +
+      '<div class="wdc"><h4>' + gl("info") + "Basisinfo</h4>" + row("Wortart", type) + row("Level", '<span class="lvb">' + esc(lv) + "</span>") + (D ? row("Thema", esc(D.t) + ' <span class="mut sm">· Tag ' + (rec.day + 1) + "</span>") : "") + "</div>";
+    if (art) h += '<div class="wdc"><h4>' + gl("list") + "Nomen</h4>" + row("Artikel", '<span class="art-' + art + '">' + art + "</span>") + row("Genus", { der: "maskulin", die: "feminin", das: "neutrum" }[art]) + row("Akkusativ", (art === "der" ? "den" : art) + " " + esc(bare)) + row("Dativ", ({ der: "dem", die: "der", das: "dem" })[art] + " " + esc(bare)) + "</div>";
+    if (vi) h += '<div class="wdc"><h4>' + gl("list") + "Verbkonjugation</h4>" + row("Trennbar", vi.sep ? "Ja (" + esc(vi.sep) + "-)" : "Nein") + row("Partizip Perfekt", esc(vi.pa2)) + row("Hilfsverb", vi.aux) + row("Präteritum (er)", esc(vi.prt)) + row("Perfekt (er)", (vi.aux === "sein" ? "ist " : "hat ") + esc(vi.pa2)) +
+      '<div class="wdtab">' + ["ich", "du", "er/sie/es", "wir", "ihr", "sie/Sie"].map(function (p, i) { return "<span>" + p + "</span><b>" + esc(vi.f[i]) + "</b>"; }).join("") + "</div></div>";
+    if (w[2]) h += '<div class="wdc"><h4>' + gl("message-circle") + 'Beispiel</h4><div class="wdr"><b style="font-weight:500">' + esc(w[2]) + "</b>" + sayBtn(w[2]) + "</div>" + (w[3] ? '<div class="mut">' + esc(w[3]) + "</div>" : "") + "</div>";
+    h += '<button class="btn alt" onclick="App.closeModal();App.go(\'beispiele\');App.exGo(' + q(vi ? bare : bare) + ')">' + gl("search") + '5 weitere Beispiele</button><button class="btn gray" onclick="App.closeModal()">Schließen</button>';
+    openModal(h);
+  }
+
   // ---------- Profil ----------
   function profil() {
     sub = null; tab = "profil"; tabs();
@@ -1860,7 +1896,7 @@ var App = (function () {
     a2Start: a2Start, a2Reset: a2Reset, a2Open: a2Open,
     gTopic: gTopicOpen, gTopicDone: gTopicDone,
     guide: guide, gStart: gStart, gWeekToggle: gWeekToggle, gDaily: gDaily,
-    setLvl: setLvl, setOrg: setOrg, analysis: analysis, games: games, artRound: artRound, verbRound: verbRound, sentRound: sentRound, srTake: srTake, srBack: srBack, srCheck: srCheck, srNext: srNext, mqPick: mqPick, mqNext: mqNext, mqExit: mqExit, qdPick: qdPick, qdCheck: qdCheck, qSheet: qSheet, trForm: trForm, exForm: exForm, simStart: simStart, simAnswer: simAnswer, simSkip: simSkip, _smart: smartCheck, trCard: trCard, trCardsDone: trCardsDone, lvPick: lvPick, pickLv: pickLv, stageGo: stageGo, swFlip: swFlip, swMove: swMove, swDetail: swDetail, swTest: swTest, help: help, helpLook: helpLook, podcast: podcast, episode: episode, epCheck: epCheck, trainMenu: trainMenu, tapWord: tapWord, lernen: lernen, vocab: vocab, vcGrade: vcGrade, grammar: grammar, gram: gram, gramCheck: gramCheck, profil: profil,
+    setLvl: setLvl, setOrg: setOrg, wordDetail: wordDetail, _verbInfo: verbInfo, analysis: analysis, games: games, artRound: artRound, verbRound: verbRound, sentRound: sentRound, srTake: srTake, srBack: srBack, srCheck: srCheck, srNext: srNext, mqPick: mqPick, mqNext: mqNext, mqExit: mqExit, qdPick: qdPick, qdCheck: qdCheck, qSheet: qSheet, trForm: trForm, exForm: exForm, simStart: simStart, simAnswer: simAnswer, simSkip: simSkip, _smart: smartCheck, trCard: trCard, trCardsDone: trCardsDone, lvPick: lvPick, pickLv: pickLv, stageGo: stageGo, swFlip: swFlip, swMove: swMove, swDetail: swDetail, swTest: swTest, help: help, helpLook: helpLook, podcast: podcast, episode: episode, epCheck: epCheck, trainMenu: trainMenu, tapWord: tapWord, lernen: lernen, vocab: vocab, vcGrade: vcGrade, grammar: grammar, gram: gram, gramCheck: gramCheck, profil: profil,
     qotd: qotd, wquiz: wquiz, wqPick: wqPick, wqNext: wqNext, wordle: wordle, wKey: wKey, train: train, trPick: trPick, trHint: trHint, trPlay: trPlay, trCheck: trCheck, trIns: trIns, trWrite: trWrite, trSpeak: trSpeak, redemittel: redemittel, _autoFix: autoFix, _chance: chance, _wAns: wAns,
     init: init, go: go, back: back, lesson: lesson, next: nextStep, write: write, freeWrite: freeWrite,
     say: function (t, slow) { speak(t, slow); }, toast: toast, yt: function (g) { var u = "https://www.youtube.com/results?search_query=" + encodeURIComponent("German grammar " + g + " A2"); if (M) M.openUrl(u); else open(u); },

@@ -137,10 +137,10 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
 
   // all 10 mock exams (5×A1 + 5×A2), everything right
   await p.evaluate(() => App.go("exam"));
-  for (const lv of ["A1", "A2", "B1"]) { await p.evaluate((v) => App.setLvl(v), lv); ok((await txt()).includes(lv + " · Modelltest " + (lv === "B1" ? 3 : 5)), lv + " mocks listed"); }
+  for (const lv of ["A1", "A2", "B1"]) { await p.evaluate((v) => App.setLvl(v), lv); ok((await txt()).includes(lv + " · Modelltest " + 5), lv + " mocks listed"); }
   await p.evaluate(() => App.setLvl("A2"));
   const ids = await p.evaluate(() => MOCK_LIST.map(M => M.id));
-  ok(ids.length === 43, "43 mocks (Goethe, telc, ÖSD, DTZ)");
+  ok(ids.length === 50, "50 mocks (Goethe, telc, ÖSD, DTZ)");
   for (const id of ids) {
     process.stderr.write("MOCK " + id + "\n"); await p.evaluate(i => App.examStart(i, "all"), id);
     const M = await p.evaluate(() => App._cur()), E = M.ex;
@@ -152,7 +152,7 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
         if (t.cards) for (let k = 0; k < t.cards.length; k++) { p._say = t.cards[k][1]; await p.click(`text=Frage stellen >> nth=${k}`); await p.waitForSelector(`#sp${k} .fb`); }
         if (t.prompts) { p._say = t.m; await p.click("text=Sprechen (1–2 Min.)"); await p.waitForSelector("#sp-1 .fb"); }
         if (t.lines) for (let k = 0; k < t.lines.length; k++) { p._say = t.lines[k]; await p.click(`text=Nachsprechen >> nth=${k}`); await p.waitForSelector(`#ln${k} .fb`); }
-        await p.click("text=Weiter ");
+        await p.click("button:has-text(\"Weiter\") >> nth=-1");
       }
     }
     const res = await p.evaluate(() => App._state().exam.slice(-1)[0]);
@@ -273,6 +273,10 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   for (let i = 0; i < 10; i++) { const b = await p.$("#simbox button:has-text(\"Antworten\")"); if (!b) break; await b.click(); await p.waitForTimeout(30); }
   await p.waitForSelector(".smart"); ok((await txt()).includes("Smarte Korrektur"), "speaking simulation + smart correction");
   await p.evaluate(() => App.analysis()); ok((await txt()).includes("Meine Analyse"), "analysis page");
+  await p.evaluate(() => App.wordDetail("aufstehen")); const wd = await p.textContent("#mbox");
+  ok(/Verbkonjugation/.test(wd) && /aufgestanden/.test(wd) && /sein/.test(wd) && /Trennbar/.test(wd) && /Schließen/.test(wd), "word detail: verb sheet");
+  await p.evaluate(() => App.wordDetail("der Lebenslauf")); ok(/Nomen/.test(await p.textContent("#mbox")) && /maskulin/.test(await p.textContent("#mbox")), "word detail: noun sheet");
+  await p.click("#mbox button:has-text(\"Schließen\")");
   await p.evaluate(() => App.setLvl("A2")); await p.unroute(/languagetool/);
   ok(errors.length === 0, "no JS errors: " + errors.join(" | "));
   await b.close();
