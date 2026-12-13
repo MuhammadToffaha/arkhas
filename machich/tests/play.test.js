@@ -140,14 +140,14 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   for (const lv of ["A1", "A2", "B1"]) { await p.evaluate((v) => App.setLvl(v), lv); ok((await txt()).includes(lv + " · Modelltest " + (lv === "B1" ? 3 : 5)), lv + " mocks listed"); }
   await p.evaluate(() => App.setLvl("A2"));
   const ids = await p.evaluate(() => MOCK_LIST.map(M => M.id));
-  ok(ids.length === 17, "17 mocks (5 A1, 5 A2, 3 B1, 2 telc, 2 DTZ)");
+  ok(ids.length === 28, "28 mocks (Goethe, telc, ÖSD, DTZ)");
   for (const id of ids) {
     await p.evaluate(i => App.examStart(i, "all"), id);
     const M = await p.evaluate(() => App._cur()), E = M.ex;
     for (const mod of M.order) {
       if (mod === "lesen") for (const t of E.lesen) { for (let k = 0; k < t.q.length; k++) await p.click(`.opt[data-k="${k}"][data-j="${t.q[k].a}"]`); await p.click("button:has-text(\"Abgeben\")"); ok((await p.$$("#view .en")).length > t.q.length, id + " lesen EN shown"); await p.click("text=Weiter →"); }
       if (mod === "hoeren") for (const t of E.hoeren) { for (let k = 0; k < t.items.length; k++) { await p.click(`#pl${k}`); await p.click(`.opt[data-k="${k}"][data-j="${t.items[k].a}"]`); } await p.click("button:has-text(\"Abgeben\")"); await p.click("text=Weiter →"); }
-      if (mod === "schreiben") for (const t of E.schreiben) { await p.fill("#extxt", t.m); await p.click("button:has-text(\"Abgeben\")"); for (const c of await p.$$(".pt")) await c.check(); await p.click("text=Bewerten & weiter →"); }
+      if (mod === "schreiben") for (const t of E.schreiben) { if (t.form) { const bl = t.form.fields.filter(f => !f[1]); for (let k = 0; k < bl.length; k++) await p.fill(`.finp[data-n="${k}"]`, bl[k][2][0]); await p.click("button:has-text(\"Abgeben\")"); await p.waitForTimeout(1100); continue; } await p.fill("#extxt", t.m); await p.click("button:has-text(\"Abgeben\")"); for (const c of await p.$$(".pt")) await c.check(); await p.click("text=Bewerten & weiter →"); }
       if (mod === "sprechen") for (const t of E.sprechen) {
         if (t.cards) for (let k = 0; k < t.cards.length; k++) { p._say = t.cards[k][1]; await p.click(`text=Frage stellen >> nth=${k}`); await p.waitForSelector(`#sp${k} .fb`); }
         if (t.prompts) { p._say = t.m; await p.click("text=Sprechen (1–2 Min.)"); await p.waitForSelector("#sp-1 .fb"); }
@@ -189,9 +189,9 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
 
   // Prüfungszentrum: dashboard, training per skill, writing report, Wordle, Redemittel
   await p.evaluate(() => App.go("exam"));
-  ok((await txt()).includes("Goethe-Zertifikat A2") && (await txt()).includes("Wähle eine Fertigkeit") && (await txt()).includes("Lernkalender"), "exam cockpit shows goal, skills, calendar");
+  ok((await txt()).includes("Goethe-Zertifikat A2") && (await txt()).includes("Wähle eine Fertigkeit") && (await txt()).includes("Deine Prüfung"), "exam cockpit shows goal, skills, calendar");
   for (const k of ["l", "h"]) {
-    await p.evaluate((k) => App.train(k), k);
+    await p.evaluate((k) => App.train(k), k); if (k === "l") await p.evaluate(() => App.qSheet(1)); await p.waitForTimeout(350);
     await p.click('.opt[data-k="0"] >> nth=0'); await p.click("#trend .btn");
     ok((await txt()).includes("richtig"), "training " + k + " checks answers");
   }
@@ -214,7 +214,7 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   ok((await txt()).includes("Goethe-Zertifikat B1") && (await txt()).includes("B1 · Modelltest 3"), "B1 level hub");
   await p.evaluate(() => App.trainMenu("l"));
   ok((await p.$$(".zpart")).length === 5, "B1 Lesen has 5 Teile");
-  await p.click(".zpart >> nth=3"); await p.click('.opt[data-k="0"] >> nth=0'); await p.click("#trend .btn");
+  await p.click(".zpart >> nth=3"); await p.evaluate(() => App.qSheet(1)); await p.waitForTimeout(350); await p.click('.opt[data-k="0"] >> nth=0'); await p.click("#trend .btn");
   ok((await txt()).includes("richtig"), "B1 Teil 4 training");
   await p.evaluate(() => App.go("lernen")); await p.evaluate(() => App.vocab());
   await p.click("#zfc"); await p.click("text=Ich weiß es");
@@ -252,6 +252,28 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   ok((await p.$$(".zpart")).length === 3, "all 3 A1 Sprechen parts trainable");
   await p.click(".zpart >> nth=1"); await p.click("text=Fertig"); ok((await txt()).includes("gesprochen"), "card speaking practice");
   await p.evaluate(() => App.setLvl("A2"));
+
+  // Zertifly sections: 14-day calendar, daily activities, games, daily question, form, speaking simulation with smart correction
+  await p.route(/languagetool/, (r) => r.fulfill({ status: 200, headers: { "access-control-allow-origin": "*", "content-type": "application/json" }, body: JSON.stringify({ matches: [{ message: "Großschreibung", offset: 0, length: 3, replacements: [{ value: "Ich" }] }] }) }));
+  await p.evaluate(() => App.go("home"));
+  ok((await txt()).includes("Letzte 14 Tage") && (await txt()).includes("Tägliche Aktivitäten"), "dashboard calendar + daily activities");
+  await p.evaluate(() => App.qotd()); await p.click(".mqo >> nth=0"); await p.click("text=Antwort prüfen"); ok((await p.textContent("#mbox")).includes("Fertig"), "daily question modal");
+  await p.evaluate(() => App.mqExit()); await p.evaluate(() => App.wquiz());
+  for (let i = 0; i < 10; i++) { await p.click(".mqo >> nth=0"); await p.click("#mbox .btn.tv"); }
+  ok((await p.textContent("#mbox")).includes("/ 10"), "word quiz 10 questions");
+  await p.evaluate(() => App.mqExit()); await p.evaluate(() => App.artRound()); await p.click(".mqo >> nth=0"); ok(await p.$(".mqo.ok"), "article round");
+  await p.evaluate(() => App.sentRound()); for (let i = 0; i < 12; i++) { const c = await p.$("#mbox .chips .chip"); if (!c) break; await c.click(); } await p.click("text=Prüfen"); ok(await p.$(".srans.ok, .srans.bad"), "sentence round checks");
+  await p.evaluate(() => App.verbRound()); ok((await p.$$(".mqo")).length === 4, "verb round");
+  await p.evaluate(() => App.mqExit()); await p.evaluate(() => App.games()); ok((await p.textContent("#mbox")).includes("Tagesspiele"), "games sheet");
+  await p.evaluate(() => App.closeModal()); await p.evaluate(() => App.setLvl("A1")); await p.evaluate(() => App.train("s", 0));
+  const F = await p.evaluate(() => App._state() && document.querySelectorAll(".finp").length); ok(F === 5, "A1 form has 5 blanks");
+  await p.click("text=Prüfen"); ok((await txt()).includes("richtig"), "form checked");
+  p._say = "Ich heiße Muhammad und komme aus Ägypten.";
+  await p.evaluate(() => App.train("sp", 0)); await p.click("text=Prüfung starten");
+  for (let i = 0; i < 10; i++) { const b = await p.$("#simbox button:has-text(\"Antworten\")"); if (!b) break; await b.click(); await p.waitForTimeout(30); }
+  await p.waitForSelector(".smart"); ok((await txt()).includes("Smarte Korrektur"), "speaking simulation + smart correction");
+  await p.evaluate(() => App.analysis()); ok((await txt()).includes("Meine Analyse"), "analysis page");
+  await p.evaluate(() => App.setLvl("A2")); await p.unroute(/languagetool/);
   ok(errors.length === 0, "no JS errors: " + errors.join(" | "));
   await b.close();
   console.log(failed ? `❌ ${failed} failed` : "✅ robot finished everything");

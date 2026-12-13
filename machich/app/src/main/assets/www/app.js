@@ -792,7 +792,7 @@ var App = (function () {
   var EX = null, CUR = null;
   function mocksHtml() {
     var LVINFO = { A1: "Hören 20′ · Lesen 25′ · Schreiben 20′ · Sprechen 15′ · Bestanden = 60 / 100", A2: "Lesen 30′ · Hören 30′ · Schreiben 30′ · Sprechen 15′ · Bestanden = 60 / 100", B1: "Lesen 65′ · Hören 40′ · Schreiben 60′ · Sprechen 15′ · jedes Modul einzeln ≥ 60 %",
-      telc: "Leseverstehen + Sprachbausteine 90′ · Hören 30′ · Schreiben 30′ · Sprechen 15′ · Bestanden = 60 %", dtz: "Hören 25′ · Lesen 45′ · Schreiben 30′ · Sprechen 16′ · Ergebnis A2 oder B1" };
+      telc: { A1: "Start Deutsch 1 – gleiches Format wie Goethe A1", A2: "Lesen 30′ · Hören 30′ · Schreiben 30′ · Sprechen 15′", B1: "Leseverstehen + Sprachbausteine 90′ · Hören 30′ · Schreiben 30′ · Sprechen 15′ · Bestanden = 60 %" }[lvl()], oesd: { A1: "Lesen 30′ · Hören 20′ · Schreiben 20′ · Sprechen 15′", A2: "Lesen 30′ · Hören 30′ · Schreiben 30′ · Sprechen 15′", B1: "ÖSD B1 – gleiches Format wie Goethe B1 (jedes Modul ≥ 60 %)" }[lvl()], dtz: "Hören 25′ · Lesen 45′ · Schreiben 30′ · Sprechen 16′ · Ergebnis A2 oder B1" };
     var h = '<h3 class="zh">' + ic("trophy") + "Modelltests " + (org() === "goethe" ? lvl() : ORGS[org()][0]) + '</h3><div class="mut sm" style="margin:0 4px 8px">' + LVINFO[org() === "goethe" ? lvl() : org()] + E("Timed simulations in the real Goethe format. English after you hand in.") + "</div>";
     [lvl()].forEach(function (lv) {
       curMocks().forEach(function (M) {
@@ -843,6 +843,8 @@ var App = (function () {
         h += '<div class="card"><button class="btn alt" id="pl' + k + '" ' + (n >= (P.once ? 1 : 2) ? "disabled" : "") + ' onclick="App.exPlay(' + k + ')"><i data-ic=play></i>Abspielen (' + n + "/" + (P.once ? 1 : 2) + ")</button><b>" + (k + 1) + ". " + esc(x.q) + "</b>" + optList(x.o, k, "App.exPick(this)", 0) + "</div>";
       });
       h += '<button class="btn" onclick="App.exSubmit()">Abgeben</button>';
+    } else if (m === "schreiben" && P.form) {
+      h = exHead("Schreiben · " + P.teil) + formHtml(P.form, '<button class="btn" onclick="App.exForm()">Abgeben</button>');
     } else if (m === "schreiben") {
       h = exHead("Schreiben · " + P.teil) + '<div class="card"><div class="entry">' + esc(P.task) + "</div>" + (P.taskEn ? E(P.taskEn) : "") + '</div><textarea id="extxt" oninput="document.getElementById(\'exwc\').textContent=L.words(this.value)+\' Wörter (min. ' + P.min + ')\'"></textarea><div class="mut sm" id="exwc">0 Wörter</div><button class="btn" onclick="App.exWrite()">Abgeben </button><div id="exfb"></div>';
     } else {
@@ -915,7 +917,7 @@ var App = (function () {
   function modEnd() {
     stopTimer();
     var m = EX.mods[EX.m], key = { lesen: "l", hoeren: "h", schreiben: "s", sprechen: "sp" }[m];
-    EX.res[key] = Math.round(25 * EX.right / Math.max(1, EX.n));
+    EX.res[key] = Math.round(25 * EX.right / Math.max(1, EX.n)); logAct(key);
     EX.m++;
     if (EX.m < EX.mods.length) { toast("" + m + ": " + EX.res[key] + "/25"); return modStart(); }
     var r = EX.res, parts = ["l", "h", "s", "sp"].filter(function (k) { return r[k] != null; });
@@ -933,8 +935,8 @@ var App = (function () {
   var SKK = ["l", "h", "s", "sp"], TRT = null, TR = null, WQ = null, QD = null, WI = "", WDICT = null;
   function trS() { S.trl = S.trl || {}; if (S.tr && !S.trl.A2) { S.trl.A2 = S.tr; delete S.tr; } var L0 = lvl(); S.trl[L0] = S.trl[L0] || { l: [0, 0], h: [0, 0], s: [0, 0], sp: [0, 0] }; S.daily = S.daily || {}; return S.trl[L0]; }
   function lvl() { return S.lvl || "A2"; }
-  var ORGS = { goethe: ["Goethe", "Goethe-Zertifikat"], telc: ["telc", "telc Deutsch"], dtz: ["DTZ", "Deutsch-Test für Zuwanderer"] };
-  function orgsFor(L0) { return L0 === "A1" ? ["goethe"] : L0 === "A2" ? ["goethe", "dtz"] : ["goethe", "telc", "dtz"]; }
+  var ORGS = { goethe: ["Goethe", "Goethe-Zertifikat"], telc: ["telc", "telc Deutsch"], oesd: ["ÖSD", "ÖSD Zertifikat"], dtz: ["DTZ", "Deutsch-Test für Zuwanderer"] };
+  function orgsFor(L0) { return L0 === "A1" ? ["goethe", "telc", "oesd"] : ["goethe", "telc", "oesd", "dtz"]; }
   function org() { var o = S.org || "goethe"; return orgsFor(lvl()).indexOf(o) >= 0 ? o : "goethe"; }
   function setOrg(v) { S.org = v; save(); exam(); }
   function curMocks() { return MOCK_LIST.filter(function (M) { var o = M.org || "goethe"; return o === org() && (M.lv === lvl() || o === "dtz"); }); }
@@ -973,7 +975,7 @@ var App = (function () {
     stopTimer(); trS();
     var c = chance(), exd = pref("examDate", ""), left = exd ? L.daysBetween(T, exd) : null, d = dly();
     var h = '<div class="zhero"><div class="zring" style="--p:' + (c || 0) + '"><b>' + (c == null ? "–" : c + "%") + '</b><span>Chance</span></div>' +
-      '<div class="zinfo"><div class="zlab">Dein Ziel</div><div class="zgoal">' + (org() === "goethe" ? { A1: "Goethe A1 · Start Deutsch 1", A2: "Goethe-Zertifikat A2", B1: "Goethe-Zertifikat B1" }[lvl()] : org() === "telc" ? "telc Deutsch B1" : "DTZ · Deutsch-Test für Zuwanderer") + "</div>" +
+      '<div class="zinfo"><div class="zlab">Dein Ziel</div><div class="zgoal">' + (org() === "goethe" ? { A1: "Goethe A1 · Start Deutsch 1", A2: "Goethe-Zertifikat A2", B1: "Goethe-Zertifikat B1" }[lvl()] : org() === "dtz" ? "DTZ · Deutsch-Test für Zuwanderer" : ORGS[org()][1] + " " + lvl()) + "</div>" +
       (left != null ? '<div class="zcount"><b>' + Math.max(0, left) + "</b> " + (left === 1 ? "Tag" : "Tage") + " bis zur Prüfung</div>" : '<div class="zcount">Noch kein Prüfungsdatum</div>') +
       '<label class="zdate">' + ic("calendar") + "<span>" + (exd ? "Datum ändern" : "Prüfungsdatum setzen") + '</span><input type="date" value="' + esc(exd) + '" onchange="App.examDate(this.value);App.go(\'exam\')"></label></div></div>';
     var DESC = { h: "Hör zu und markiere, was du verstanden hast", l: "Lies Texte und beantworte Fragen", s: "Schreib Texte und bekomm Feedback", sp: "Sprich und bekomm eine Bewertung" };
@@ -986,11 +988,9 @@ var App = (function () {
     }).join("") + "</div>";
     h = top + '<h3 class="zh">Deine Prüfung</h3>' + h;
     h += '<div class="mut sm" style="margin:4px 4px 0">' + (c == null ? "Mach ein Training oder einen Modelltest, dann schätzt die App deine Bestehenschance." : "Geschätzt aus Training, Modelltests und deiner Reise. Ab 60 % bestehst du.") + E(c == null ? "Do one practice set or mock test to get your chance of passing." : "Estimated from practice, mock tests and your journey. 60% = pass.") + "</div>";
-    h += '<h3 class="zh">Täglich</h3><div class="zdaily">' + [["qotd", "lightbulb", "Frage des Tages"], ["wquiz", "brain", "Wort-Quiz"], ["wordle", "target", "Wordle"]].map(function (a) {
-      return '<button class="zd' + (d[a[0]] ? " done" : "") + '" onclick="App.' + a[0] + '()">' + ic(d[a[0]] ? "circle-check" : a[1]) + "<b>" + a[2] + "</b><span>" + (d[a[0]] ? "erledigt" : "heute neu") + "</span></button>";
-    }).join("") + "</div>";
 
-    h += calendarHtml() + mocksHtml();
+
+    h += mocksHtml();
     set(h);
   }
   function ago(t) { var m = Math.round((Date.now() - t) / 60000); return m < 2 ? "gerade eben" : m < 60 ? "vor " + m + " Min." : m < 1440 ? "vor " + Math.round(m / 60) + " Std." : "vor " + Math.round(m / 1440) + " Tagen"; }
@@ -1007,26 +1007,11 @@ var App = (function () {
 
   // ----- daily: question of the day -----
   function qPool() { var p = []; lvDays().map(function (i) { return DAYS[i]; }).forEach(function (D) { (D.d || []).forEach(function (x) { if (x.k === "mc" && x.o) p.push(x); }); }); return p; }
-  function qotd() {
-    sub = "qotd"; var p = qPool(); QD = p[dayHash(T + "q" + lvl()) % p.length];
-    set('<div class="zlab2">' + ic("lightbulb") + "Frage des Tages · " + lvl() + " · " + esc(T) + '</div><div class="card"><h2 style="margin:0 0 8px">' + esc(QD.q) + "</h2>" +
-      QD.o.map(function (o, j) { return '<button class="opt" data-j="' + j + '" onclick="App.qPick(' + j + ')">' + esc(o) + "</button>"; }).join("") + '<div id="qfb"></div></div>');
-  }
-  function qPick(j) {
-    var all = document.querySelectorAll(".opt"), ok = j === QD.a, d = dly();
-    [].forEach.call(all, function (b) { b.disabled = true; }); all[QD.a].classList.add("ok"); if (!ok) all[j].classList.add("bad");
-    document.getElementById("qfb").innerHTML = '<div class="fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "Richtig!" : "Leider falsch.") + "</div>" + (QD.why ? '<div class="note">' + ic("lightbulb") + "<span>" + esc(QD.why) + "</span></div>" : "") +
-      '<button class="btn" onclick="App.go(\'exam\')">Fertig</button>';
-    if (!d.qotd) { d.qotd = 1; xp(ok ? 5 : 2); }
-  }
+
+
 
   // ----- daily: word quiz -----
-  function wquiz() {
-    sub = "wquiz";
-    var ds = lvDays(), keys = Object.keys(ALLW).filter(function (k) { return ds.indexOf(ALLW[k].day) >= 0; });
-    if (keys.length < 8) keys = Object.keys(ALLW);
-    WQ = { items: shuffle(keys).slice(0, 5), i: 0, right: 0 }; wqPage();
-  }
+
   function wqPage() {
     var k = WQ.items[WQ.i], w = ALLW[k].w, others = shuffle(Object.keys(ALLW).filter(function (x) { return x !== k && ALLW[x].w[1] !== w[1]; })).slice(0, 3);
     WQ.opts = shuffle([w[1]].concat(others.map(function (x) { return ALLW[x].w[1]; }))); WQ.ans = WQ.opts.indexOf(w[1]);
@@ -1113,10 +1098,10 @@ var App = (function () {
     return best;
   }
   function pick1(list) { return list[Math.floor(Math.random() * list.length)]; }
-  function trHead(k, t) { return '<div class="zlab2 zk-' + k + '">' + ic(SKN[k][1]) + "Training " + SKN[k][0] + " · " + esc(t) + "</div>"; }
   function optsHtml(x, k) { return optList(x.o, k, "App.trPick(this)", 1); }
   function optList(o, k, fn, letters) {
-    var short = o.every(function (v) { return String(v).length <= 2; });
+    var short = o.every(function (v) { return String(v).length <= 2; }), pills = !short && o.length <= 3 && o.every(function (v) { return String(v).length <= 8; });
+    if (pills) return '<div class="pills">' + o.map(function (v, j) { return '<button class="opt" data-k="' + k + '" data-j="' + j + '" onclick="' + fn + '">' + esc(String(v).charAt(0).toUpperCase() + String(v).slice(1)) + "</button>"; }).join("") + "</div>";
     var b = o.map(function (v, j) { return '<button class="opt" data-k="' + k + '" data-j="' + j + '" onclick="' + fn + '">' + (letters && !short ? String.fromCharCode(97 + j) + ") " : "") + esc(v) + "</button>"; }).join("");
     return short ? '<div class="og">' + b + "</div>" : b;
   }
@@ -1143,11 +1128,13 @@ var App = (function () {
     TRT = ti; var PICK = null;
     var p = pick1(pool), M = MOCK_LIST[p[0]], h;
     if (k === "l") {
-      var P = M.ex.lesen[p[1]], sents = splitS(P.text || (P.ads || []).join("\n\n"));
-      TR = { k: k, P: P, en: M.en.lesen[p[1]] || {}, sents: sents };
-      h = trHead(k, M.lv + " · " + P.teil) + '<div class="card"><div class="mut sm">' + esc(P.info) + '</div><div class="mut sm" style="margin-top:6px">' + ic("pointer") + 'Tippe auf ein Wort für die Bedeutung.</div><div class="entry" onclick="App.tapWord(event)" style="margin-top:8px">' + sents.map(function (s, i) { return '<span class="sn" data-i="' + i + '">' + esc(s) + "</span>"; }).join("") + "</div></div>";
-      P.q.forEach(function (x, j) { h += '<div class="card"><b>' + (j + 1) + ". " + esc(x.q) + "</b>" + optsHtml(x, j) + '<button class="zhint" onclick="App.trHint(' + j + ')">' + ic("lightbulb") + 'Hinweis: Wo steht das im Text?</button><div class="trfb" id="tf' + j + '"></div></div>'; });
-      h += '<div id="trend"><button class="btn" onclick="App.trCheck()">Prüfen</button></div>';
+      var P = M.ex.lesen[p[1]], D = docsHtml(P.text || (P.ads || []).join("\n\n"));
+      TR = { k: k, P: P, en: M.en.lesen[p[1]] || {}, sents: D.sents };
+      var tn = String(P.teil).split("—"), nQ = P.q.length;
+      h = trHead(k, M.lv + " · " + P.teil) + '<div class="card xdoc"><div class="row"><h3 class="xdt">' + esc((tn[1] || tn[0]).trim()) + '</h3><button class="ib2" onclick="document.querySelectorAll(\'.xdoc .en\').forEach(function(e){e.classList.toggle(\'show\')})">' + gl("languages") + '</button></div><div class="mut sm">' + esc(P.info) + " · Tippe auf ein Wort für die Bedeutung." + '</div><div class="en fen">' + esc((M.en.lesen[p[1]] || {}).text || "") + '</div><div class="entry docs" onclick="App.tapWord(event)">' + D.html + "</div></div>" +
+        '<button class="qpill" onclick="App.qSheet()">' + gl("list") + 'Fragen <b id="qpn">0/' + nQ + '</b></button><div id="qsheet"><div class="qsh"><span class="grab"></span><div class="row"><h3>' + esc(String(P.teil).split("—")[0].trim()) + " – " + esc(M.name) + '</h3><button class="ib2" onclick="App.qSheet(0)">' + gl("x") + '</button></div></div><div class="qsb">';
+      P.q.forEach(function (x, j) { h += '<div class="qq"><b>' + (j + 1) + ". " + esc(x.q) + "</b>" + optsHtml(x, j) + '<button class="zhint" onclick="App.qSheet(0);App.trHint(' + j + ')">' + gl("lightbulb") + 'Hinweis: Wo steht das im Text?</button><div class="trfb" id="tf' + j + '"></div></div>'; });
+      h += '<div id="trend"><button class="btn" id="qall" onclick="App.trCheck()">Alle Fragen beantworten (0/' + nQ + ')</button></div></div></div>';
     } else if (k === "h") {
       var H = M.ex.hoeren[p[1]];
       TR = { k: k, P: H, en: M.en.hoeren[p[1]] || [] };
@@ -1159,6 +1146,7 @@ var App = (function () {
     } else if (k === "s") {
       var W = M.ex.schreiben[p[1]];
       TR = { k: k, P: W };
+      if (W.form) { set(trHead(k, M.lv + " · " + W.teil) + formHtml(W.form, '<div id="trend"><button class="btn" onclick="App.trForm()">Prüfen</button></div>')); TR.mi = p[0]; TR.ti = p[1]; S.lastTr = { k: k, ti: p[1], title: W.form.title, lv: lvLabel(), t: Date.now() }; save(); return; }
       h = trHead(k, M.lv + " · " + W.teil) + '<div class="card"><div class="entry">' + esc(W.task) + "</div>" + E(W.taskEn) + "</div>" +
         '<details class="card zrm"><summary>' + ic("message-circle") + "Redemittel einfügen</summary>" + REDEMITTEL.filter(function (c) { return c.k === "Schreiben"; }).map(function (c) {
           return '<div class="mut sm" style="margin-top:8px">' + esc(c.t) + '</div><div class="chips">' + c.p.map(function (x) { return '<button class="chip" onclick="App.trIns(' + q(x[0]) + ')">' + esc(x[0]) + "</button>"; }).join("") + "</div>";
@@ -1178,12 +1166,12 @@ var App = (function () {
         set(h); TR.mi = p[0]; TR.ti = p[1]; S.lastTr = { k: k, ti: p[1], title: String(P2.teil), lv: lvLabel(), t: Date.now() }; save();
         return;
       }
-      TR = { k: k, P: P2 };
-      h = trHead(k, M.lv + " · " + P2.teil) + '<div class="card"><h2 style="margin:0">„' + esc(P2.topic) + "“</h2>" + E(P2.topicEn) + '<div class="mut sm" style="margin-top:8px">Sprich 1–2 Minuten. Diese Punkte helfen dir:</div><div class="chips">' + P2.prompts.map(function (x) { return '<span class="chip">' + esc(x) + "</span>"; }).join("") + "</div></div>" +
+      TR = { k: k, P: P2, mi: p[0], ti: p[1] };
+      h = trHead(k, M.lv + " · " + P2.teil) + simHtml(P2) + '<details class="card"><summary><b>Aufgabe, Stichpunkte & Redemittel</b></summary>' + trHead0(k, M.lv + " · " + P2.teil) + '<div class="card"><h2 style="margin:0">„' + esc(P2.topic) + "“</h2>" + E(P2.topicEn) + '<div class="mut sm" style="margin-top:8px">Sprich 1–2 Minuten. Diese Punkte helfen dir:</div><div class="chips">' + P2.prompts.map(function (x) { return '<span class="chip">' + esc(x) + "</span>"; }).join("") + "</div></div>" +
         '<div class="card"><h3>Redemittel</h3>' + REDEMITTEL.filter(function (c) { return c.t === "Meinung sagen" || c.t === "Präsentieren (B1)"; }).map(function (c) {
           return c.p.slice(0, 3).map(function (x) { return '<div class="note"><span>' + esc(x[0]) + E(x[1]) + "</span>" + sayBtn(x[0]) + "</div>"; }).join("");
         }).join("") + "</div>" +
-        '<button class="btn" onclick="App.trSpeak()">' + ic("mic") + 'Sprechen starten</button><div id="trrep"></div>';
+        "</details>" + '<div id="trrep"></div>';
     }
     set(h); TR.mi = p[0]; TR.ti = p[1]; S.lastTr = { k: k, ti: p[1], title: String(M.ex[SKEY[k]][p[1]].teil), lv: lvLabel(), t: Date.now() }; save();
   }
@@ -1196,12 +1184,12 @@ var App = (function () {
   }
   function trCardsDone() {
     var v = TR.sc.filter(function (x) { return x != null; }), avg = v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : 0;
-    var tr = trS().sp; tr[0] += avg / 100; tr[1] += 1; xp(5 + v.length * 2); markSolved();
+    var tr = trS().sp; tr[0] += avg / 100; tr[1] += 1; xp(5 + v.length * 2); markSolved(); logAct("sp");
     set('<div class="card flash"><div class="big">' + Math.round(avg) + ' %</div><div class="mut">' + v.length + " von " + TR.rows.length + ' gesprochen</div></div><button class="btn" onclick="App.train(\'sp\',' + (TRT == null ? "null" : TRT) + ')">Nächste Aufgabe →</button><button class="btn alt" onclick="App.trainMenu(\'sp\')">Alle Teile</button>');
   }
   function trPick(el) {
     [].forEach.call(document.querySelectorAll('.opt[data-k="' + el.dataset.k + '"]'), function (b) { b.style.borderColor = ""; delete b.dataset.sel; });
-    el.style.borderColor = "var(--brand)"; el.dataset.sel = 1;
+    el.style.borderColor = "var(--brand)"; el.dataset.sel = 1; qCount();
   }
   function trHint(j) {
     var i = evidence(TR.sents, TR.P.q[j]), s = document.querySelector('.sn[data-i="' + i + '"]');
@@ -1225,7 +1213,7 @@ var App = (function () {
       } else fb = '<div class="note sm">' + ic("scroll-text") + "<span><b>Transkript:</b> " + esc(x.say) + E(TR.en[j]) + "</span></div>";
       document.getElementById("tf" + j).innerHTML = fb;
     });
-    var tr = trS()[k]; tr[0] += right; tr[1] += qs.length; xp(right * 2); markSolved(); stageDone(k);
+    var tr = trS()[k]; tr[0] += right; tr[1] += qs.length; xp(right * 2); markSolved(); stageDone(k); logAct(k);
     if (k === "l" && TR.en.text) V().querySelector(".entry").insertAdjacentHTML("afterend", '<details style="margin-top:8px"><summary class="mut sm">English translation</summary><div class="en">' + esc(TR.en.text) + "</div></details>");
     document.getElementById("trend").innerHTML = '<div class="fb ' + (right >= qs.length * 0.6 ? "ok" : "bad") + '">' + right + " / " + qs.length + " richtig</div>" +
       '<button class="btn" onclick="App.train(\'' + k + "'," + (TRT == null ? "null" : TRT) + ')">Nächste Aufgabe →</button><button class="btn alt" onclick="App.trainMenu(\'' + k + '\')">Alle Teile</button>';
@@ -1291,7 +1279,8 @@ var App = (function () {
       '<div class="card"><h3>' + ic("star") + "Musterlösung</h3><div class=\"entry\">" + esc(P.m) + "</div>" + E(P.mEn) + "</div>" +
       '<button class="btn" onclick="App.train(\'s\')">Nächste Aufgabe →</button><button class="btn alt" onclick="App.go(\'exam\')">Zurück zum Prüfungszentrum</button>';
     var tr = trS().s; tr[0] += r.total / 100; tr[1] += 1; xp(10); markSolved();
-    var el = document.getElementById("trrep"); el.innerHTML = h; el.scrollIntoView({ behavior: "smooth" });
+    var el = document.getElementById("trrep"); el.innerHTML = h + '<div id="smart"><div class="card mut">' + gl("sparkles") + " Smarte Korrektur läuft …</div></div>"; el.scrollIntoView({ behavior: "smooth" }); logAct("s");
+    smartCheck(t).then(function (res) { var sm = document.getElementById("smart"); if (sm) sm.innerHTML = smartHtml(t, res); });
   }
   function trSpeak() {
     var P = TR.P;
@@ -1428,7 +1417,7 @@ var App = (function () {
       }
       if (ok) right++;
     });
-    xp(right * 2); stageDone("g"); S.gq = S.gq || {}; S.gq[GQ.d] = 1; save();
+    xp(right * 2); stageDone("g"); logAct("g"); S.gq = S.gq || {}; S.gq[GQ.d] = 1; save();
     document.getElementById("gend").innerHTML = '<div class="fb ' + (right >= GQ.items.length * 0.6 ? "ok" : "bad") + '">' + right + " / " + GQ.items.length + " richtig</div>" +
       '<button class="btn" onclick="App.grammar()">Alle Themen</button>';
   }
@@ -1462,7 +1451,7 @@ var App = (function () {
       var all = document.querySelectorAll('.opt[data-k="' + k + '"]'), sel = document.querySelector('.opt[data-k="' + k + '"][data-sel]'), ok = sel && +sel.dataset.j === x[2];
       [].forEach.call(all, function (b) { b.disabled = true; }); all[x[2]].classList.add("ok"); if (sel && !ok) sel.classList.add("bad"); if (ok) right++;
     });
-    S.pod = S.pod || {}; var first = S.pod[PC.i] == null; S.pod[PC.i] = Math.max(S.pod[PC.i] || 0, right); xp(first ? right * 3 : 1);
+    S.pod = S.pod || {}; var first = S.pod[PC.i] == null; dly().pod = 1; logAct("h"); S.pod[PC.i] = Math.max(S.pod[PC.i] || 0, right); xp(first ? right * 3 : 1);
     var tr = trS().h; tr[0] += right; tr[1] += P.q.length; save();
     document.getElementById("pcend").innerHTML = '<div class="fb ' + (right >= 2 ? "ok" : "bad") + '">' + right + " / 3 richtig</div>" + '<button class="btn" onclick="App.podcast()">Alle Folgen</button>';
   }
@@ -1471,10 +1460,10 @@ var App = (function () {
   var TK = { h: ["headphones", "t-h"], l: ["book-open", "t-l"], s: ["square-pen", "t-s"], sp: ["mic", "t-sp"], g: ["puzzle", "t-g"], v: ["bookmark", "t-v"], p: ["radio", "t-p"], t: ["clipboard-check", "t-n"], r: ["repeat", "t-n"], m: ["message-circle", "t-sp"], e: ["search", "t-l"], w: ["pen-line", "t-s"], map: ["map", "t-n"] };
   function tile(k, sz) { var t = TK[k] || TK.t; return '<span class="tile ' + t[1] + (sz ? " " + sz : "") + '">' + gl(t[0]) + "</span>"; }
   function ring(p, cls) { return '<span class="ring ' + (cls || "") + '" style="--p:' + Math.max(0, Math.min(100, Math.round(p || 0))) + '"></span>'; }
-  function lvLabel() { return org() === "goethe" ? "Goethe " + lvl() : org() === "telc" ? "telc " + lvl() : "DTZ A2–B1"; }
+  function lvLabel() { return org() === "dtz" ? "DTZ A2–B1" : ORGS[org()][0] + " " + lvl(); }
   function levelBtn() { return '<button class="lvbtn" onclick="App.lvPick()">Level: ' + esc(lvLabel()) + " " + gl("chevron-down") + "</button>"; }
   function lvPick() {
-    var opts = [["A1", "goethe", "Goethe A1", "Start Deutsch 1"], ["A2", "goethe", "Goethe A2", "Goethe-Zertifikat A2"], ["B1", "goethe", "Goethe B1", "Goethe-Zertifikat B1"], ["B1", "telc", "telc B1", "telc Deutsch B1 · mit Sprachbausteinen"], ["B1", "dtz", "DTZ A2–B1", "Deutsch-Test für Zuwanderer"]];
+    var opts = [["A1", "goethe", "Goethe A1", "Start Deutsch 1"], ["A2", "goethe", "Goethe A2", "Goethe-Zertifikat A2"], ["B1", "goethe", "Goethe B1", "Goethe-Zertifikat B1"], ["A1", "telc", "telc A1", "Start Deutsch 1"], ["A2", "telc", "telc A2", "Start Deutsch 2"], ["B1", "telc", "telc B1", "telc Deutsch B1 · mit Sprachbausteinen"], ["A1", "oesd", "ÖSD A1", "ÖSD Zertifikat A1"], ["A2", "oesd", "ÖSD A2", "ÖSD Zertifikat A2"], ["B1", "oesd", "ÖSD B1", "ÖSD Zertifikat B1"], ["B1", "dtz", "DTZ A2–B1", "Deutsch-Test für Zuwanderer"]];
     openModal('<div class="shead"><h3>Level wählen</h3><button class="ib2" onclick="App.closeModal()">' + gl("x") + "</button></div>" + opts.map(function (o) {
       var on = lvl() === o[0] && org() === o[1];
       return '<button class="lvopt' + (on ? " on" : "") + '" onclick="App.pickLv(\'' + o[0] + "','" + o[1] + '\')"><b>' + o[2] + "</b><span>" + o[3] + "</span>" + (on ? gl("check") : "") + "</button>";
@@ -1504,12 +1493,13 @@ var App = (function () {
       ["t", "Tagestest", "4 von 6 richtig → weiter nach " + esc(CITY[Math.min(LAST, d + 1)]), "App.stageGo(" + d + ",'t')"]];
     var h = '<div class="dhead"><h1 class="hello">' + hello() + ",<br>Muhammad!</h1><button class=\"ib2\" onclick=\"App.go('settings')\">" + gl("settings") + "</button></div>" + levelBtn() +
       '<div class="jcard"><h2>' + gl("map") + 'Meine Prüfungsreise</h2><div class="jsub">Station ' + (d + 1) + " · " + esc(D.t) + '</div><span class="pin">' + gl("map-pin") + esc(CITY[d]) + "</span>" +
-      '<div class="jlinks"><button onclick="App.help()">' + gl("messages-square") + 'Brezel fragen</button><button onclick="App.go(\'exam\')">' + gl("sparkles") + "Mein Feedback</button></div><div class=\"tl\">" +
+      '<div class="jlinks"><button onclick="App.help()">' + gl("messages-square") + 'Brezel fragen</button><button onclick="App.analysis()">' + gl("sparkles") + "Mein Feedback</button></div><div class=\"tl\">" +
       steps.map(function (s, i) {
         var done = s[0] === "t" ? testPassed(d) : o[s[0]];
         return '<button class="tli' + (done ? " done" : "") + '" onclick="' + s[3] + '"><span class="tlic">' + tile(s[0], "round") + (i ? '<i class="num">' + (i + 1) + "</i>" : "") + (done ? '<i class="ok">' + gl("check") + "</i>" : "") + '</span><span class="tlt"><b>' + s[1] + "</b><span>" + s[2] + "</span></span></button>";
       }).join("") + "</div>" +
-      '<div class="jfoot">' + (c == null ? "Mach ein paar Übungen – dann schätze ich deine Bestehenschance." : "Deine Bestehenschance liegt gerade bei <b>" + c + " %</b>.") + ' <button class="lnk" onclick="App.go(\'plan\')">Zur Reisekarte →</button></div></div>';
+      '<div class="jfoot">' + (c == null ? "Mach ein paar Übungen – dann schätze ich deine Bestehenschance." : "Deine Bestehenschance liegt gerade bei <b>" + c + " %</b>.") + ' <button class="lnk" onclick="App.go(\'plan\')">Zur Reisekarte →</button></div>' +
+      '<button class="btn" style="margin-top:14px" onclick="App.go(\'exam\')">Zu den Übungen ' + gl("chevron-right") + '</button><button class="lnk an" onclick="App.analysis()">' + gl("chart-no-axes-column") + "Meine Analyse ansehen</button></div>" + cal14() + dailyCard();
     return h;
   }
   // flashcard sheet for the stage words (Zertifly "Study 10 words")
@@ -1548,6 +1538,250 @@ var App = (function () {
   function totalOf(k) { var n = 0; curMocks().forEach(function (M) { n += M.ex[SKEY[k]].length; }); return n; }
   function markSolved() { if (!TR || TR.mi == null) return; S.solved = S.solved || {}; var key = solvedKey(TR.k); (S.solved[key] = S.solved[key] || {})[TR.mi + "-" + TR.ti] = 1; save(); }
 
+  // ================= Zertifly sections: calendar, daily activities, games, analysis, exercise screens, smart correction =================
+  var ACTK = ["h", "l", "s", "sp", "g"];
+  function logAct(k) { S.act = S.act || {}; var o = S.act[T] = S.act[T] || {}; o[k] = (o[k] || 0) + 1; save(); }
+  function cal14() {
+    var dow = (new Date(T + "T12:00:00").getDay() + 6) % 7, start = L.addDays(T, -dow - 7), act = S.act || {}, tot = 0, rows = "";
+    for (var r = 0; r < 2; r++) {
+      rows += '<div class="c14">';
+      for (var c = 0; c < 7; c++) {
+        var d = L.addDays(start, r * 7 + c), o = act[d] || {};
+        ACTK.forEach(function (k) { if (d <= T && L.daysBetween(d, T) < 14) tot += o[k] || 0; });
+        rows += '<div class="c14d' + (d === T ? " now" : "") + (d > T ? " fut" : "") + '"><span>' + "MDMDFSS"[c] + "</span>" + ACTK.map(function (k) { return '<i class="' + (o[k] ? "on d-" + k : "") + '"></i>'; }).join("") + "</div>";
+      }
+      rows += "</div>";
+    }
+    return '<div class="card c14card"><div class="row"><h3 class="c14t">' + gl("calendar") + 'Lernkalender</h3><span class="mut sm" style="flex:none">Letzte 14 Tage</span></div>' + rows +
+      '<div class="c14f"><span class="tile t-sp sm">' + gl("flame") + '</span><b class="big2">' + L.liveStreak(S.st, T) + '</b><span class="mut">Tage Serie</span><span style="flex:1"></span><span class="c14n"><b class="big2">' + tot + '</b><span class="mut sm">Übungen in 14 Tagen</span></span></div>' +
+      '<div class="c14leg">' + [["h", "Hören"], ["l", "Lesen"], ["s", "Schreiben"], ["sp", "Sprechen"], ["g", "Wörter & Grammatik"]].map(function (x) { return '<span><i class="on d-' + x[0] + '"></i>' + x[1] + "</span>"; }).join("") + "</div></div>";
+  }
+  function gamesDone() { var d = dly(); return ["wordle", "art", "sent", "verb"].filter(function (k) { return d[k]; }).length; }
+  function dailyCard() {
+    var d = dly(), acts = [["qotd", "Frage des Tages", "t-q", "message-circle", "App.qotd()", d.qotd], ["wquiz", "Wort-Quiz", "t-v", "list", "App.wquiz()", d.wquiz], ["games", "Tagesspiele", "t-gm", "gamepad-2", "App.games()", gamesDone() >= 4], ["pod", "Hörcast", "t-p", "radio", "App.podcast()", d.pod]];
+    var done = acts.filter(function (a) { return a[5]; }).length, nx = acts.filter(function (a) { return !a[5]; })[0];
+    return '<div class="card dcard"><h3 class="c14t">' + gl("sparkles") + 'Tägliche Aktivitäten</h3><div class="dgrid">' + acts.map(function (a) {
+      return '<button class="dact k-' + a[0] + (a[5] ? " done" : "") + '" onclick="' + a[4] + '"><span class="tile ' + a[2] + '">' + gl(a[3]) + "</span><b>" + a[1] + "</b>" + (a[5] ? '<i class="ok">' + gl("check") + "</i>" : "") + "</button>";
+    }).join("") + "</div>" +
+      (nx ? '<button class="dnext" onclick="' + nx[4] + '"><span class="tile ' + nx[2] + ' sm">' + gl(nx[3]) + '</span><span class="pt"><span class="sm mut">Heute ' + done + "/4 " + '<i class="mbar"><i style="width:' + done * 25 + '%"></i></i></span><b>Als Nächstes: ' + nx[1] + '</b></span><span class="lnk">Start ' + gl("chevron-right") + "</span></button>" : '<div class="dnext"><b>Alle 4 Aktivitäten erledigt – stark! 🎉</b></div>') + "</div>";
+  }
+  // ----- Analyse -----
+  function analysis() {
+    sub = "lernen";
+    var c = chance(), sc = SKK.map(function (k) { return [k, skillScore(k)]; }), known = sc.filter(function (x) { return x[1] != null; }).sort(function (a, b) { return a[1] - b[1]; });
+    var h = xhead("Mein Feedback", "Meine Analyse") + '<div class="zhero"><div class="zring" style="--p:' + (c || 0) + '"><b>' + (c == null ? "–" : c + "%") + '</b><span>Chance</span></div><div class="zinfo"><div class="zlab">' + esc(lvLabel()) + '</div><div class="zgoal">' + (c == null ? "Noch zu wenig Daten" : c >= 60 ? "Auf Kurs zum Bestehen" : "Noch nicht ganz") + "</div>" +
+      (known.length ? '<div class="zcount">Schwächstes Modul: <b style="font-size:18px">' + SKN[known[0][0]][0] + " (" + known[0][1] + "%)</b></div>" : "") + "</div></div>";
+    h += '<div class="card">' + sc.map(function (x) {
+      var k = x[0], tr = trS()[k];
+      return '<div class="arow">' + tile(k, "sm") + '<div class="ab"><div class="row"><b class="c-' + k + '">' + SKN[k][0] + '</b><b>' + (x[1] == null ? "–" : x[1] + " %") + '</b></div><div class="abar"><i class="c-bg-' + k + '" style="width:' + (x[1] || 0) + '%"></i></div><span class="sm mut">' + solvedOf(k) + " / " + totalOf(k) + " Teile gelöst · " + tr[1] + " Versuche</span></div></div>";
+    }).join("") + "</div>";
+    if (known.length) h += '<div class="card"><h3>' + gl("lightbulb") + "Empfehlung</h3><div>Übe als Nächstes <b>" + SKN[known[0][0]][0] + "</b>. Ziel: in jedem Modul über 60 %.</div>" + '<button class="btn" onclick="App.trainMenu(\'' + known[0][0] + '\')">' + SKN[known[0][0]][0] + " üben</button></div>";
+    var ex = lvExams().slice(-5).reverse();
+    if (ex.length) h += '<div class="card"><h3>' + gl("trophy") + "Letzte Modelltests</h3>" + ex.map(function (e) { return '<div class="note"><span>' + esc(e.date) + " · " + (e.total != null ? e.total + " / 100" : ["l", "h", "s", "sp"].filter(function (k) { return e[k] != null; }).map(function (k) { return SKN[k][0] + " " + e[k] * 4 + "%"; }).join(", ")) + "</span></div>"; }).join("") + "</div>";
+    h += cal14();
+    set(h);
+  }
+  // ----- generic modal quiz (Word-Quiz, Verben, Artikel) -----
+  var MQ = null;
+  function mqStart(o) { MQ = o; MQ.i = 0; MQ.score = 0; MQ.sel = null; mqRender(); }
+  function mqRender() {
+    var it = MQ.items[MQ.i], n = MQ.items.length;
+    openModal('<div class="mqh"><span>Frage ' + (MQ.i + 1) + " / " + n + '</span><button class="ib2" onclick="App.mqExit()">' + gl("x") + '</button></div><div class="mbar big"><i style="width:' + (MQ.i * 100 / n) + '%"></i></div><div class="mqs">Punkte: ' + MQ.score + "</div>" +
+      '<h2 class="mqp">' + esc(it.p) + (it.say ? " " + sayBtn(it.say) : "") + '</h2><div class="mqsub">' + esc(it.sub || "") + "</div>" +
+      '<div class="' + (MQ.art ? "mqart" : "") + '">' + it.o.map(function (o, j) {
+        var cls = MQ.sel == null ? "" : j === it.a ? " ok" : j === MQ.sel ? " bad" : "";
+        return '<button class="mqo' + cls + (MQ.art ? " a-" + o : "") + '" onclick="App.mqPick(' + j + ')">' + (MQ.art ? "" : '<span class="lt">' + "ABCD"[j] + "</span>") + esc(o) + "</button>";
+      }).join("") + "</div>" + (MQ.sel != null && it.ex ? '<div class="note sm"><span>' + esc(it.ex) + "</span></div>" : "") +
+      '<button class="btn tv"' + (MQ.sel == null ? " disabled" : "") + ' onclick="App.mqNext()">' + (MQ.i + 1 < n ? "Nächste Frage " : "Ergebnis ") + gl("arrow-right") + '</button><button class="btn gray" onclick="App.mqExit()">Beenden</button>');
+  }
+  function mqPick(j) { if (MQ.sel != null) return; MQ.sel = j; if (j === MQ.items[MQ.i].a) MQ.score++; else if (MQ.items[MQ.i].miss) MQ.items[MQ.i].miss(); if (MQ.items[MQ.i].say) speak(MQ.items[MQ.i].say); mqRender(); }
+  function mqNext() {
+    MQ.i++; MQ.sel = null;
+    if (MQ.i < MQ.items.length) return mqRender();
+    var d = dly(), first = !d[MQ.key]; d[MQ.key] = 1; xp(first ? MQ.score * 2 : 1); logAct("g");
+    openModal('<div class="mqdone">' + mascotMini() + '<div class="big">' + MQ.score + " / " + MQ.items.length + '</div><div class="mut">' + esc(MQ.title) + (MQ.score >= MQ.items.length * 0.8 ? " – super gemacht!" : " – morgen gibt es eine neue Runde.") + '</div></div><button class="btn" onclick="App.mqExit()">Fertig</button>');
+  }
+  function mqExit() { closeModal(); MQ = null; go(tab || "home"); }
+  function lvWords() { var ds = lvDays(), out = []; ds.forEach(function (i) { DAYS[i].w.forEach(function (w) { out.push(w); }); }); return out.length > 20 ? out : Object.keys(ALLW).map(function (k) { return ALLW[k].w; }); }
+  function wquiz() {
+    var ws = shuffle(lvWords()).slice(0, 10), all = lvWords();
+    mqStart({ key: "wquiz", title: "Wort-Quiz " + lvl(), items: ws.map(function (w) {
+      var o = shuffle([w[0]].concat(shuffle(all.filter(function (x) { return x[1] !== w[1] && x[0] !== w[0]; })).slice(0, 3).map(function (x) { return x[0]; })));
+      return { p: w[1], sub: "Wähle die deutsche Übersetzung", o: o, a: o.indexOf(w[0]), say: w[0], ex: w[2] ? w[2] + " — " + (w[3] || "") : "", miss: function () { if (!S.cards[w[0]]) S.cards[w[0]] = L.newCard(T); } };
+    }) });
+  }
+  // ----- Tagesspiele -----
+  function games() {
+    var d = dly(), G = [["wordle", "t-gw", "W", "Tages-Wordle", "Errate das Wort mit 5 Buchstaben in 6 Versuchen!", "App.closeModal();App.wordle()"], ["art", "t-v", "der", "Artikel-Runde", "10 Nomen: der, die oder das?", "App.artRound()"], ["sent", "t-g", "", "Satz-Runde", "5 Sätze: bring die Wörter in die richtige Reihenfolge", "App.sentRound()"], ["verb", "t-s", "ging", "Verb-Runde", "10 Fragen: Verbformen und Präpositionen", "App.verbRound()"]];
+    openModal('<div class="shead"><h3>Tagesspiele</h3><button class="ib2" onclick="App.closeModal()">' + gl("x") + '</button></div><div class="mut" style="margin-bottom:10px">' + gamesDone() + "/4 Spiele heute erledigt. Jeden Tag eine neue Runde.</div>" + G.map(function (g) {
+      return '<button class="grow" onclick="' + g[5] + '"><span class="tile ' + g[1] + ' txt">' + (g[2] ? g[2] : gl("blocks")) + '</span><span class="pt"><b>' + g[3] + '</b><span class="sm mut">' + g[4] + '</span></span><span class="lnk">' + (d[g[0]] ? gl("check") : "Spielen " + gl("chevron-right")) + "</span></button>";
+    }).join(""));
+  }
+  function artRound() {
+    var ns = shuffle(lvWords().filter(function (w) { return /^(der|die|das) [A-ZÄÖÜ]/.test(w[0]); })).slice(0, 10);
+    mqStart({ key: "art", art: 1, title: "Artikel-Runde", items: ns.map(function (w) { var m = w[0].split(" "), art = m[0]; return { p: m.slice(1).join(" "), sub: w[1], o: ["der", "die", "das"], a: ["der", "die", "das"].indexOf(art), say: w[0], ex: w[2] || "" }; }) });
+  }
+  function verbRound() {
+    var items = [], PR = ["auf", "an", "für", "über", "um", "mit", "vor", "von"], PRN = ["ich", "du", "er/sie", "wir", "ihr", "sie/Sie"];
+    var pv = Object.keys(ALLW).map(function (k) { return ALLW[k].w; }).filter(function (w) { return /^(sich )?[a-zäöü]+( [a-zäöü]+)? (auf|an|für|über|um|mit|vor|von)$/.test(w[0]); });
+    shuffle(pv).slice(0, 5).forEach(function (w) { var parts = w[0].split(" "), p = parts.pop(), o = shuffle([p].concat(shuffle(PR.filter(function (x) { return x !== p; })).slice(0, 3))); items.push({ p: parts.join(" ") + " ___", sub: w[1], o: o, a: o.indexOf(p), ex: w[2] || "" }); });
+    var vs = shuffle(lvWords().filter(function (w) { return /^[a-zäöü]+en$/.test(w[0]) && conj(w[0]); }));
+    for (var i = 0; i < vs.length && items.length < 10; i++) {
+      var f = conj(vs[i][0]), pi = Math.floor(Math.random() * 6), right = f[pi], uniq = f.filter(function (x, j) { return f.indexOf(x) === j && x !== right; });
+      if (uniq.length < 3) continue;
+      var o = shuffle([right].concat(shuffle(uniq).slice(0, 3)));
+      items.push({ p: PRN[pi] + " ___ (" + vs[i][0] + ")", sub: vs[i][1], o: o, a: o.indexOf(right), ex: PRN[pi] + " " + right });
+    }
+    mqStart({ key: "verb", title: "Verb-Runde", items: shuffle(items) });
+  }
+  var SR = null;
+  function sentRound() {
+    var pool = []; lvDays().forEach(function (i) { (DAYS[i].d || []).forEach(function (x) { if (x.k === "order") pool.push(x); }); });
+    if (pool.length < 5) DAYS.forEach(function (D) { (D.d || []).forEach(function (x) { if (x.k === "order") pool.push(x); }); });
+    SR = { items: shuffle(pool).slice(0, 5), i: 0, score: 0 }; srNew();
+  }
+  function srNew() { var it = SR.items[SR.i]; SR.pool = shuffle(it.w.map(function (w, j) { return j; })); SR.ans = []; SR.checked = null; srRender(); }
+  function srRender() {
+    var it = SR.items[SR.i];
+    openModal('<div class="mqh"><span>Satz ' + (SR.i + 1) + " / " + SR.items.length + '</span><button class="ib2" onclick="App.mqExit()">' + gl("x") + '</button></div><div class="mbar big"><i style="width:' + (SR.i * 20) + '%"></i></div><div class="mqs">Punkte: ' + SR.score + '</div><h2 class="mqp" style="font-size:20px">' + esc(it.en) + '</h2><div class="mqsub">Tippe die Wörter in der richtigen Reihenfolge</div>' +
+      '<div class="srans' + (SR.checked == null ? "" : SR.checked ? " ok" : " bad") + '">' + SR.ans.map(function (j, n) { return '<button class="chip" onclick="App.srBack(' + n + ')">' + esc(it.w[j]) + "</button>"; }).join("") + "</div>" +
+      '<div class="chips">' + SR.pool.map(function (j, n) { return '<button class="chip" onclick="App.srTake(' + n + ')">' + esc(it.w[j]) + "</button>"; }).join("") + "</div>" +
+      (SR.checked === false ? '<div class="note sm"><span>Richtig: <b>' + esc(it.w.join(" ")) + "</b></span></div>" : "") +
+      (SR.checked == null ? '<button class="btn tv"' + (SR.pool.length ? " disabled" : "") + ' onclick="App.srCheck()">Prüfen</button>' : '<button class="btn tv" onclick="App.srNext()">' + (SR.i + 1 < SR.items.length ? "Nächster Satz " : "Ergebnis ") + gl("arrow-right") + "</button>") + '<button class="btn gray" onclick="App.mqExit()">Beenden</button>');
+  }
+  function srTake(n) { if (SR.checked != null) return; SR.ans.push(SR.pool.splice(n, 1)[0]); srRender(); }
+  function srBack(n) { if (SR.checked != null) return; SR.pool.push(SR.ans.splice(n, 1)[0]); srRender(); }
+  function srCheck() { var it = SR.items[SR.i]; SR.checked = SR.ans.map(function (j) { return it.w[j]; }).join(" ") === it.w.join(" "); if (SR.checked) SR.score++; speak(it.w.join(" ")); srRender(); }
+  function srNext() {
+    SR.i++;
+    if (SR.i < SR.items.length) return srNew();
+    var d = dly(), first = !d.sent; d.sent = 1; xp(first ? SR.score * 3 : 1); logAct("g");
+    openModal('<div class="mqdone">' + mascotMini() + '<div class="big">' + SR.score + ' / 5</div><div class="mut">Satz-Runde geschafft!</div></div><button class="btn" onclick="App.mqExit()">Fertig</button>');
+  }
+  // ----- Frage des Tages (modal) -----
+  function qotd() {
+    var p = qPool(); QD = p[dayHash(T + "q" + lvl()) % p.length]; QD.sel = null; QD.done = false; qdRender();
+  }
+  function qdRender() {
+    var parts = String(QD.q).split("___"), fill = QD.sel != null ? QD.o[QD.sel] : "", fills = String(fill).split(" / ");
+    var sent = parts.map(function (t, n) { return esc(t) + (n < parts.length - 1 ? '<span class="blank' + (QD.done ? (QD.sel === QD.a ? " ok" : " bad") : "") + '">' + (fill ? esc(fills[Math.min(n, fills.length - 1)]) : "___") + "</span>" : ""); }).join("");
+    openModal('<div class="shead"><h3><span class="tile t-q sm">' + gl("message-circle") + '</span>Frage des Tages <span class="lvb">' + lvl() + '</span></h3><button class="ib2" onclick="App.closeModal()">' + gl("x") + '</button></div><div class="mut">Wähle das passende Wort:</div><div class="qbox">' + sent + "</div>" +
+      QD.o.map(function (o, j) { var cls = !QD.done ? (QD.sel === j ? " sel" : "") : j === QD.a ? " ok" : j === QD.sel ? " bad" : ""; return '<button class="mqo' + cls + '" onclick="App.qdPick(' + j + ')"><span class="lt">' + "ABCD"[j] + "</span>" + esc(o) + "</button>"; }).join("") +
+      (QD.done ? '<div class="fb ' + (QD.sel === QD.a ? "ok" : "bad") + '">' + (QD.sel === QD.a ? "Richtig!" : "Leider falsch.") + "</div>" + (QD.why ? '<div class="note sm"><span>' + esc(QD.why) + "</span></div>" : "") + '<button class="btn" onclick="App.mqExit()">Fertig</button>' : '<button class="btn sky"' + (QD.sel == null ? " disabled" : "") + ' onclick="App.qdCheck()">Antwort prüfen</button>'));
+  }
+  function qdPick(j) { if (QD.done) return; QD.sel = j; qdRender(); }
+  function qdCheck() { QD.done = true; var d = dly(); if (!d.qotd) { d.qotd = 1; xp(QD.sel === QD.a ? 5 : 2); logAct("g"); } qdRender(); }
+  // ----- exercise header -----
+  function trHead0(k, t) { return '<div class="zlab2">' + ic(SKN[k][1]) + esc(t) + "</div>"; }
+  function xhead(crumb, title, right) { return '<div class="xhead"><button class="xback" onclick="App.back()">' + gl("chevron-left") + '</button><div class="xt"><div class="xcrumb">' + esc(crumb) + '</div><div class="xtitle">' + esc(title) + "</div></div>" + (right || "") + "</div>"; }
+  function trHead(k, t) { var p = String(t).split("·"), lvp = p[0].trim(), rest = p.slice(1).join("·"), tt = rest.split("—"); return xhead(ORGS[org()][0] + " " + lvp + " · " + SKN[k][0] + " · " + (tt[1] ? tt[0].trim() : ""), (tt[1] || tt[0]).trim()); }
+  // ----- Lesen documents (E-Mail, Brief, Anzeigen, Zeitung) -----
+  function docsHtml(text) {
+    var out = "", gi = 0, sents = [];
+    String(text).split(/\n\s*\n/).forEach(function (doc) {
+      var ss = splitS(doc.trim()), span = function (from) { return ss.slice(from).map(function (s, n) { sents.push(s); return '<span class="sn" data-i="' + (gi++) + '">' + esc(s) + "</span>"; }).join(""); };
+      var first = (ss[0] || "").trim(), lines = doc.trim().split("\n"), listy = lines.filter(function (l) { return /^\s*([A-Oa-o0-9]{1,2}\)|\d+\s)/.test(l); }).length >= Math.max(2, lines.length / 2);
+      var head = function () { sents.push(ss[0]); return '<span class="sn" data-i="' + (gi++) + '">' + esc(ss[0]) + "</span>"; };
+      var guide = lines.filter(function (l) { return /^\s*(EG|UG|OG|\d\.\s*(OG|Stock|Etage)|Erdgeschoss|Untergeschoss|\d+\.\s*Stock)\b/.test(l); }).length >= 2;
+      if (guide) out += '<div class="doc dlist"><div class="dlab">' + gl("map-pin") + 'WEGWEISER</div><div class="dbody">' + span(0) + "</div></div>";
+      else if (listy) out += '<div class="doc dlist"><div class="dlab">' + gl("list") + (/Überschrift|Wortliste/.test(first) ? "LISTE" : "ANZEIGEN & SCHILDER") + '</div><div class="dbody">' + span(0) + "</div></div>";
+      else if (/^(Hallo|Hi|Sehr geehrte|Guten Tag)/.test(first)) out += '<div class="doc dmail"><div class="dbar"><i></i><i></i><i></i>' + gl("mail") + 'E-Mail</div><div class="dsub"><b>BETREFF</b> ' + head() + '</div><div class="dbody mono">' + span(1) + "</div></div>";
+      else if (/^(Liebe|Lieber)/.test(first)) out += '<div class="doc dletter"><div class="dlab blue">BRIEF</div><div class="dgreet">' + head() + '</div><div class="dbody serif">' + span(1) + "</div></div>";
+      else if (first.length < 90 && !/[.!?]$/.test(first) && ss.length > 1) out += '<div class="doc dnews"><div class="dlab">' + gl("file-text") + 'ZEITUNG</div><div class="dhl">' + head() + '</div><div class="dbody serif">' + span(1) + "</div></div>";
+      else out += '<div class="doc"><div class="dbody">' + span(0) + "</div></div>";
+    });
+    return { html: out, sents: sents };
+  }
+  function qCount() { if (!TR || !TR.P || !TR.P.q) return; var n = TR.P.q.length, a = 0; for (var k = 0; k < n; k++) if (document.querySelector('.opt[data-k="' + k + '"][data-sel]')) a++; var p = document.getElementById("qpn"), b = document.getElementById("qall"); if (p) p.textContent = a + "/" + n; if (b) b.textContent = "Alle Fragen beantworten (" + a + "/" + n + ")"; }
+  function qSheet(on) { var s = document.getElementById("qsheet"); if (s) s.classList.toggle("open", on == null ? !s.classList.contains("open") : !!on); }
+  // ----- Schreiben Teil 1: form -----
+  function formHtml(F, btn) {
+    var n = 0;
+    return '<div class="card"><div class="row"><h3 class="ftitle">' + gl("clipboard-list") + 'Aufgabe</h3><button class="ib2" onclick="this.closest(\'.card\').querySelector(\'.en\').classList.toggle(\'show\')">' + gl("languages") + '</button></div><div class="fsit">' + esc(F.sit) + '</div><div class="en fen">' + esc(F.sitEn) + '</div><div class="finst">Im Formular fehlen fünf Informationen. Helfen Sie und schreiben Sie die fünf fehlenden Informationen in das Formular.</div></div>' +
+      '<div class="card"><h3 class="ftitle">' + gl("file-text") + esc(F.title) + "</h3>" + F.fields.map(function (f) {
+        if (f[1]) return '<div class="flab">' + esc(f[0]) + '</div><div class="fgiven">' + esc(f[1]) + "</div>";
+        n++; return '<div class="flab"><i class="fno">' + n + "</i>" + esc(f[0]) + '</div><input class="t finp" data-n="' + (n - 1) + '" placeholder="…" autocomplete="off"><div class="fres" id="fr' + (n - 1) + '"></div>';
+      }).join("") + "</div>" + btn;
+  }
+  function formScore(F) {
+    var blanks = F.fields.filter(function (f) { return !f[1]; }), right = 0;
+    blanks.forEach(function (f, i) {
+      var inp = document.querySelector('.finp[data-n="' + i + '"]'), v = L.norm(inp.value).replace(/ß/g, "ss"), ok = v && f[2].some(function (a) { return v.indexOf(L.norm(a).replace(/ß/g, "ss")) >= 0; });
+      if (ok) right++; inp.classList.add(ok ? "ok" : "bad"); inp.disabled = true;
+      document.getElementById("fr" + i).innerHTML = ok ? "" : '<span class="sm">Lösung: <b>' + esc(f[2][0]) + "</b></span>";
+    });
+    return { right: right, n: blanks.length };
+  }
+  function trForm() {
+    var r = formScore(TR.P.form), tr = trS().s; tr[0] += r.right / r.n; tr[1] += 1; xp(r.right * 2); markSolved(); logAct("s");
+    document.getElementById("trend").innerHTML = '<div class="fb ' + (r.right >= 3 ? "ok" : "bad") + '">' + r.right + " / " + r.n + ' richtig</div><button class="btn" onclick="App.train(\'s\',' + (TRT == null ? "null" : TRT) + ')">Nächste Aufgabe →</button>';
+  }
+  function exForm() { var r = formScore(EXAM.schreiben[EX.t].form); EX.right += r.right / r.n; EX.n += 1; toast(r.right + " / " + r.n + " richtig"); setTimeout(function () { EX.t++; teilPage(); }, 900); }
+  // ----- smart correction (LanguageTool online, rules offline) -----
+  function httpPost(url, body) {
+    return new Promise(function (res) {
+      if (M && M.httpPost) { var id = "p" + (++httpN); HTTP[id] = res; M.httpPost(id, url, body); setTimeout(function () { if (HTTP[id]) { delete HTTP[id]; res(null); } }, 25000); }
+      else fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body }).then(function (r) { return r.ok ? r.text() : null; }).then(res, function () { res(null); });
+    });
+  }
+  function smartCheck(text) {
+    var t = String(text || "").trim();
+    var offline = function () { var fx = autoFix(t); return { online: false, fixed: fx, matches: L.check(t, { words: 1 }, []).notes.filter(function (x) { return !x.ok && !/words/.test(x.m); }).map(function (x) { return { msg: x.m, bad: "", rep: "" }; }) }; };
+    if (!t) return Promise.resolve(offline());
+    return httpPost("https://api.languagetool.org/v2/check", "language=de-DE&text=" + encodeURIComponent(t)).then(function (body) {
+      if (!body) return offline();
+      try {
+        var ms = (JSON.parse(body).matches || []).slice().sort(function (a, b) { return b.offset - a.offset; }), fx = t;
+        ms.forEach(function (m) { if (m.replacements && m.replacements.length) fx = fx.slice(0, m.offset) + m.replacements[0].value + fx.slice(m.offset + m.length); });
+        fx = autoFix(fx);
+        return { online: true, fixed: fx, matches: ms.reverse().map(function (m) { return { msg: m.message, bad: t.substr(m.offset, m.length), rep: m.replacements && m.replacements[0] ? m.replacements[0].value : "" }; }) };
+      } catch (e) { return offline(); }
+    });
+  }
+  function smartHtml(orig, r) {
+    return '<div class="card smart"><h3>' + gl("sparkles") + "Smarte Korrektur " + '<span class="tag" style="flex:none">' + (r.online ? "online · LanguageTool" : "offline · Regeln") + "</span></h3>" +
+      (r.fixed === orig ? '<div class="fb ok">Keine Fehler gefunden 👍</div>' : '<div class="mut sm">Gelb = korrigiert</div><div class="entry">' + diffMark(orig, r.fixed) + "</div>") +
+      (r.matches.length ? r.matches.slice(0, 8).map(function (m) { return '<div class="note sm"><span>' + (m.bad ? "<s>" + esc(m.bad) + "</s> → <b>" + esc(m.rep || "?") + "</b> · " : "") + esc(m.msg) + "</span></div>"; }).join("") : "") + "</div>";
+  }
+  // ----- Sprechen: exam simulation with Prüfer/in + Partner/in -----
+  var SIM = null;
+  function simHtml(P) {
+    var att = ((S.spAtt || {})[solvedKey("sp") + TR.mi + "-" + TR.ti]) || 0;
+    return '<div class="card simc"><div class="avs"><div class="av"><span class="avc t-n">' + gl("graduation-cap") + '</span><b>Prüfer/in</b><span class="st" id="stP">wartet</span></div><div class="av"><span class="avc t-sp">' + gl("user-round") + '</span><b>Du</b><span class="st" id="stU">wartet</span></div></div>' +
+      '<div class="simd"><i class="fno">' + (TR.ti + 1) + "</i><span><b>" + esc(String(P.teil).replace(/\s*\(.*\)/, "")) + "</b> — " + esc(P.topicEn || P.info || "") + '</span></div><div id="simbox"><div class="mut sm" style="text-align:center;margin:10px 0">Der Prüfer liest die Aufgabe vor. Antworte auf jede Frage mit dem Mikrofon. Am Ende korrigiert die smarte Korrektur deine Sätze.</div>' +
+      '<button class="btn or" onclick="App.simStart()">' + gl("play") + 'Prüfung starten</button><button class="btn alt">' + gl("clock") + "Frühere Versuche (" + att + ")</button></div></div>";
+  }
+  function simStart() { SIM = { i: 0, ans: [] }; simStep(); }
+  function simSet(p, u) { var a = document.getElementById("stP"), b = document.getElementById("stU"); if (a) { a.textContent = p; a.className = "st" + (p !== "wartet" ? " on" : ""); } if (b) { b.textContent = u; b.className = "st" + (u !== "wartet" ? " on" : ""); } }
+  function simStep() {
+    var P = TR.P, pr = P.prompts;
+    if (SIM.i >= pr.length) return simEnd();
+    var line = (SIM.i === 0 ? P.topic + " " : "") + pr[SIM.i];
+    simSet("spricht …", "wartet"); speak(line);
+    clearTimeout(SIM.to); SIM.to = setTimeout(function () { simSet("wartet", "du bist dran"); }, 1600);
+    document.getElementById("simbox").innerHTML = '<div class="simq"><span class="tile t-n sm">' + gl("graduation-cap") + "</span><b>„" + esc(pr[SIM.i]) + '“</b><button class="say" onclick="App.say(' + q(line) + ')">' + gl("volume-2") + '</button></div><div class="mut sm">Frage ' + (SIM.i + 1) + " / " + pr.length + "</div>" +
+      SIM.ans.map(function (a) { return '<div class="note sm"><span>' + esc(a) + "</span></div>"; }).join("") +
+      '<button class="btn or" onclick="App.simAnswer()">' + gl("mic") + 'Antworten</button><button class="btn alt" onclick="App.simSkip()">Überspringen</button>';
+  }
+  function simAnswer() { simSet("hört zu", "spricht …"); listen(TR.P.prompts[SIM.i], function (list) { SIM.ans.push(list[0] || ""); SIM.i++; simStep(); }); }
+  function simSkip() { SIM.ans.push(""); SIM.i++; simStep(); }
+  function simEnd() {
+    clearTimeout(SIM.to); simSet("bewertet …", "fertig");
+    var P = TR.P, full = SIM.ans.filter(Boolean).map(function (a) { a = a.trim(); return /[.!?]$/.test(a) ? a : a + "."; }).join(" "), n = L.words(full), low = L.norm(full);
+    var answered = SIM.ans.filter(function (a) { return L.words(a) >= 2; }).length, conn = CONN.filter(function (c) { return new RegExp("(^|[^a-zäöüß])" + c + "([^a-zäöüß]|$)").test(low); });
+    document.getElementById("simbox").innerHTML = '<div class="mut" style="text-align:center;margin:14px 0">' + gl("sparkles") + " Smarte Korrektur läuft …</div>";
+    smartCheck(full).then(function (r) {
+      var c1 = Math.round(40 * answered / Math.max(1, P.prompts.length)), c2 = Math.min(25, Math.round(n * 25 / Math.max(20, P.prompts.length * 8))), c3 = n ? Math.max(5, 25 - r.matches.length * 4) : 0, c4 = Math.min(10, conn.length * 3);
+      var sc = Math.min(100, c1 + c2 + c3 + c4), tr = trS().sp; tr[0] += sc / 100; tr[1] += 1; xp(8); markSolved(); logAct("sp");
+      S.spAtt = S.spAtt || {}; var key = solvedKey("sp") + TR.mi + "-" + TR.ti; S.spAtt[key] = (S.spAtt[key] || 0) + 1; save(); simSet("fertig", "fertig");
+      document.getElementById("simbox").innerHTML = '<div class="zhero zrep"><div class="zring" style="--p:' + sc + '"><b>' + sc + '</b><span>von 100</span></div><div class="zinfo"><div class="zgoal">' + (sc >= 60 ? "Bestanden!" : "Noch üben") + '</div><div class="zlab">' + answered + "/" + P.prompts.length + " Fragen · " + n + " Wörter · " + r.matches.length + " Fehler</div></div></div>" +
+        [["Inhalt", c1, 40], ["Umfang", c2, 25], ["Korrektheit", c3, 25], ["Verbindungen", c4, 10]].map(function (x) { return '<div class="note"><span style="flex:1"><b>' + x[0] + "</b>" + bar(x[1] * 100 / x[2]) + "</span><b>" + x[1] + "/" + x[2] + "</b></div>"; }).join("") +
+        '<div class="card"><h3>Das habe ich gehört</h3><div class="entry">' + esc(full || "—") + "</div></div>" + smartHtml(full, r) +
+        '<div class="card"><h3>' + gl("star") + "Musterantwort " + sayBtn(P.m) + '</h3><div class="entry">' + esc(P.m) + "</div>" + E(P.mEn) + "</div>" +
+        '<button class="btn or" onclick="App.simStart()">' + gl("rotate-ccw") + 'Nochmal</button><button class="btn" onclick="App.train(\'sp\',' + (TRT == null ? "null" : TRT) + ')">Nächste Aufgabe →</button>';
+    });
+  }
+
   // ---------- Profil ----------
   function profil() {
     sub = null; tab = "profil"; tabs();
@@ -1558,7 +1792,7 @@ var App = (function () {
     h += '<div class="zskills" style="margin-top:12px">' + [["flame", "Serie", L.liveStreak(st, T) + " Tage", "beste: " + (st.best || 0)], ["star", "XP", String(st.xp || 0), "gesamt"], ["layers", "Wörter", String(Object.keys(S.cards).length), kn + " als gewusst markiert"], ["trophy", "Modelltests", String(S.exam.length), "abgegeben"]].map(function (x, i) {
       return '<div class="zs ' + ["zs-h", "zs-l", "zs-s", "zs-sp"][i] + '">' + ic(x[0]) + "<span>" + x[1] + "</span><b>" + esc(x[2]) + "</b><span>" + esc(x[3]) + "</span></div>";
     }).join("") + "</div>";
-    h += calendarHtml();
+    h += cal14();
     h += '<button class="btn alt" onclick="App.go(\'settings\')">' + ic("settings") + "Einstellungen</button>";
     set(h);
   }
@@ -1626,8 +1860,8 @@ var App = (function () {
     a2Start: a2Start, a2Reset: a2Reset, a2Open: a2Open,
     gTopic: gTopicOpen, gTopicDone: gTopicDone,
     guide: guide, gStart: gStart, gWeekToggle: gWeekToggle, gDaily: gDaily,
-    setLvl: setLvl, setOrg: setOrg, trCard: trCard, trCardsDone: trCardsDone, lvPick: lvPick, pickLv: pickLv, stageGo: stageGo, swFlip: swFlip, swMove: swMove, swDetail: swDetail, swTest: swTest, help: help, helpLook: helpLook, podcast: podcast, episode: episode, epCheck: epCheck, trainMenu: trainMenu, tapWord: tapWord, lernen: lernen, vocab: vocab, vcGrade: vcGrade, grammar: grammar, gram: gram, gramCheck: gramCheck, profil: profil,
-    qotd: qotd, qPick: qPick, wquiz: wquiz, wqPick: wqPick, wqNext: wqNext, wordle: wordle, wKey: wKey, train: train, trPick: trPick, trHint: trHint, trPlay: trPlay, trCheck: trCheck, trIns: trIns, trWrite: trWrite, trSpeak: trSpeak, redemittel: redemittel, _autoFix: autoFix, _chance: chance, _wAns: wAns,
+    setLvl: setLvl, setOrg: setOrg, analysis: analysis, games: games, artRound: artRound, verbRound: verbRound, sentRound: sentRound, srTake: srTake, srBack: srBack, srCheck: srCheck, srNext: srNext, mqPick: mqPick, mqNext: mqNext, mqExit: mqExit, qdPick: qdPick, qdCheck: qdCheck, qSheet: qSheet, trForm: trForm, exForm: exForm, simStart: simStart, simAnswer: simAnswer, simSkip: simSkip, _smart: smartCheck, trCard: trCard, trCardsDone: trCardsDone, lvPick: lvPick, pickLv: pickLv, stageGo: stageGo, swFlip: swFlip, swMove: swMove, swDetail: swDetail, swTest: swTest, help: help, helpLook: helpLook, podcast: podcast, episode: episode, epCheck: epCheck, trainMenu: trainMenu, tapWord: tapWord, lernen: lernen, vocab: vocab, vcGrade: vcGrade, grammar: grammar, gram: gram, gramCheck: gramCheck, profil: profil,
+    qotd: qotd, wquiz: wquiz, wqPick: wqPick, wqNext: wqNext, wordle: wordle, wKey: wKey, train: train, trPick: trPick, trHint: trHint, trPlay: trPlay, trCheck: trCheck, trIns: trIns, trWrite: trWrite, trSpeak: trSpeak, redemittel: redemittel, _autoFix: autoFix, _chance: chance, _wAns: wAns,
     init: init, go: go, back: back, lesson: lesson, next: nextStep, write: write, freeWrite: freeWrite,
     say: function (t, slow) { speak(t, slow); }, toast: toast, yt: function (g) { var u = "https://www.youtube.com/results?search_query=" + encodeURIComponent("German grammar " + g + " A2"); if (M) M.openUrl(u); else open(u); },
     mc: mc, gapCheck: gapCheck, chip: chip, orderReset: orderReset, orderCheck: orderCheck, drillNext: drillNext,

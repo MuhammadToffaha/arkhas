@@ -242,6 +242,22 @@ class MainActivity : AppCompatActivity() {
                 js("App.onHttp(${JSONObject.quote(id)}, ${if (body == null) "null" else JSONObject.quote(body)})")
             }
         }
+        /** POST for the smart correction (LanguageTool public API only). */
+        @JavascriptInterface fun httpPost(id: String, url: String, body: String) {
+            if (!url.startsWith("https://api.languagetool.org/")) { js("App.onHttp(${JSONObject.quote(id)}, null)"); return }
+            net.execute {
+                val res = runCatching {
+                    val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                    c.connectTimeout = 10000; c.readTimeout = 20000; c.requestMethod = "POST"; c.doOutput = true
+                    c.setRequestProperty("User-Agent", "MachIch-Android (github.com/MuhammadToffaha/arkhas)")
+                    c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=utf-8")
+                    c.setRequestProperty("Accept", "application/json")
+                    c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                    try { if (c.responseCode in 200..299) c.inputStream.bufferedReader().use { it.readText() } else null } finally { c.disconnect() }
+                }.getOrNull()
+                js("App.onHttp(${JSONObject.quote(id)}, ${if (res == null) "null" else JSONObject.quote(res)})")
+            }
+        }
         @JavascriptInterface fun openUrl(url: String) = runOnUiThread {
             try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: ActivityNotFoundException) { }
         }
