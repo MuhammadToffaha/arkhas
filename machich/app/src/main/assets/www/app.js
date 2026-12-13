@@ -788,9 +788,8 @@ var App = (function () {
 
   // ---------- Prüfung ----------
   var EX = null, CUR = null;
-  function exam() {
-    stopTimer();
-    var h = '<div class="card hero"><h2>Modelltests A1 + A2</h2>' + E("10 mock exams in the real Goethe format") + '<div class="mut">A1 (Start Deutsch 1): Hören 20′ · Lesen 25′ · Schreiben 20′ · Sprechen 15′<br>A2: Lesen 30′ · Hören 30′ · Schreiben 30′ · Sprechen 15′<br>Pass = 60 / 100 · English after you hand in.</div></div>';
+  function mocksHtml() {
+    var h = '<h3 class="zh">' + ic("trophy") + 'Modelltests</h3><div class="card"><h2 style="margin:0">Modelltests A1 + A2</h2>' + E("10 mock exams in the real Goethe format") + '<div class="mut">A1 (Start Deutsch 1): Hören 20′ · Lesen 25′ · Schreiben 20′ · Sprechen 15′<br>A2: Lesen 30′ · Hören 30′ · Schreiben 30′ · Sprechen 15′<br>Pass = 60 / 100 · English after you hand in.</div></div>';
     ["A1", "A2"].forEach(function (lv) {
       h += '<h3 style="margin:16px 4px 4px">' + (lv === "A1" ? "A1 · Start Deutsch 1" : "A2 · Goethe-Zertifikat") + "</h3>";
       MOCK_LIST.filter(function (M) { return M.lv === lv; }).forEach(function (M) {
@@ -805,7 +804,7 @@ var App = (function () {
       }).join("") + "</div>";
     }
     h += '<div class="card"><h3>Tipps</h3><div class="mut sm">• Lesen: questions first, then scan.<br>• Hören: „nicht …, sondern …“ → answer after sondern.<br>• Schreiben: cover EVERY point.<br>• Sprechen: ask back „Und Sie?“, never freeze.</div></div>';
-    set(h);
+    return h;
   }
   function examStart(id, which) {
     if (which == null) { which = id; id = "a2-1"; }
@@ -926,6 +925,333 @@ var App = (function () {
     sub = "examdone";
   }
 
+  // ---------- Prüfungszentrum: dashboard, daily activities, skill training, Redemittel ----------
+  var SKN = { l: ["Lesen", "book-open", "Reading"], h: ["Hören", "headphones", "Listening"], s: ["Schreiben", "pen-line", "Writing"], sp: ["Sprechen", "speech", "Speaking"] };
+  var SKK = ["l", "h", "s", "sp"], TR = null, WQ = null, QD = null, WI = "", WDICT = null;
+  function trS() { S.tr = S.tr || { l: [0, 0], h: [0, 0], s: [0, 0], sp: [0, 0] }; S.daily = S.daily || {}; return S.tr; }
+  function dly() {
+    trS();
+    if (!S.daily[T]) { Object.keys(S.daily).forEach(function (k) { if (L.daysBetween(k, T) > 7) delete S.daily[k]; }); S.daily[T] = {}; }
+    return S.daily[T];
+  }
+  function dayHash(s) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+  function skillScore(k) {
+    var tr = trS()[k], v = [];
+    if (tr[1]) v.push(100 * tr[0] / tr[1]);
+    for (var i = S.exam.length - 1; i >= 0; i--) if (S.exam[i][k] != null) { v.push(S.exam[i][k] * 4); break; }
+    if (k === "h" && S.acc.h[1]) v.push(100 * S.acc.h[0] / S.acc.h[1]);
+    if (k === "sp" && S.acc.sp[1]) v.push(S.acc.sp[0] / S.acc.sp[1]);
+    return v.length ? Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null;
+  }
+  function chance() {
+    var sc = SKK.map(skillScore);
+    if (!sc.filter(function (x) { return x != null; }).length) return null;
+    var avg = sc.reduce(function (t, x) { return t + (x == null ? 30 : x); }, 0) / 4;
+    var prog = DAYS.filter(function (D, i) { return testPassed(i); }).length / DAYS.length, tr = trS();
+    var practice = Math.min(1, (tr.l[1] + tr.h[1] + tr.s[1] * 4 + tr.sp[1] * 4 + S.exam.length * 6) / 120);
+    return Math.max(1, Math.min(99, Math.round(avg * 0.75 + prog * 15 + practice * 10)));
+  }
+  function exam() {
+    stopTimer(); trS();
+    var c = chance(), exd = pref("examDate", ""), left = exd ? L.daysBetween(T, exd) : null, d = dly();
+    var h = '<div class="zhero"><div class="zring" style="--p:' + (c || 0) + '"><b>' + (c == null ? "–" : c + "%") + '</b><span>Chance</span></div>' +
+      '<div class="zinfo"><div class="zlab">Dein Ziel</div><div class="zgoal">Goethe-Zertifikat A2</div>' +
+      (left != null ? '<div class="zcount"><b>' + Math.max(0, left) + "</b> " + (left === 1 ? "Tag" : "Tage") + " bis zur Prüfung</div>" : '<div class="zcount">Noch kein Prüfungsdatum</div>') +
+      '<label class="zdate">' + ic("calendar") + "<span>" + (exd ? "Datum ändern" : "Prüfungsdatum setzen") + '</span><input type="date" value="' + esc(exd) + '" onchange="App.examDate(this.value);App.go(\'exam\')"></label></div></div>';
+    h += '<div class="mut sm" style="margin:4px 4px 0">' + (c == null ? "Mach ein Training oder einen Modelltest, dann schätzt die App deine Bestehenschance." : "Geschätzt aus Training, Modelltests und deiner Reise. Ab 60 % bestehst du.") + E(c == null ? "Do one practice set or mock test to get your chance of passing." : "Estimated from practice, mock tests and your journey. 60% = pass.") + "</div>";
+    h += '<h3 class="zh">Täglich</h3><div class="zdaily">' + [["qotd", "lightbulb", "Frage des Tages"], ["wquiz", "brain", "Wort-Quiz"], ["wordle", "target", "Wordle"]].map(function (a) {
+      return '<button class="zd' + (d[a[0]] ? " done" : "") + '" onclick="App.' + a[0] + '()">' + ic(d[a[0]] ? "circle-check" : a[1]) + "<b>" + a[2] + "</b><span>" + (d[a[0]] ? "erledigt" : "heute neu") + "</span></button>";
+    }).join("") + "</div>";
+    h += '<h3 class="zh">Training nach Prüfungsteil</h3><div class="zskills">' + SKK.map(function (k) {
+      var s = skillScore(k);
+      return '<button class="zs zs-' + k + '" onclick="App.train(\'' + k + '\')">' + ic(SKN[k][1]) + "<b>" + SKN[k][0] + "</b><span>" + (s == null ? "noch offen" : s + " %") + " · " + trS()[k][1] + (k === "l" || k === "h" ? (trS()[k][1] === 1 ? " Frage" : " Fragen") : (trS()[k][1] === 1 ? " Aufgabe" : " Aufgaben")) + "</span>" + bar(s || 0) + "</button>";
+    }).join("") + "</div>";
+    h += '<div class="card zrow" onclick="App.redemittel()">' + ic("message-circle") + '<div><b>Redemittel</b><span class="en">Phrase bank for writing and speaking</span></div><span class="zarr">›</span></div>';
+    h += calendarHtml() + mocksHtml();
+    set(h);
+  }
+  function calendarHtml() {
+    var dow = (new Date(T + "T12:00:00").getDay() + 6) % 7, start = L.addDays(T, -dow - 28), days = S.st.days || {}, n = 0, cells = "";
+    for (var i = 0; i < 35; i++) {
+      var dt = L.addDays(start, i), x = days[dt] || 0, lv = x === 0 ? 0 : x < 20 ? 1 : x < 50 ? 2 : x < 100 ? 3 : 4;
+      if (x && L.daysBetween(dt, T) < 30) n++;
+      cells += '<i class="zc l' + lv + (dt === T ? " now" : "") + (dt > T ? " fut" : "") + '"></i>';
+    }
+    return '<div class="card"><div class="row"><h3 style="margin:0">' + ic("calendar") + 'Lernkalender</h3><span class="tag" style="flex:none">' + n + (n === 1 ? ' Tag' : ' Tage') + ' / 30</span></div><div class="zcal zwd">' +
+      ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map(function (w) { return "<span>" + w + "</span>"; }).join("") + '</div><div class="zcal">' + cells + "</div></div>";
+  }
+
+  // ----- daily: question of the day -----
+  function qPool() { var p = []; DAYS.forEach(function (D) { (D.d || []).forEach(function (x) { if (x.k === "mc" && x.o) p.push(x); }); }); return p; }
+  function qotd() {
+    sub = "qotd"; var p = qPool(); QD = p[dayHash(T + "q") % p.length];
+    set('<div class="zlab2">' + ic("lightbulb") + "Frage des Tages · " + esc(T) + '</div><div class="card"><h2 style="margin:0 0 8px">' + esc(QD.q) + "</h2>" +
+      QD.o.map(function (o, j) { return '<button class="opt" data-j="' + j + '" onclick="App.qPick(' + j + ')">' + esc(o) + "</button>"; }).join("") + '<div id="qfb"></div></div>');
+  }
+  function qPick(j) {
+    var all = document.querySelectorAll(".opt"), ok = j === QD.a, d = dly();
+    [].forEach.call(all, function (b) { b.disabled = true; }); all[QD.a].classList.add("ok"); if (!ok) all[j].classList.add("bad");
+    document.getElementById("qfb").innerHTML = '<div class="fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "Richtig!" : "Leider falsch.") + "</div>" + (QD.why ? '<div class="note">' + ic("lightbulb") + "<span>" + esc(QD.why) + "</span></div>" : "") +
+      '<button class="btn" onclick="App.go(\'exam\')">Fertig</button>';
+    if (!d.qotd) { d.qotd = 1; xp(ok ? 5 : 2); }
+  }
+
+  // ----- daily: word quiz -----
+  function wquiz() {
+    sub = "wquiz";
+    var keys = Object.keys(ALLW).filter(function (k) { return ALLW[k].day <= Math.max(S.cur, 3); });
+    WQ = { items: shuffle(keys).slice(0, 5), i: 0, right: 0 }; wqPage();
+  }
+  function wqPage() {
+    var k = WQ.items[WQ.i], w = ALLW[k].w, others = shuffle(Object.keys(ALLW).filter(function (x) { return x !== k && ALLW[x].w[1] !== w[1]; })).slice(0, 3);
+    WQ.opts = shuffle([w[1]].concat(others.map(function (x) { return ALLW[x].w[1]; }))); WQ.ans = WQ.opts.indexOf(w[1]);
+    set('<div class="zlab2">' + ic("brain") + "Wort-Quiz · " + (WQ.i + 1) + " / " + WQ.items.length + "</div>" + bar(WQ.i * 100 / WQ.items.length) +
+      '<div class="card" style="text-align:center"><div class="mut sm">Was bedeutet …?</div><h2 style="margin:6px 0">' + esc(w[0]) + " " + sayBtn(w[0]) + "</h2></div>" +
+      WQ.opts.map(function (o, j) { return '<button class="opt" onclick="App.wqPick(' + j + ')">' + esc(o) + "</button>"; }).join("") + '<div id="wqfb"></div>');
+  }
+  function wqPick(j) {
+    var all = document.querySelectorAll(".opt"), ok = j === WQ.ans, w = ALLW[WQ.items[WQ.i]].w;
+    [].forEach.call(all, function (b) { b.disabled = true; }); all[WQ.ans].classList.add("ok"); if (!ok) all[j].classList.add("bad");
+    if (ok) WQ.right++;
+    document.getElementById("wqfb").innerHTML = (w[2] ? '<div class="note"><span>' + esc(w[2]) + E(w[3]) + "</span>" + sayBtn(w[2]) + "</div>" : "") + '<button class="btn" onclick="App.wqNext()">Weiter →</button>';
+  }
+  function wqNext() {
+    WQ.i++;
+    if (WQ.i < WQ.items.length) return wqPage();
+    var d = dly(); if (!d.wquiz) { d.wquiz = 1; xp(WQ.right * 2); }
+    set('<div class="card flash"><div class="big">' + WQ.right + " / " + WQ.items.length + '</div><div class="mut">' + (WQ.right >= 4 ? "Stark! Deine Wörter sitzen." : "Weiter üben – morgen kommen neue Wörter.") + "</div></div>" +
+      '<button class="btn alt" onclick="App.wquiz()">Noch eine Runde</button><button class="btn" onclick="App.go(\'exam\')">Fertig</button>');
+  }
+
+  // ----- daily: German Wordle -----
+  function wdict() {
+    if (WDICT) return WDICT; WDICT = {};
+    function add(s) { (String(s || "").toUpperCase().match(/[A-ZÄÖÜ]+/g) || []).forEach(function (w) { if (w.length === 5) WDICT[w] = 1; }); }
+    WORDLE_WORDS.forEach(add);
+    DAYS.forEach(function (D) { D.w.forEach(function (w) { add(w[0]); add(w[2]); }); (D.eg || []).forEach(function (e) { add(e[0]); }); });
+    MOCK_LIST.forEach(function (M) { M.ex.lesen.forEach(function (P) { add(P.text || (P.ads || []).join(" ")); }); M.ex.hoeren.forEach(function (P) { P.items.forEach(function (x) { add(x.say); }); }); });
+    VERBS_DE.split(";").forEach(function (e) { add(e.split(":")[0]); });
+    return WDICT;
+  }
+  function wAns() { return WORDLE_WORDS[dayHash(T + "w") % WORDLE_WORDS.length]; }
+  function wEval(g, a) {
+    var r = ["x", "x", "x", "x", "x"], left = {}, i;
+    for (i = 0; i < 5; i++) { if (g[i] === a[i]) r[i] = "g"; else left[a[i]] = (left[a[i]] || 0) + 1; }
+    for (i = 0; i < 5; i++) if (r[i] !== "g" && left[g[i]] > 0) { r[i] = "y"; left[g[i]]--; }
+    return r;
+  }
+  function wordle() { sub = "wordle"; WI = ""; wRender(); }
+  function wRender() {
+    var d = dly(), gs = d.wg || [], a = wAns(), won = gs.indexOf(a) >= 0, over = won || gs.length >= 6, keys = {}, rank = { g: 3, y: 2, x: 1 };
+    var h = '<div class="zlab2">' + ic("target") + 'Wordle · Errate das Wort in 6 Versuchen</div><div class="mut sm" style="margin:0 4px">' + '<b style="color:#3f8f4f">grün</b> = richtige Stelle · <b style="color:#b8901c">gelb</b> = im Wort, andere Stelle</div><div class="wgrid">';
+    for (var r = 0; r < 6; r++) {
+      var g = gs[r], ev = g ? wEval(g, a) : null;
+      for (var c = 0; c < 5; c++) {
+        var ch = g ? g[c] : (r === gs.length && !over ? (WI[c] || "") : "");
+        if (ev && (!keys[ch] || rank[ev[c]] > rank[keys[ch]])) keys[ch] = ev[c];
+        h += '<div class="wc' + (ev ? " " + ev[c] : ch ? " on" : "") + '">' + ch + "</div>";
+      }
+    }
+    h += "</div>";
+    if (!over) {
+      h += '<div class="kb">' + ["QWERTZUIOPÜ", "ASDFGHJKLÖÄ", "↵YXCVBNM⌫"].map(function (row) {
+        return '<div class="kr">' + row.split("").map(function (k) { return '<button class="' + (k === "↵" || k === "⌫" ? "wide " : "") + (keys[k] || "") + '" onclick="App.wKey(\'' + k + '\')">' + k + "</button>"; }).join("") + "</div>";
+      }).join("") + "</div>";
+    } else {
+      var word = a[0] + a.slice(1).toLowerCase();
+      h += '<div class="card flash"><div class="big">' + (won ? gs.length + " / 6" : word) + '</div><div class="mut">' + (won ? "Geschafft! Das Wort war „" + esc(word) + "“." : "Das Wort war „" + esc(word) + "“. Morgen gibt es ein neues.") + "</div>" + sayBtn(word) + "</div>" +
+        '<button class="btn" onclick="App.go(\'exam\')">Fertig</button>';
+    }
+    set(h);
+  }
+  function wKey(k) {
+    var d = dly();
+    if (k === "⌫") WI = WI.slice(0, -1);
+    else if (k === "↵") {
+      if (WI.length < 5) return toast("Bitte 5 Buchstaben");
+      if (!wdict()[WI]) return toast("Nicht in der Wortliste");
+      d.wg = (d.wg || []).concat([WI]); WI = "";
+      if (d.wg.indexOf(wAns()) >= 0 || d.wg.length >= 6) { var first = !d.wordle; d.wordle = 1; if (first) xp(d.wg.indexOf(wAns()) >= 0 ? 10 : 2); else save(); } else save();
+    } else if (WI.length < 5) WI += k;
+    wRender();
+  }
+
+  // ----- skill training -----
+  function splitS(t) { return String(t).match(/[^.!?\n]+[.!?]*["“”„]?\s*|\n+/g) || [String(t)]; }
+  function toks(s) { return (L.norm(s).match(/[a-zäöüß0-9]+/g) || []).filter(function (w) { return w.length >= 4 || /^\d+$/.test(w); }).map(function (w) { return w.slice(0, 5); }); }
+  function evidence(sents, x) {
+    var opt = String(x.o[x.a]).trim();
+    if (/^[a-fA-F]$/.test(opt)) { for (var k = 0; k < sents.length; k++) if (sents[k].trim().indexOf(opt.toUpperCase() + ")") === 0) return k; }
+    if (/^x$/i.test(opt)) return -1;
+    var want = toks(x.q + " " + opt), best = -1, bs = 0;
+    sents.forEach(function (s, i) { var have = toks(s), sc = 0; want.forEach(function (w) { if (have.indexOf(w) >= 0) sc++; }); if (sc > bs) { bs = sc; best = i; } });
+    return best;
+  }
+  function pick1(list) { return list[Math.floor(Math.random() * list.length)]; }
+  function trHead(k, t) { return '<div class="zlab2 zk-' + k + '">' + ic(SKN[k][1]) + "Training " + SKN[k][0] + " · " + esc(t) + "</div>"; }
+  function optsHtml(x, k) { return x.o.map(function (o, j) { return '<button class="opt" data-k="' + k + '" data-j="' + j + '" onclick="App.trPick(this)">' + String.fromCharCode(97 + j) + ") " + esc(o) + "</button>"; }).join(""); }
+  function train(k) {
+    sub = "tr"; trS();
+    var pool = [];
+    MOCK_LIST.forEach(function (M, mi) {
+      var key = { l: "lesen", h: "hoeren", s: "schreiben", sp: "sprechen" }[k];
+      M.ex[key].forEach(function (P, ti) { if (k !== "sp" || P.prompts) pool.push([mi, ti]); });
+    });
+    var p = pick1(pool), M = MOCK_LIST[p[0]], h;
+    if (k === "l") {
+      var P = M.ex.lesen[p[1]], sents = splitS(P.text || (P.ads || []).join("\n\n"));
+      TR = { k: k, P: P, en: M.en.lesen[p[1]] || {}, sents: sents };
+      h = trHead(k, M.lv + " · " + P.teil) + '<div class="card"><div class="mut sm">' + esc(P.info) + '</div><div class="entry" style="margin-top:8px">' + sents.map(function (s, i) { return '<span class="sn" data-i="' + i + '">' + esc(s) + "</span>"; }).join("") + "</div></div>";
+      P.q.forEach(function (x, j) { h += '<div class="card"><b>' + (j + 1) + ". " + esc(x.q) + "</b>" + optsHtml(x, j) + '<button class="zhint" onclick="App.trHint(' + j + ')">' + ic("lightbulb") + 'Hinweis: Wo steht das im Text?</button><div class="trfb" id="tf' + j + '"></div></div>'; });
+      h += '<div id="trend"><button class="btn" onclick="App.trCheck()">Prüfen</button></div>';
+    } else if (k === "h") {
+      var H = M.ex.hoeren[p[1]];
+      TR = { k: k, P: H, en: M.en.hoeren[p[1]] || [] };
+      h = trHead(k, M.lv + " · " + H.teil) + '<div class="card mut sm">' + esc(H.info) + " Im Training darfst du so oft hören, wie du willst.</div>";
+      H.items.forEach(function (x, j) {
+        h += '<div class="card"><div class="row" style="justify-content:flex-start;gap:8px"><button class="btn alt" style="width:auto;flex:none;margin:0" onclick="App.trPlay(' + j + ')">' + ic("play") + 'Abspielen</button><button class="btn alt" style="width:auto;flex:none;margin:0" onclick="App.trPlay(' + j + ',1)">' + ic("turtle") + "</button></div><b>" + (j + 1) + ". " + esc(x.q) + "</b>" + optsHtml(x, j) + '<div class="trfb" id="tf' + j + '"></div></div>';
+      });
+      h += '<div id="trend"><button class="btn" onclick="App.trCheck()">Prüfen</button></div>';
+    } else if (k === "s") {
+      var W = M.ex.schreiben[p[1]];
+      TR = { k: k, P: W };
+      h = trHead(k, M.lv + " · " + W.teil) + '<div class="card"><div class="entry">' + esc(W.task) + "</div>" + E(W.taskEn) + "</div>" +
+        '<details class="card zrm"><summary>' + ic("message-circle") + "Redemittel einfügen</summary>" + REDEMITTEL.filter(function (c) { return c.k === "Schreiben"; }).map(function (c) {
+          return '<div class="mut sm" style="margin-top:8px">' + esc(c.t) + '</div><div class="chips">' + c.p.map(function (x) { return '<button class="chip" onclick="App.trIns(' + q(x[0]) + ')">' + esc(x[0]) + "</button>"; }).join("") + "</div>";
+        }).join("") + "</details>" +
+        '<textarea id="trtxt" rows="8" placeholder="Schreib hier …" oninput="document.getElementById(\'trwc\').textContent=L.words(this.value)+\' / ' + W.min + ' Wörter\'"></textarea><div class="mut sm" id="trwc">0 / ' + W.min + " Wörter</div>" +
+        '<div class="card"><h3>Inhaltspunkte</h3><div class="mut sm">Hake ehrlich ab, was dein Text enthält.</div>' + W.points.map(function (pt) { return '<label class="note" style="display:flex;gap:8px"><input type="checkbox" class="pt"> ' + esc(pt) + "</label>"; }).join("") + "</div>" +
+        '<button class="btn" onclick="App.trWrite()">' + ic("sparkles") + 'Bewerten</button><div id="trrep"></div>';
+    } else {
+      var P2 = M.ex.sprechen[p[1]];
+      TR = { k: k, P: P2 };
+      h = trHead(k, M.lv + " · " + P2.teil) + '<div class="card"><h2 style="margin:0">„' + esc(P2.topic) + "“</h2>" + E(P2.topicEn) + '<div class="mut sm" style="margin-top:8px">Sprich 1–2 Minuten. Diese Punkte helfen dir:</div><div class="chips">' + P2.prompts.map(function (x) { return '<span class="chip">' + esc(x) + "</span>"; }).join("") + "</div></div>" +
+        '<div class="card"><h3>Redemittel</h3>' + REDEMITTEL.filter(function (c) { return c.t === "Meinung sagen" || c.t === "Präsentieren (B1)"; }).map(function (c) {
+          return c.p.slice(0, 3).map(function (x) { return '<div class="note"><span>' + esc(x[0]) + E(x[1]) + "</span>" + sayBtn(x[0]) + "</div>"; }).join("");
+        }).join("") + "</div>" +
+        '<button class="btn" onclick="App.trSpeak()">' + ic("mic") + 'Sprechen starten</button><div id="trrep"></div>';
+    }
+    set(h);
+  }
+  function trPick(el) {
+    [].forEach.call(document.querySelectorAll('.opt[data-k="' + el.dataset.k + '"]'), function (b) { b.style.borderColor = ""; delete b.dataset.sel; });
+    el.style.borderColor = "var(--brand)"; el.dataset.sel = 1;
+  }
+  function trHint(j) {
+    var i = evidence(TR.sents, TR.P.q[j]), s = document.querySelector('.sn[data-i="' + i + '"]');
+    [].forEach.call(document.querySelectorAll(".sn.hint"), function (x) { x.classList.remove("hint"); });
+    if (!s) return toast(/^x$/i.test(String(TR.P.q[j].o[TR.P.q[j].a]).trim()) ? "Prüfe genau: Passt überhaupt eine Anzeige?" : "Lies den ganzen Text noch einmal.");
+    s.classList.add("hint"); s.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function trPlay(j, slow) { speak(TR.P.items[j].say, slow); }
+  function trCheck() {
+    var k = TR.k, qs = k === "l" ? TR.P.q : TR.P.items, right = 0;
+    qs.forEach(function (x, j) {
+      var all = document.querySelectorAll('.opt[data-k="' + j + '"]'), sel = document.querySelector('.opt[data-k="' + j + '"][data-sel]'), ok = sel && +sel.dataset.j === x.a;
+      [].forEach.call(all, function (b) { b.disabled = true; }); all[x.a].classList.add("ok"); if (sel && !ok) sel.classList.add("bad");
+      if (ok) right++;
+      var fb = "";
+      if (k === "l") {
+        var i = evidence(TR.sents, x), s = document.querySelector('.sn[data-i="' + i + '"]');
+        if (s) { s.classList.remove("hint"); s.classList.add("ev"); fb = '<div class="note">' + ic("search") + "<span><b>Im Text:</b> „" + esc(TR.sents[i].trim()) + "“</span></div>"; }
+        else if (/^x$/i.test(String(x.o[x.a]).trim())) fb = '<div class="note">' + ic("search") + "<span>Keine Anzeige passt – deshalb x.</span></div>";
+        fb += E((TR.en.q || [])[j]);
+      } else fb = '<div class="note sm">' + ic("scroll-text") + "<span><b>Transkript:</b> " + esc(x.say) + E(TR.en[j]) + "</span></div>";
+      document.getElementById("tf" + j).innerHTML = fb;
+    });
+    var tr = trS()[k]; tr[0] += right; tr[1] += qs.length; xp(right * 2);
+    if (k === "l" && TR.en.text) V().querySelector(".entry").insertAdjacentHTML("afterend", '<details style="margin-top:8px"><summary class="mut sm">English translation</summary><div class="en">' + esc(TR.en.text) + "</div></details>");
+    document.getElementById("trend").innerHTML = '<div class="fb ' + (right >= qs.length * 0.6 ? "ok" : "bad") + '">' + right + " / " + qs.length + " richtig</div>" +
+      '<button class="btn" onclick="App.train(\'' + k + '\')">Nächste Aufgabe →</button><button class="btn alt" onclick="App.go(\'exam\')">Zurück zum Prüfungszentrum</button>';
+    window.scrollTo(0, 0); V().scrollTop = 0;
+  }
+  function trIns(s) {
+    var t = document.getElementById("trtxt"), a = t.selectionStart || t.value.length, b = t.selectionEnd || a, pre = t.value.slice(0, a);
+    var ins = (pre && !/\s$/.test(pre) ? " " : "") + s.replace(/…/g, "").replace(/\s+([,.?!])/g, "$1").trim() + " ";
+    t.value = pre + ins + t.value.slice(b); t.focus(); t.selectionStart = t.selectionEnd = a + ins.length; t.oninput();
+  }
+
+  // writing: four criteria + auto-corrected text
+  var CONN = ["und", "aber", "oder", "denn", "weil", "dass", "wenn", "deshalb", "dann", "danach", "trotzdem", "außerdem", "zuerst", "obwohl", "also", "zum schluss"];
+  var FIN = "bin|bist|ist|sind|seid|habe|hast|hat|haben|habt|kann|kannst|können|muss|musst|müssen|will|willst|wollen|möchte|möchtest|darf|war|waren|hatte|hatten|gehe|gehst|geht|komme|kommst|kommt|arbeite|arbeitet|wohne|wohnt|mache|macht|habe|lerne|lernt|fahre|fährt|finde|findet|brauche|braucht";
+  var SEIN = { habe: "bin", hast: "bist", hat: "ist", haben: "sind", habt: "seid" };
+  function autoFix(t) {
+    var s = String(t);
+    s = s.replace(new RegExp("\\b(weil|dass|ob|wenn)\\s+(ich|du|er|sie|es|wir|ihr|man)\\s+(" + FIN + ")\\s+([^.,!?\\n]+)", "gi"), function (m, c, p, v, rest) { return c + " " + p + " " + rest.trim() + " " + v; });
+    s = s.replace(new RegExp("\\b(deshalb|trotzdem|dann|danach|heute|morgen|gestern|zuerst|außerdem)\\s+(ich|du|er|sie|wir|ihr|man)\\s+(" + FIN + ")\\b", "gi"), function (m, a, p, v) { return a + " " + v + " " + p; });
+    s = s.replace(/\b(habe|hast|hat|haben|habt)\b([^.!?\n]*\b(gegangen|gefahren|geflogen|gekommen|geblieben|aufgestanden|angekommen|passiert|gelaufen|umgezogen|eingeschlafen|gewesen|geworden)\b)/gi, function (m, h, rest) { var r = SEIN[h.toLowerCase()]; return (h[0] === h[0].toUpperCase() ? r[0].toUpperCase() + r.slice(1) : r) + rest; });
+    s = s.replace(/\b(ich|Ich) habe (\d+) Jahre\b(?! alt)/g, "$1 bin $2 Jahre alt").replace(/\b(ich|Ich) habe (\d+) Jahre alt/g, "$1 bin $2 Jahre alt");
+    s = s.replace(/([^,\s])\s+(weil|dass|obwohl)\b/gi, "$1, $2");
+    s = s.replace(/(^|[.!?]\s+|\n\s*)([a-zäöü])/g, function (m, a, b) { return a + b.toUpperCase(); });
+    s = s.replace(/\s+([,.!?])/g, "$1").replace(/[ \t]{2,}/g, " ");
+    return s;
+  }
+  function diffMark(a, b) {
+    var A = a.split(/(\s+)/), B = b.split(/(\s+)/), n = A.length, m = B.length, D = [], i, j;
+    for (i = 0; i <= n; i++) { D.push(new Array(m + 1).fill(0)); }
+    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) D[i][j] = A[i] === B[j] ? D[i + 1][j + 1] + 1 : Math.max(D[i + 1][j], D[i][j + 1]);
+    var out = ""; i = 0; j = 0;
+    while (j < m) {
+      if (i < n && A[i] === B[j]) { out += esc(B[j]); i++; j++; }
+      else if (i < n && D[i + 1][j] >= D[i][j + 1]) i++;
+      else { out += /^\s+$/.test(B[j]) ? B[j] : "<mark>" + esc(B[j]) + "</mark>"; j++; }
+    }
+    return out;
+  }
+  function writeScore(t, P, ticked) {
+    var n = L.words(t), low = L.norm(t), ws = low.match(/[a-zäöüß]+/g) || [], uniq = {}, rm = 0;
+    ws.forEach(function (w) { uniq[w] = 1; });
+    REDEMITTEL.forEach(function (c) { if (c.k !== "Schreiben") return; c.p.forEach(function (x) { var st = L.norm(x[0].split("…")[0]).replace(/[^a-zäöüß ]/g, "").trim(); if (st.length >= 6 && low.indexOf(st) >= 0) rm++; }); });
+    var conn = CONN.filter(function (c) { return new RegExp("(^|[^a-zäöüß])" + c + "([^a-zäöüß]|$)").test(low); });
+    var formal = /e-mail|brief|herr|frau|vermieter|firma|schule/i.test(P.task), greet = /^(sehr geehrte|liebe|lieber|hallo|hi|guten tag)/i.test(t.trim()), close = /(grüße|gruß|bis bald|tschüss|danke)/i.test(t);
+    var notes = L.check(t, { words: P.min }, []).notes.filter(function (x) { return !x.ok && !/words/.test(x.m); });
+    var c1 = Math.round(25 * (ticked / Math.max(1, P.points.length)) * (n >= P.min ? 1 : n >= P.min * 0.7 ? 0.8 : 0.5));
+    var c2 = Math.min(25, (greet ? 6 : 0) + (close ? 6 : 0) + Math.min(13, conn.length * 3 + (rm ? 2 : 0)));
+    var ratio = ws.length ? Object.keys(uniq).length / ws.length : 0, c3 = Math.round(Math.min(25, 25 * Math.min(1, ratio / 0.7) * Math.min(1, n / P.min) + rm));
+    var c4 = n ? Math.max(5, 25 - notes.length * 4) : 0;
+    return { n: n, total: c1 + c2 + c3 + c4, crit: [
+      ["Aufgabenerfüllung", "Task completion", c1, [ticked + " / " + P.points.length + " Inhaltspunkte", n + " / " + P.min + " Wörter"]],
+      ["Kommunikative Gestaltung", "Communication", c2, [(greet ? "Anrede ✓" : "Anrede fehlt (" + (formal ? "Sehr geehrte …" : "Liebe/Lieber …") + ")"), (close ? "Gruß am Ende ✓" : "Gruß am Ende fehlt"), "Konnektoren: " + (conn.length ? conn.join(", ") : "keine – nutze weil, deshalb, dann")]],
+      ["Wortschatz", "Vocabulary", c3, [Object.keys(uniq).length + " verschiedene Wörter", rm ? rm + " Redemittel benutzt" : "Tipp: Redemittel einfügen"]],
+      ["Formale Richtigkeit", "Accuracy", c4, notes.length ? notes.map(function (x) { return x.m; }) : ["Keine typischen Fehler gefunden"]]] };
+  }
+  function trWrite() {
+    var t = document.getElementById("trtxt").value.trim(), P = TR.P;
+    if (!t) return toast("Schreib zuerst deinen Text");
+    var ticked = [].filter.call(document.querySelectorAll(".pt"), function (b) { return b.checked; }).length, r = writeScore(t, P, ticked), fixed = autoFix(t);
+    var h = '<div class="zhero zrep"><div class="zring" style="--p:' + r.total + '"><b>' + r.total + '</b><span>von 100</span></div><div class="zinfo"><div class="zgoal">' + (r.total >= 60 ? "Bestanden!" : "Noch nicht ganz") + '</div><div class="zlab">Bewertung nach 4 Kriterien (je 25)</div></div></div>' +
+      r.crit.map(function (c) { return '<div class="card"><div class="row"><b>' + esc(c[0]) + '</b><span class="tag" style="flex:none">' + c[2] + " / 25</span></div>" + E(c[1]) + bar(c[2] * 4) + c[3].map(function (x) { return '<div class="note sm"><span>' + esc(x) + "</span></div>"; }).join("") + "</div>"; }).join("") +
+      '<div class="card"><h3>' + ic("pen-line") + "Korrigierter Text</h3>" + (fixed === t ? '<div class="mut sm">Keine automatischen Korrekturen nötig.</div>' : '<div class="mut sm">Gelb = geändert</div>') + '<div class="entry">' + diffMark(t, fixed) + "</div></div>" +
+      '<div class="card"><h3>' + ic("star") + "Musterlösung</h3><div class=\"entry\">" + esc(P.m) + "</div>" + E(P.mEn) + "</div>" +
+      '<button class="btn" onclick="App.train(\'s\')">Nächste Aufgabe →</button><button class="btn alt" onclick="App.go(\'exam\')">Zurück zum Prüfungszentrum</button>';
+    var tr = trS().s; tr[0] += r.total / 100; tr[1] += 1; xp(10);
+    var el = document.getElementById("trrep"); el.innerHTML = h; el.scrollIntoView({ behavior: "smooth" });
+  }
+  function trSpeak() {
+    var P = TR.P;
+    listen(P.topic, function (list) {
+      var t = list[0] || "", low = L.norm(t), n = L.words(t), rm = 0;
+      REDEMITTEL.forEach(function (c) { if (c.k !== "Sprechen") return; c.p.forEach(function (x) { var st = L.norm(x[0].split("…")[0]).replace(/[^a-zäöüß ]/g, "").trim(); if (st.length >= 6 && low.indexOf(st) >= 0) rm++; }); });
+      var conn = CONN.filter(function (c) { return new RegExp("(^|[^a-zäöüß])" + c + "([^a-zäöüß]|$)").test(low); });
+      var sc = Math.min(100, Math.round(Math.min(60, n * 60 / 50) + Math.min(25, conn.length * 6) + Math.min(15, rm * 8)));
+      var tr = trS().sp; tr[0] += sc / 100; tr[1] += 1; xp(8);
+      document.getElementById("trrep").innerHTML = '<div class="zhero zrep"><div class="zring" style="--p:' + sc + '"><b>' + sc + '</b><span>von 100</span></div><div class="zinfo"><div class="zgoal">' + (sc >= 60 ? "Gut gesprochen!" : "Sprich etwas länger") + '</div><div class="zlab">' + n + " Wörter · " + conn.length + " Konnektoren · " + rm + " Redemittel</div></div></div>" +
+        '<div class="card"><h3>Das habe ich gehört</h3><div class="entry">„' + esc(t || "—") + '“</div>' + (conn.length < 2 ? '<div class="note sm"><span>Verbinde Sätze mit weil, deshalb, dann, aber.</span></div>' : "") + (n < 40 ? '<div class="note sm"><span>Ziel: mindestens 40–50 Wörter pro Thema.</span></div>' : "") + "</div>" +
+        '<div class="card"><h3>' + ic("star") + "Musterantwort " + sayBtn(P.m) + '</h3><div class="entry">' + esc(P.m) + "</div>" + E(P.mEn) + "</div>" +
+        '<button class="btn alt" onclick="App.trSpeak()">' + ic("mic") + 'Nochmal sprechen</button><button class="btn" onclick="App.train(\'sp\')">Nächstes Thema →</button>';
+    });
+  }
+
+  // ----- Redemittel bank -----
+  function redemittel(kind) {
+    sub = "redemittel"; kind = kind || "Schreiben";
+    var h = '<h2>Redemittel</h2>' + E("Ready-made phrases for the exam. Tap the speaker, say them aloud.") + '<div class="row" style="margin:12px 0">' + ["Schreiben", "Sprechen"].map(function (k) { return '<button class="btn ' + (k === kind ? "" : "alt") + '" style="margin:0" onclick="App.redemittel(\'' + k + '\')">' + ic(k === "Schreiben" ? "pen-line" : "speech") + k + "</button>"; }).join("") + "</div>";
+    REDEMITTEL.filter(function (c) { return c.k === kind; }).forEach(function (c) {
+      h += '<div class="card"><h3 style="margin:0">' + esc(c.t) + "</h3>" + E(c.en) + c.p.map(function (x) { return '<div class="note"><span><b>' + esc(x[0]) + "</b>" + E(x[1]) + "</span>" + sayBtn(x[0]) + "</div>"; }).join("") + "</div>";
+    });
+    set(h);
+  }
+
   // ---------- Settings ----------
   function settings() {
     sub = "settings"; tab = ""; tabs();
@@ -984,6 +1310,7 @@ var App = (function () {
     a2Start: a2Start, a2Reset: a2Reset, a2Open: a2Open,
     gTopic: gTopicOpen, gTopicDone: gTopicDone,
     guide: guide, gStart: gStart, gWeekToggle: gWeekToggle, gDaily: gDaily,
+    qotd: qotd, qPick: qPick, wquiz: wquiz, wqPick: wqPick, wqNext: wqNext, wordle: wordle, wKey: wKey, train: train, trPick: trPick, trHint: trHint, trPlay: trPlay, trCheck: trCheck, trIns: trIns, trWrite: trWrite, trSpeak: trSpeak, redemittel: redemittel, _autoFix: autoFix, _chance: chance, _wAns: wAns,
     init: init, go: go, back: back, lesson: lesson, next: nextStep, write: write, freeWrite: freeWrite,
     say: function (t, slow) { speak(t, slow); }, toast: toast, yt: function (g) { var u = "https://www.youtube.com/results?search_query=" + encodeURIComponent("German grammar " + g + " A2"); if (M) M.openUrl(u); else open(u); },
     mc: mc, gapCheck: gapCheck, chip: chip, orderReset: orderReset, orderCheck: orderCheck, drillNext: drillNext,

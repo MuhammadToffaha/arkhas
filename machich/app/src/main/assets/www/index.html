@@ -200,6 +200,36 @@ table.g{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;marg
 .foot{text-align:center;color:var(--ink3);font-size:12px;margin:24px 0 8px}
 a{color:var(--brand)}
 .btn:focus-visible,.opt:focus-visible,.chip:focus-visible,#tabs button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* Prüfungszentrum — dark exam cockpit */
+.zhero{background:#0d0d0d;color:#f4f2ea;border-radius:var(--r);padding:18px;display:flex;gap:16px;align-items:center;margin:12px 0}
+.zring{--p:0;flex:none;width:108px;height:108px;border-radius:50%;background:conic-gradient(#c7f25e calc(var(--p)*1%),#2a2a28 0);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.zring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:#0d0d0d}
+.zring b,.zring span{position:relative}.zring b{font:600 28px/1 var(--mono);color:#fff}.zring span{font-size:12px;color:#a9a79f;margin-top:4px}
+.zinfo{min-width:0}.zlab{font-size:13px;color:#a9a79f}.zgoal{font-weight:600;font-size:19px;line-height:1.25}.zcount{margin-top:4px;color:#d6d4cc}.zcount b{color:#c7f25e;font:600 24px var(--mono)}
+.zdate{position:relative;display:inline-flex;gap:6px;align-items:center;margin-top:10px;background:#c7f25e;color:#0d0d0d;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px}
+.zdate input{position:absolute;inset:0;opacity:0;width:100%}
+.zh{margin:20px 4px 8px;display:flex;align-items:center;gap:6px}
+.zdaily{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.zd{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);font:inherit;text-align:center}
+.zd b{font-size:14px;line-height:1.2}.zd span{font-size:12px;color:var(--mut)}.zd.done{background:var(--okbg);border-color:transparent}.zd.done span{color:var(--ok)}
+.zskills{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.zs{text-align:left;border:0;border-radius:14px;padding:14px;font:inherit;color:#1c1c1a;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.zs b{font-size:17px}.zs span{font-size:13px;opacity:.75}.zs .bar{width:100%;background:rgba(0,0,0,.1)}.zs .bar i{background:#1c1c1a}
+.zs-l{background:#cfe3ff}.zs-h{background:#ffe08a}.zs-s{background:#c9f0d8}.zs-sp{background:#ffd0e4}
+.zrow{display:flex;gap:12px;align-items:center;cursor:pointer}.zrow .en{display:block}.zarr{margin-left:auto;font-size:26px;color:var(--mut)}
+.zcal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:6px}.zwd span{font-size:11px;color:var(--mut);text-align:center}
+.zc{aspect-ratio:1;border-radius:6px;background:var(--bg2)}.zc.l1{background:#c7f25e55}.zc.l2{background:#c7f25e99}.zc.l3{background:#b5e443}.zc.l4{background:#7fb10f}.zc.now{outline:2px solid var(--brand);outline-offset:1px}.zc.fut{opacity:.35}
+.zlab2{display:flex;align-items:center;gap:6px;font-weight:600;margin:4px 4px 8px;color:var(--mut)}
+.zhint{border:0;background:none;color:var(--gold);font:500 14px var(--sans);display:flex;gap:6px;align-items:center;padding:6px 0}
+.sn{transition:background .2s}.sn.hint{background:#ffe08a;color:#1c1c1a;border-radius:3px}.sn.ev{background:var(--okbg);box-shadow:0 0 0 1px var(--ok);border-radius:3px}
+mark{background:#ffe08a;color:#1c1c1a;border-radius:3px;padding:0 2px}
+.zrm summary{font-weight:600;display:flex;gap:6px;align-items:center;cursor:pointer}
+.wgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:290px;margin:12px auto}
+.wc{aspect-ratio:1;border:2px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font:700 24px var(--sans)}
+.wc.on{border-color:var(--ink3)}.wc.g,.kr .g{background:#3f8f4f;color:#fff;border-color:transparent}.wc.y,.kr .y{background:#c9a227;color:#fff;border-color:transparent}.wc.x,.kr .x{background:#77766f;color:#fff;border-color:transparent}
+.kb{display:flex;flex-direction:column;gap:6px;margin-top:10px}.kr{display:flex;gap:4px;justify-content:center}
+.kr button{flex:1;max-width:34px;height:48px;border:0;border-radius:6px;background:var(--bg2);color:var(--ink);font:600 15px var(--sans);padding:0}.kr button.wide{max-width:52px;font-size:18px}
 </style>
 </head>
 <body>
@@ -224,7 +254,7 @@ a{color:var(--brand)}
 <script src="en.js"></script>
 <script src="mocks_a1.js"></script>
 <script src="mocks_a2.js"></script>
-<script src="guide.js"></script>
+<script src="guide.js"></script><script src="zert.js"></script>
 <script src="guide_a2.js"></script>
 <script src="verbs_de.js"></script>
 <script src="logic.js"></script>

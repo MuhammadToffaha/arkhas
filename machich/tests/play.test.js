@@ -185,6 +185,27 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   await p.waitForSelector("#exlist .fb");
   ok((await txt()).includes("Keine Verbindung"), "offline message when there is no internet");
 
+
+  // Prüfungszentrum: dashboard, training per skill, writing report, Wordle, Redemittel
+  await p.evaluate(() => App.go("exam"));
+  ok((await txt()).includes("Goethe-Zertifikat A2") && (await txt()).includes("Training nach Prüfungsteil") && (await txt()).includes("Lernkalender"), "exam cockpit shows goal, skills, calendar");
+  for (const k of ["l", "h"]) {
+    await p.evaluate((k) => App.train(k), k);
+    await p.click('.opt[data-k="0"] >> nth=0'); await p.click("#trend .btn");
+    ok((await txt()).includes("richtig"), "training " + k + " checks answers");
+  }
+  await p.evaluate(() => App.train("s"));
+  await p.fill("#trtxt", "hallo, ich komme nicht weil ich bin krank. Viele Grüße");
+  await p.click("text=Bewerten");
+  ok((await txt()).includes("Formale Richtigkeit") && (await p.$$("#trrep mark")).length > 0, "writing report with criteria and corrections");
+  ok((await p.evaluate(() => App._autoFix("ich lerne weil ich will arbeiten."))) === "Ich lerne, weil ich arbeiten will.", "auto-correct fixes word order, comma, capital");
+  await p.evaluate(() => App.wordle());
+  const ans = await p.evaluate(() => App._wAns());
+  for (const c of ans) await p.click(`.kr button:text-is("${c}")`);
+  await p.click('.kr button:text-is("↵")');
+  ok((await txt()).includes("Geschafft"), "Wordle can be solved");
+  await p.evaluate(() => App.redemittel("Sprechen"));
+  ok((await txt()).includes("Meiner Meinung nach"), "Redemittel bank");
   ok(errors.length === 0, "no JS errors: " + errors.join(" | "));
   await b.close();
   console.log(failed ? `❌ ${failed} failed` : "✅ robot finished everything");
