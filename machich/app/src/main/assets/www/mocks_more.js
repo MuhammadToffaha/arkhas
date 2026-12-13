@@ -10,6 +10,7 @@
     var en = { lesen: o.lesen.map(function (t) { return { text: t.en, q: t.q.map(function (r) { return r[1]; }) }; }), hoeren: o.hoeren.map(function (t) { return t.items.map(function (r) { return r[1] + " — " + r[3]; }); }) };
     MOCK_LIST.push({ id: o.id, org: o.org, lv: o.lv, name: o.name, min: o.min, order: o.order || ["lesen", "hoeren", "schreiben", "sprechen"], ex: ex, en: en });
   }
+  window.MADD = add;
   // aliases: identical exam formats
   MOCK_LIST.filter(function (m) { return m.org === "goethe" && m.lv === "A1"; }).forEach(function (m, i) { MOCK_LIST.push({ id: "ta1-" + (i + 1), org: "telc", lv: "A1", name: "telc A1 · Start Deutsch 1 · Test " + (i + 1), min: m.min, order: m.order, ex: m.ex, en: m.en }); });
   MOCK_LIST.filter(function (m) { return m.org === "goethe" && m.lv === "B1"; }).forEach(function (m, i) { MOCK_LIST.push({ id: "ob1-" + (i + 1), org: "oesd", lv: "B1", name: "ÖSD Zertifikat B1 · Test " + (i + 1), min: m.min, order: m.order, ex: m.ex, en: m.en }); });
