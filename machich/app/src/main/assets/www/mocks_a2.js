@@ -228,7 +228,7 @@ var MOCK_LIST = (function () {
   MOCKS.forEach(function (M) {
     var ex = {
       lesen: M.lesen.map(function (t) { return { teil: t.teil, info: t.info, text: t.text, q: t.q.map(function (r) { return { q: r[0], o: r[2], a: r[3] }; }) }; }),
-      hoeren: M.hoeren.map(function (t) { return { teil: t.teil, info: t.info, items: t.items.map(function (r) { return { say: r[0], q: r[2], o: r[4], a: r[5] }; }) }; }),
+      hoeren: M.hoeren.map(function (t) { return { teil: t.teil, info: t.info, once: t.once, items: t.items.map(function (r) { return { say: r[0], q: r[2], o: r[4], a: r[5] }; }) }; }),
       schreiben: M.schreiben, sprechen: M.sprechen };
     var en = {
       lesen: M.lesen.map(function (t) { return { text: t.en, q: t.q.map(function (r) { return r[1]; }) }; }),

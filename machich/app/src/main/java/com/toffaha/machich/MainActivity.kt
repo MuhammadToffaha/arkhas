@@ -48,7 +48,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         instance = this
         val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
-        val bars = BarsBg(0, 0xFF1C1C1A.toInt(), if (dark) 0xFF151514.toInt() else 0xFFF6F5F1.toInt())
+        val bars = BarsBg(0, if (dark) 0xFF171717.toInt() else 0xFF1E3A8A.toInt(), if (dark) 0xFF0D0D0D.toInt() else 0xFFF3F4F6.toInt())
         val root = FrameLayout(this).apply { background = bars }
         web = WebView(this).apply {
             settings.javaScriptEnabled = true
@@ -107,7 +107,7 @@ class MainActivity : AppCompatActivity() {
         val target = Uri.parse(url); if (target.scheme != "https") return@runOnUiThread
         viewer?.let { it.loadUrl(url); return@runOnUiThread }
         val dp = resources.displayMetrics.density
-        val ink = Color.parseColor("#1C1C1A")
+        val ink = Color.parseColor("#1E3A8A")
         val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setBackgroundColor(Color.WHITE); isClickable = true }
         val bar = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
@@ -125,7 +125,7 @@ class MainActivity : AppCompatActivity() {
         }
         val browser = barBtn("Browser") { viewer?.url?.let { u -> runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))) } } }
         val close = barBtn("✕") { closeViewer() }
-        val stripe = android.view.View(this).apply { setBackgroundColor(Color.parseColor("#DD0000")) }
+        val stripe = android.view.View(this).apply { setBackgroundColor(Color.parseColor("#60A5FA")) }
         val prog = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
         val w = WebView(this).apply {
             settings.javaScriptEnabled = true; settings.domStorageEnabled = true

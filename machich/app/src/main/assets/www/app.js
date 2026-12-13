@@ -50,7 +50,7 @@ var App = (function () {
   }
   function tabs() { [].forEach.call(document.querySelectorAll("#tabs button"), function (b) { b.classList.toggle("on", b.dataset.t === tab); }); }
   function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
-  function plannedDay() { return Math.min(29, Math.max(0, L.daysBetween(S.start, T))); }
+  function plannedDay() { return Math.min(DAYS.length - 1, Math.max(0, L.daysBetween(S.start, T))); }
   function skillPct() {
     var cards = Object.keys(S.cards), voc = cards.length ? cards.reduce(function (s, k) { return s + L.strength(S.cards[k]); }, 0) / Object.keys(ALLW).length : 0;
     var lastExam = S.exam[S.exam.length - 1] || {};
@@ -70,8 +70,8 @@ var App = (function () {
       h += '<div class="card gstart" onclick="App.gPlan(\'a2\')"><div class="ar"><h3 style="margin:0">A2 في 3 شهور من البيت</h3><div class="mut sm">' +
         (a.start ? "الأسبوع " + (a2Week() + 1) + " من 12 · مذاكرة النهارده " + ad + " / " + GUIDE_A2.daily.length : "ساعتين يوميًا · الأربع مهارات · مصادر مجانية") + "</div></div>" + (a.start ? bar(ad * 100 / GUIDE_A2.daily.length) : "") + E("A2 plan — tap to open") + "</div>";
     }
-    h += '<div class="card hero"><div class="mut">Tag ' + (d + 1) + " von 30 · " + esc(D.lv) + E("Day " + (d + 1) + " of 30") + '</div><h2 style="font-size:26px;margin:6px 0 2px;letter-spacing:-.8px">' + esc(D.t) + "</h2>" + E(D.my.p.split(/[.:]/)[0]) + '<div class="mut" style="margin-top:6px">' + esc(D.g) + "</div>" + bar(nd * 100 / 30) +
-      '<div class="mut sm" style="margin-top:4px">' + nd + "/30 Tage fertig" + (d < pd ? " · <i data-ic=alarm-clock></i>Plan: Tag " + (pd + 1) : d > pd ? " · <i data-ic=rocket></i>vor dem Plan" : "") + E(nd + "/30 days done" + (d < pd ? " · plan says day " + (pd + 1) : d > pd ? " · ahead of plan" : "")) + '</div><button class="btn" onclick="App.lesson(' + d + ')">' + (S.steps[d] ? "<i data-ic=play></i>Weiter" : "<i data-ic=rocket></i>Lektion starten") + E(S.steps[d] ? "Continue" : "Start lesson") + "</button></div>";
+    h += '<div class="card hero"><div class="mut">Tag ' + (d + 1) + " von " + N + " · " + esc(D.lv) + E("Day " + (d + 1) + " of " + N) + '</div><h2 style="font-size:26px;margin:6px 0 2px;letter-spacing:-.8px">' + esc(D.t) + "</h2>" + E(D.my.p.split(/[.:]/)[0]) + '<div class="mut" style="margin-top:6px">' + esc(D.g) + "</div>" + bar(nd * 100 / 30) +
+      '<div class="mut sm" style="margin-top:4px">' + nd + "/" + N + " Tage fertig" + (d < pd ? " · <i data-ic=alarm-clock></i>Plan: Tag " + (pd + 1) : d > pd ? " · <i data-ic=rocket></i>vor dem Plan" : "") + E(nd + "/" + N + " days done" + (d < pd ? " · plan says day " + (pd + 1) : d > pd ? " · ahead of plan" : "")) + '</div><button class="btn" onclick="App.lesson(' + d + ')">' + (S.steps[d] ? "<i data-ic=play></i>Weiter" : "<i data-ic=rocket></i>Lektion starten") + E(S.steps[d] ? "Continue" : "Start lesson") + "</button></div>";
     h += '<div class="bento">';
     h += '<div class="card"><div class="mut sm">Streak</div><div class="big-n">' + L.liveStreak(S.st, T) + '</div><div class="mut sm">Tage · best ' + (S.st.best || 0) + "</div>" + E("days in a row") + "</div>";
     h += '<div class="card"><div class="mut sm">Tagesziel</div><div class="big-n">' + today + '<span class="mut" style="font-size:15px"> / ' + S.goal + "</span></div>" + bar(today * 100 / S.goal) + E("daily goal · XP today") + "</div>";
@@ -220,7 +220,8 @@ var App = (function () {
   }
 
   // ---------- Journey: 30 stations through Germany, a short test closes every day ----------
-  var CITY = ["Hamburg", "Bremen", "Hannover", "Münster", "Dortmund", "Essen", "Düsseldorf", "Köln", "Bonn", "Koblenz", "Mainz", "Frankfurt", "Heidelberg", "Stuttgart", "Freiburg", "Konstanz", "Ulm", "Augsburg", "München", "Regensburg", "Nürnberg", "Würzburg", "Erfurt", "Weimar", "Leipzig", "Dresden", "Magdeburg", "Wittenberg", "Potsdam", "Berlin"];
+  var CITY = ["Hamburg", "Bremen", "Hannover", "Münster", "Dortmund", "Essen", "Düsseldorf", "Köln", "Bonn", "Koblenz", "Mainz", "Frankfurt", "Heidelberg", "Stuttgart", "Freiburg", "Konstanz", "Ulm", "Augsburg", "München", "Regensburg", "Nürnberg", "Würzburg", "Erfurt", "Weimar", "Leipzig", "Dresden", "Magdeburg", "Wittenberg", "Potsdam", "Berlin", "Rostock", "Lübeck", "Kiel", "Schwerin", "Lüneburg", "Braunschweig", "Göttingen", "Kassel", "Marburg", "Siegen", "Aachen", "Bochum", "Witten", "Hagen", "Wuppertal", "Schwelm"];
+  var N = DAYS.length, LAST = N - 1;
   function stars(d) { return (S.tests || {})[d] || 0; }
   function testPassed(d) { return stars(d) > 0; }
   function unlocked(i) { return i === 0 || i <= S.cur || testPassed(i - 1); }
@@ -235,7 +236,7 @@ var App = (function () {
   function testIntro(d, first) {
     sub = "done";
     set('<div class="card flash">' + mascot("hop") + '<div class="big"><i data-ic=party-popper></i>Tag ' + (d + 1) + ' geschafft!</div><div class="mut">' + (first ? "+50 XP · " : "") + "Station " + (d + 1) + " · " + esc(CITY[d]) + "</div>" + E("Day done — now the short test") + "</div>" +
-      '<div class="card"><h3>Tagestest · 6 Fragen</h3>' + E("Day test · 6 questions, about 3 minutes") + '<div class="mut" style="margin-top:8px">4 von 6 richtig = weiter nach <b>' + esc(CITY[Math.min(29, d + 1)]) + "</b>. Mehr richtig = mehr Sterne.</div>" + E("4 of 6 right = the train goes on. More right = more stars.") + "</div>" +
+      '<div class="card"><h3>Tagestest · 6 Fragen</h3>' + E("Day test · 6 questions, about 3 minutes") + '<div class="mut" style="margin-top:8px">4 von 6 richtig = weiter nach <b>' + esc(CITY[Math.min(LAST, d + 1)]) + "</b>. Mehr richtig = mehr Sterne.</div>" + E("4 of 6 right = the train goes on. More right = more stars.") + "</div>" +
       '<button class="btn gold" onclick="App.test(' + d + ')"><i data-ic=train-front></i>Test starten' + E("Start the test") + '</button><button class="btn alt" onclick="App.go(\'plan\')">Später' + E("Later") + "</button>");
     speak("Super! Tag " + (d + 1) + " geschafft! Jetzt ein kleiner Test.");
   }
@@ -255,16 +256,16 @@ var App = (function () {
     S.tests = S.tests || {};
     var before = stars(d);
     if (st > before) { xp(20 * (st - before)); S.tests[d] = st; }
-    var moved = st > 0 && S.cur === d && d < 29;
+    var moved = st > 0 && S.cur === d && d < LAST;
     if (moved) S.cur = d + 1;
     save(); sub = "done";
-    var from = CITY[d], to = CITY[Math.min(29, d + 1)];
+    var from = CITY[d], to = CITY[Math.min(LAST, d + 1)];
     var h = '<div class="card flash">' + mascot(st ? "hop" : "sad") + '<div class="big">' + r + " / " + n + "</div>" + starRow(Math.max(st, before)) + '<div class="mut" style="margin-top:8px">' +
-      (st ? (d === 29 ? "Ziel erreicht: Berlin! Du hast die Reise geschafft." : "Bestanden! Der Zug fährt weiter.") : "Noch nicht ganz. 4 von 6 brauchst du.") + "</div>" +
-      E(st ? (d === 29 ? "You reached Berlin — journey complete!" : "Passed! The train moves on.") : "Not yet — you need 4 of 6.") + "</div>";
-    if (st && d < 29) h += '<div class="card ride"><div class="rt"><span>' + esc(from) + '</span><span class="line"><i class="train"><i data-ic=train-front></i></i></span><span>' + esc(to) + '</span></div><div class="mut sm" style="text-align:center;margin-top:8px">Nächster Halt: ' + esc(to) + " · Tag " + (d + 2) + "</div></div>";
+      (st ? (d === LAST ? "Ziel erreicht: " + CITY[LAST] + "! Du hast die Reise bis B1 geschafft." : d === 29 ? "A2-Etappe geschafft: Berlin! Weiter geht es Richtung B1." : "Bestanden! Der Zug fährt weiter.") : "Noch nicht ganz. 4 von 6 brauchst du.") + "</div>" +
+      E(st ? (d === LAST ? "Journey complete — B1 level reached!" : d === 29 ? "A2 leg done — on to B1!" : "Passed! The train moves on.") : "Not yet — you need 4 of 6.") + "</div>";
+    if (st && d < LAST) h += '<div class="card ride"><div class="rt"><span>' + esc(from) + '</span><span class="line"><i class="train"><i data-ic=train-front></i></i></span><span>' + esc(to) + '</span></div><div class="mut sm" style="text-align:center;margin-top:8px">Nächster Halt: ' + esc(to) + " · Tag " + (d + 2) + "</div></div>";
     if (st && d % 3 === 2 && !deckDone((d - 2) / 3)) h += '<button class="btn gold" onclick="App.deck(' + (d - 2) / 3 + ')">' + ic("layers") + "Karteikarten Tag " + (d - 1) + "–" + (d + 1) + E("Flashcards for the last 3 days") + "</button>";
-    else if (st && d < 29) h += '<button class="btn gold" onclick="App.lesson(' + (d + 1) + ')"><i data-ic=train-front></i>Weiter nach ' + esc(to) + E("Continue to the next station") + "</button>";
+    else if (st && d < LAST) h += '<button class="btn gold" onclick="App.lesson(' + (d + 1) + ')"><i data-ic=train-front></i>Weiter nach ' + esc(to) + E("Continue to the next station") + "</button>";
     if (st < 3) h += '<button class="btn alt" onclick="App.test(' + d + ')"><i data-ic=repeat></i>' + (st ? "Nochmal für mehr Sterne" : "Test wiederholen") + "</button>";
     h += '<button class="btn alt" onclick="App.go(\'plan\')"><i data-ic=map></i>Zur Reisekarte' + E("Journey map") + "</button>";
     set(h);
@@ -311,7 +312,7 @@ var App = (function () {
     var g = DC.g, first = !deckDone(g);
     S.decks = S.decks || {}; S.decks[g] = T; if (first) xp(30); save(); sub = "done";
     set('<div class="card flash">' + mascot("hop") + '<div class="big">' + DC.n + ' Wörter</div><div class="mut">' + (DC.again ? DC.again + "× nochmal gebraucht" : "alles beim ersten Mal gewusst!") + (first ? " · +30 XP" : "") + "</div>" + E("Deck done") + "</div>" +
-      (g < 9 && unlocked(3 * g + 3) ? '<button class="btn gold" onclick="App.lesson(' + (3 * g + 3) + ')">' + ic("train-front") + "Weiter nach " + esc(CITY[3 * g + 3]) + "</button>" : "") +
+      (3 * g + 3 < N && unlocked(3 * g + 3) ? '<button class="btn gold" onclick="App.lesson(' + (3 * g + 3) + ')">' + ic("train-front") + "Weiter nach " + esc(CITY[3 * g + 3]) + "</button>" : "") +
       '<button class="btn alt" onclick="App.deck(' + g + ')">' + ic("repeat") + 'Nochmal durchgehen</button><button class="btn alt" onclick="App.go(\'plan\')">' + ic("map") + "Zur Reisekarte</button>");
     DC = null;
   }
@@ -444,8 +445,8 @@ var App = (function () {
   // ---------- Plan ----------
   function plan() {
     var passed = DAYS.filter(function (D, i) { return testPassed(i); }).length, allSt = DAYS.reduce(function (t, D, i) { return t + stars(i); }, 0);
-    var cur = Math.min(29, S.cur), h = '<div class="card"><h2>Deine Reise bis A2</h2>' + E("Your journey to A2 — 30 stations, Hamburg → Berlin") +
-      '<div class="row" style="margin-top:8px"><div><div class="big-n">' + passed + '<span class="mut" style="font-size:15px"> / 30</span></div><div class="mut sm">Stationen</div></div><div><div class="big-n">' + allSt + '<span class="mut" style="font-size:15px"> / 90</span></div><div class="mut sm">Sterne</div></div></div>' +
+    var cur = Math.min(LAST, S.cur), h = '<div class="card"><h2>Deine Reise bis B1</h2>' + E("Your journey to B1 — " + N + " stations: Hamburg → Berlin (A2) → Schwelm (B1)") +
+      '<div class="row" style="margin-top:8px"><div><div class="big-n">' + passed + '<span class="mut" style="font-size:15px"> / ' + N + '</span></div><div class="mut sm">Stationen</div></div><div><div class="big-n">' + allSt + '<span class="mut" style="font-size:15px"> / 90</span></div><div class="mut sm">Sterne</div></div></div>' +
       '<div class="mut sm" style="margin-top:8px">Jetzt in <b>' + esc(CITY[cur]) + "</b> · jeder Tag endet mit einem kurzen Test.</div>" + E("Each day ends with a short test; pass it and the train moves on.") + "</div>";
     var rows = DAYS.map(function (D, i) {
       var x = [50, 74, 82, 66, 40, 22, 18, 34][i % 8];
@@ -701,7 +702,7 @@ var App = (function () {
     save();
     var dd = LS.d;
     if (!testPassed(dd)) { LS = null; sub = "done"; return testIntro(dd, first); }
-    if (S.cur === dd && dd < 29) { S.cur = dd + 1; save(); }
+    if (S.cur === dd && dd < LAST) { S.cur = dd + 1; save(); }
     set('<div class="card flash"><div class="big"><i data-ic=party-popper></i>Tag ' + (LS.d + 1) + " geschafft!</div><div class=\"mut\">" + (first ? "+50 XP · " : "") + "<i data-ic=flame></i>" + L.liveStreak(S.st, T) + " Tage Streak</div><div style=\"margin-top:10px\">„Mach ich!“ — und du hast es gemacht.</div>" + E("“I'll do it!” — and you did it.") + "</div>" +
       '<button class="btn" onclick="App.go(\'home\')"><i data-ic=house></i>Zurück</button>' + (L.dueKeys(S.cards, T).length ? '<button class="btn alt" onclick="App.flash()"><i data-ic=repeat></i>Noch schnell wiederholen</button>' : ""));
     speak("Super! Tag " + (LS.d + 1) + " geschafft!");
@@ -789,9 +790,9 @@ var App = (function () {
   // ---------- Prüfung ----------
   var EX = null, CUR = null;
   function mocksHtml() {
-    var h = '<h3 class="zh">' + ic("trophy") + 'Modelltests</h3><div class="card"><h2 style="margin:0">Modelltests A1 + A2</h2>' + E("10 mock exams in the real Goethe format") + '<div class="mut">A1 (Start Deutsch 1): Hören 20′ · Lesen 25′ · Schreiben 20′ · Sprechen 15′<br>A2: Lesen 30′ · Hören 30′ · Schreiben 30′ · Sprechen 15′<br>Pass = 60 / 100 · English after you hand in.</div></div>';
-    ["A1", "A2"].forEach(function (lv) {
-      h += '<h3 style="margin:16px 4px 4px">' + (lv === "A1" ? "A1 · Start Deutsch 1" : "A2 · Goethe-Zertifikat") + "</h3>";
+    var LVINFO = { A1: "Hören 20′ · Lesen 25′ · Schreiben 20′ · Sprechen 15′ · Bestanden = 60 / 100", A2: "Lesen 30′ · Hören 30′ · Schreiben 30′ · Sprechen 15′ · Bestanden = 60 / 100", B1: "Lesen 65′ · Hören 40′ · Schreiben 60′ · Sprechen 15′ · jedes Modul einzeln ≥ 60 %" };
+    var h = '<h3 class="zh">' + ic("trophy") + "Modelltests " + lvl() + '</h3><div class="mut sm" style="margin:0 4px 8px">' + LVINFO[lvl()] + E("Timed simulations in the real Goethe format. English after you hand in.") + "</div>";
+    [lvl()].forEach(function (lv) {
       MOCK_LIST.filter(function (M) { return M.lv === lv; }).forEach(function (M) {
         var rs = S.exam.filter(function (e) { return (e.id || "a2-1") === M.id && e.total != null; }), best = rs.length ? Math.max.apply(null, rs.map(function (e) { return e.total; })) : null;
         h += '<div class="card"><div class="row"><b>' + esc(M.name) + '</b><span class="tag" style="flex:none">' + (best == null ? "neu" : (best >= 60 ? "<i data-ic=circle-check></i>" : "<i data-ic=triangle-alert></i>") + best + "/100") + '</span></div><button class="btn gold" onclick="App.examStart(\'' + M.id + '\',\'all\')"><i data-ic=rocket></i>Komplett starten</button><div class="row">' +
@@ -830,14 +831,14 @@ var App = (function () {
     var m = EX.mods[EX.m], P = EXAM[m][EX.t], h;
     if (!P) return modEnd();
     if (m === "lesen") {
-      h = exHead("Lesen · " + P.teil) + '<div class="card"><div class="mut sm">' + esc(P.info) + '</div><div class="entry" style="margin-top:8px">' + esc(P.text || P.ads.join("\n\n")) + "</div></div>";
+      h = exHead("Lesen · " + P.teil) + '<div class="card"><div class="mut sm">' + esc(P.info) + '</div><div class="entry" onclick="App.tapWord(event)" style="margin-top:8px">' + esc(P.text || P.ads.join("\n\n")) + "</div></div>";
       P.q.forEach(function (x, k) { h += '<div class="card"><b>' + (k + 1) + ". " + esc(x.q) + "</b>" + x.o.map(function (o, j) { return '<button class="opt" data-k="' + k + '" data-j="' + j + '" onclick="App.exPick(this)">' + String.fromCharCode(97 + j) + ") " + esc(o) + "</button>"; }).join("") + "</div>"; });
       h += '<button class="btn" onclick="App.exSubmit()">Abgeben</button>';
     } else if (m === "hoeren") {
-      h = exHead("Hören · " + P.teil) + '<div class="card mut sm">' + esc(P.info) + " Each audio: max. 2×.</div>";
+      h = exHead("Hören · " + P.teil) + '<div class="card mut sm">' + esc(P.info) + (P.once ? " Each audio: only ONCE." : " Each audio: max. 2×.") + "</div>";
       P.items.forEach(function (x, k) {
         var id = EX.t + "_" + k, n = EX.plays[id] || 0;
-        h += '<div class="card"><button class="btn alt" id="pl' + k + '" ' + (n >= 2 ? "disabled" : "") + ' onclick="App.exPlay(' + k + ')"><i data-ic=play></i>Abspielen (' + n + "/2)</button><b>" + (k + 1) + ". " + esc(x.q) + "</b>" + x.o.map(function (o, j) { return '<button class="opt" data-k="' + k + '" data-j="' + j + '" onclick="App.exPick(this)">' + esc(o) + "</button>"; }).join("") + "</div>";
+        h += '<div class="card"><button class="btn alt" id="pl' + k + '" ' + (n >= (P.once ? 1 : 2) ? "disabled" : "") + ' onclick="App.exPlay(' + k + ')"><i data-ic=play></i>Abspielen (' + n + "/" + (P.once ? 1 : 2) + ")</button><b>" + (k + 1) + ". " + esc(x.q) + "</b>" + x.o.map(function (o, j) { return '<button class="opt" data-k="' + k + '" data-j="' + j + '" onclick="App.exPick(this)">' + esc(o) + "</button>"; }).join("") + "</div>";
       });
       h += '<button class="btn" onclick="App.exSubmit()">Abgeben</button>';
     } else if (m === "schreiben") {
@@ -855,7 +856,7 @@ var App = (function () {
   function exPlay(k) {
     var P = EXAM.hoeren[EX.t], id = EX.t + "_" + k; EX.plays[id] = (EX.plays[id] || 0) + 1;
     speak(P.items[k].say);
-    var b = document.getElementById("pl" + k); b.textContent = "<i data-ic=play></i>Abspielen (" + EX.plays[id] + "/2)"; if (EX.plays[id] >= 2) b.disabled = true;
+    var b = document.getElementById("pl" + k); var mx = P.once ? 1 : 2; b.innerHTML = ic("play") + "Abspielen (" + EX.plays[id] + "/" + mx + ")"; if (EX.plays[id] >= mx) b.disabled = true;
   }
   function exSubmit() {
     var m = EX.mods[EX.m], P = EXAM[m][EX.t], qs = m === "lesen" ? P.q : P.items, right = 0;
@@ -918,7 +919,7 @@ var App = (function () {
     var r = EX.res, parts = ["l", "h", "s", "sp"].filter(function (k) { return r[k] != null; });
     if (parts.length === 4) r.total = r.l + r.h + r.s + r.sp;
     S.exam.push(r); xp(40); save();
-    var pass = r.total != null ? r.total >= 60 : null;
+    var pass = r.total != null ? (CUR.lv === "B1" ? ["l", "h", "s", "sp"].every(function (k) { return r[k] >= 15; }) : r.total >= 60) : (CUR.lv === "B1" ? r[parts[0]] >= 15 : null);
     set('<div class="card flash"><div class="big">' + (r.total != null ? (pass ? "<i data-ic=party-popper></i>" : "") + r.total + " / 100" : "<i data-ic=circle-check></i>" + r[parts[0]] + " / 25") + '</div><div class="mut">' + (pass === true ? "Bestanden! You're ready." : pass === false ? "Noch nicht — 60 needed. Redo your mistakes and try again." : "Module done.") + "</div></div>" +
       '<div class="card">' + parts.map(function (k) { return '<div class="note">' + { l: "<i data-ic=book-open></i>Lesen", h: "<i data-ic=headphones></i>Hören", s: "<i data-ic=pencil></i>Schreiben", sp: "<i data-ic=speech></i>Sprechen" }[k] + ": <b>" + r[k] + "/25</b>" + bar(r[k] * 4) + "</div>"; }).join("") + "</div>" +
       '<button class="btn" onclick="App.go(\'exam\')">OK</button>');
@@ -927,8 +928,15 @@ var App = (function () {
 
   // ---------- Prüfungszentrum: dashboard, daily activities, skill training, Redemittel ----------
   var SKN = { l: ["Lesen", "book-open", "Reading"], h: ["Hören", "headphones", "Listening"], s: ["Schreiben", "pen-line", "Writing"], sp: ["Sprechen", "speech", "Speaking"] };
-  var SKK = ["l", "h", "s", "sp"], TR = null, WQ = null, QD = null, WI = "", WDICT = null;
-  function trS() { S.tr = S.tr || { l: [0, 0], h: [0, 0], s: [0, 0], sp: [0, 0] }; S.daily = S.daily || {}; return S.tr; }
+  var SKK = ["l", "h", "s", "sp"], TRT = null, TR = null, WQ = null, QD = null, WI = "", WDICT = null;
+  function trS() { S.trl = S.trl || {}; if (S.tr && !S.trl.A2) { S.trl.A2 = S.tr; delete S.tr; } var L0 = lvl(); S.trl[L0] = S.trl[L0] || { l: [0, 0], h: [0, 0], s: [0, 0], sp: [0, 0] }; S.daily = S.daily || {}; return S.trl[L0]; }
+  function lvl() { return S.lvl || "A2"; }
+  function lvExams() { var p = lvl().toLowerCase() + "-"; return S.exam.filter(function (e) { return (e.id || "a2-1").indexOf(p) === 0; }); }
+  function lvDays() { var L0 = lvl(), out = []; DAYS.forEach(function (D, i) { if (String(D.lv).indexOf(L0) === 0) out.push(i); }); return out; }
+  function setLvl(v) { S.lvl = v; save(); if (sub === "lernen" || tab === "lernen") lernen(); else if (tab === "profil") profil(); else exam(); }
+  function lvlSeg() {
+    return '<div class="zseg" role="tablist">' + ["A1", "A2", "B1"].map(function (v) { return '<button role="tab" class="' + (v === lvl() ? "on" : "") + '" onclick="App.setLvl(\'' + v + '\')"><b>' + v + "</b><span>" + { A1: "Start Deutsch 1", A2: "Goethe A2", B1: "Goethe B1" }[v] + "</span></button>"; }).join("") + "</div>";
+  }
   function dly() {
     trS();
     if (!S.daily[T]) { Object.keys(S.daily).forEach(function (k) { if (L.daysBetween(k, T) > 7) delete S.daily[k]; }); S.daily[T] = {}; }
@@ -938,35 +946,34 @@ var App = (function () {
   function skillScore(k) {
     var tr = trS()[k], v = [];
     if (tr[1]) v.push(100 * tr[0] / tr[1]);
-    for (var i = S.exam.length - 1; i >= 0; i--) if (S.exam[i][k] != null) { v.push(S.exam[i][k] * 4); break; }
-    if (k === "h" && S.acc.h[1]) v.push(100 * S.acc.h[0] / S.acc.h[1]);
-    if (k === "sp" && S.acc.sp[1]) v.push(S.acc.sp[0] / S.acc.sp[1]);
+    var ex = lvExams();
+    for (var i = ex.length - 1; i >= 0; i--) if (ex[i][k] != null) { v.push(ex[i][k] * 4); break; }
     return v.length ? Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null;
   }
   function chance() {
     var sc = SKK.map(skillScore);
     if (!sc.filter(function (x) { return x != null; }).length) return null;
     var avg = sc.reduce(function (t, x) { return t + (x == null ? 30 : x); }, 0) / 4;
-    var prog = DAYS.filter(function (D, i) { return testPassed(i); }).length / DAYS.length, tr = trS();
-    var practice = Math.min(1, (tr.l[1] + tr.h[1] + tr.s[1] * 4 + tr.sp[1] * 4 + S.exam.length * 6) / 120);
+    var ds = lvDays(), prog = ds.length ? ds.filter(function (i) { return testPassed(i); }).length / ds.length : 0, tr = trS();
+    var practice = Math.min(1, (tr.l[1] + tr.h[1] + tr.s[1] * 4 + tr.sp[1] * 4 + lvExams().length * 6) / 120);
     return Math.max(1, Math.min(99, Math.round(avg * 0.75 + prog * 15 + practice * 10)));
   }
   function exam() {
     stopTimer(); trS();
     var c = chance(), exd = pref("examDate", ""), left = exd ? L.daysBetween(T, exd) : null, d = dly();
     var h = '<div class="zhero"><div class="zring" style="--p:' + (c || 0) + '"><b>' + (c == null ? "–" : c + "%") + '</b><span>Chance</span></div>' +
-      '<div class="zinfo"><div class="zlab">Dein Ziel</div><div class="zgoal">Goethe-Zertifikat A2</div>' +
+      '<div class="zinfo"><div class="zlab">Dein Ziel</div><div class="zgoal">' + { A1: "Goethe A1 · Start Deutsch 1", A2: "Goethe-Zertifikat A2", B1: "Goethe-Zertifikat B1" }[lvl()] + "</div>" +
       (left != null ? '<div class="zcount"><b>' + Math.max(0, left) + "</b> " + (left === 1 ? "Tag" : "Tage") + " bis zur Prüfung</div>" : '<div class="zcount">Noch kein Prüfungsdatum</div>') +
       '<label class="zdate">' + ic("calendar") + "<span>" + (exd ? "Datum ändern" : "Prüfungsdatum setzen") + '</span><input type="date" value="' + esc(exd) + '" onchange="App.examDate(this.value);App.go(\'exam\')"></label></div></div>';
+    h = lvlSeg() + h;
     h += '<div class="mut sm" style="margin:4px 4px 0">' + (c == null ? "Mach ein Training oder einen Modelltest, dann schätzt die App deine Bestehenschance." : "Geschätzt aus Training, Modelltests und deiner Reise. Ab 60 % bestehst du.") + E(c == null ? "Do one practice set or mock test to get your chance of passing." : "Estimated from practice, mock tests and your journey. 60% = pass.") + "</div>";
     h += '<h3 class="zh">Täglich</h3><div class="zdaily">' + [["qotd", "lightbulb", "Frage des Tages"], ["wquiz", "brain", "Wort-Quiz"], ["wordle", "target", "Wordle"]].map(function (a) {
       return '<button class="zd' + (d[a[0]] ? " done" : "") + '" onclick="App.' + a[0] + '()">' + ic(d[a[0]] ? "circle-check" : a[1]) + "<b>" + a[2] + "</b><span>" + (d[a[0]] ? "erledigt" : "heute neu") + "</span></button>";
     }).join("") + "</div>";
     h += '<h3 class="zh">Training nach Prüfungsteil</h3><div class="zskills">' + SKK.map(function (k) {
       var s = skillScore(k);
-      return '<button class="zs zs-' + k + '" onclick="App.train(\'' + k + '\')">' + ic(SKN[k][1]) + "<b>" + SKN[k][0] + "</b><span>" + (s == null ? "noch offen" : s + " %") + " · " + trS()[k][1] + (k === "l" || k === "h" ? (trS()[k][1] === 1 ? " Frage" : " Fragen") : (trS()[k][1] === 1 ? " Aufgabe" : " Aufgaben")) + "</span>" + bar(s || 0) + "</button>";
+      return '<button class="zs zs-' + k + '" onclick="App.trainMenu(\'' + k + '\')">' + ic(SKN[k][1]) + "<b>" + SKN[k][0] + "</b><span>" + (s == null ? "noch offen" : s + " %") + " · " + trS()[k][1] + (k === "l" || k === "h" ? (trS()[k][1] === 1 ? " Frage" : " Fragen") : (trS()[k][1] === 1 ? " Aufgabe" : " Aufgaben")) + "</span>" + bar(s || 0) + "</button>";
     }).join("") + "</div>";
-    h += '<div class="card zrow" onclick="App.redemittel()">' + ic("message-circle") + '<div><b>Redemittel</b><span class="en">Phrase bank for writing and speaking</span></div><span class="zarr">›</span></div>';
     h += calendarHtml() + mocksHtml();
     set(h);
   }
@@ -982,10 +989,10 @@ var App = (function () {
   }
 
   // ----- daily: question of the day -----
-  function qPool() { var p = []; DAYS.forEach(function (D) { (D.d || []).forEach(function (x) { if (x.k === "mc" && x.o) p.push(x); }); }); return p; }
+  function qPool() { var p = []; lvDays().map(function (i) { return DAYS[i]; }).forEach(function (D) { (D.d || []).forEach(function (x) { if (x.k === "mc" && x.o) p.push(x); }); }); return p; }
   function qotd() {
-    sub = "qotd"; var p = qPool(); QD = p[dayHash(T + "q") % p.length];
-    set('<div class="zlab2">' + ic("lightbulb") + "Frage des Tages · " + esc(T) + '</div><div class="card"><h2 style="margin:0 0 8px">' + esc(QD.q) + "</h2>" +
+    sub = "qotd"; var p = qPool(); QD = p[dayHash(T + "q" + lvl()) % p.length];
+    set('<div class="zlab2">' + ic("lightbulb") + "Frage des Tages · " + lvl() + " · " + esc(T) + '</div><div class="card"><h2 style="margin:0 0 8px">' + esc(QD.q) + "</h2>" +
       QD.o.map(function (o, j) { return '<button class="opt" data-j="' + j + '" onclick="App.qPick(' + j + ')">' + esc(o) + "</button>"; }).join("") + '<div id="qfb"></div></div>');
   }
   function qPick(j) {
@@ -999,7 +1006,8 @@ var App = (function () {
   // ----- daily: word quiz -----
   function wquiz() {
     sub = "wquiz";
-    var keys = Object.keys(ALLW).filter(function (k) { return ALLW[k].day <= Math.max(S.cur, 3); });
+    var ds = lvDays(), keys = Object.keys(ALLW).filter(function (k) { return ds.indexOf(ALLW[k].day) >= 0; });
+    if (keys.length < 8) keys = Object.keys(ALLW);
     WQ = { items: shuffle(keys).slice(0, 5), i: 0, right: 0 }; wqPage();
   }
   function wqPage() {
@@ -1081,8 +1089,8 @@ var App = (function () {
   function toks(s) { return (L.norm(s).match(/[a-zäöüß0-9]+/g) || []).filter(function (w) { return w.length >= 4 || /^\d+$/.test(w); }).map(function (w) { return w.slice(0, 5); }); }
   function evidence(sents, x) {
     var opt = String(x.o[x.a]).trim();
-    if (/^[a-fA-F]$/.test(opt)) { for (var k = 0; k < sents.length; k++) if (sents[k].trim().indexOf(opt.toUpperCase() + ")") === 0) return k; }
-    if (/^x$/i.test(opt)) return -1;
+    if (/^[a-jA-J]$/.test(opt)) { for (var k = 0; k < sents.length; k++) if (sents[k].trim().indexOf(opt.toUpperCase() + ")") === 0) return k; }
+    if (/^(x|0)$/i.test(opt)) return -1;
     var want = toks(x.q + " " + opt), best = -1, bs = 0;
     sents.forEach(function (s, i) { var have = toks(s), sc = 0; want.forEach(function (w) { if (have.indexOf(w) >= 0) sc++; }); if (sc > bs) { bs = sc; best = i; } });
     return best;
@@ -1090,18 +1098,32 @@ var App = (function () {
   function pick1(list) { return list[Math.floor(Math.random() * list.length)]; }
   function trHead(k, t) { return '<div class="zlab2 zk-' + k + '">' + ic(SKN[k][1]) + "Training " + SKN[k][0] + " · " + esc(t) + "</div>"; }
   function optsHtml(x, k) { return x.o.map(function (o, j) { return '<button class="opt" data-k="' + k + '" data-j="' + j + '" onclick="App.trPick(this)">' + String.fromCharCode(97 + j) + ") " + esc(o) + "</button>"; }).join(""); }
-  function train(k) {
+  var SKEY = { l: "lesen", h: "hoeren", s: "schreiben", sp: "sprechen" };
+  function trainMenu(k) {
+    sub = "tr"; trS();
+    var M0 = MOCK_LIST.filter(function (M) { return M.lv === lvl(); })[0], parts = M0.ex[SKEY[k]], n = MOCK_LIST.filter(function (M) { return M.lv === lvl(); }).length;
+    var h = '<div class="zlab2 zk-' + k + '">' + ic(SKN[k][1]) + SKN[k][0] + " · Goethe " + lvl() + "</div>" + E(SKN[k][2] + " — every part of the exam, " + n + " versions each");
+    parts.forEach(function (P, ti) {
+      if (k === "sp" && !P.prompts) return;
+      var t = String(P.teil).split("—"), title = (t[1] || t[0]).replace(/\(.*?\)/, "").trim(), cnt = P.q ? P.q.length : P.items ? P.items.length : 1;
+      h += '<button class="zpart zs-' + k + '" onclick="App.train(\'' + k + "'," + ti + ')"><div class="zcov">' + ic(SKN[k][1]) + '<span class="zno">' + (ti + 1) + '</span></div><div class="zpb"><div class="zlab">Teil ' + (ti + 1) + (k === "l" || k === "h" ? " · " + cnt + " Aufgaben" : "") + "</div><b>" + esc(title) + "</b><div class=\"mut sm\">" + esc(P.info || P.taskEn || P.topicEn || "") + '</div><span class="zgo">Übung starten →</span></div></button>';
+    });
+    set(h);
+  }
+  function train(k, ti) {
     sub = "tr"; trS();
     var pool = [];
     MOCK_LIST.forEach(function (M, mi) {
-      var key = { l: "lesen", h: "hoeren", s: "schreiben", sp: "sprechen" }[k];
-      M.ex[key].forEach(function (P, ti) { if (k !== "sp" || P.prompts) pool.push([mi, ti]); });
+      if (M.lv !== lvl()) return;
+      M.ex[SKEY[k]].forEach(function (P, t) { if ((ti == null || ti === t) && (k !== "sp" || P.prompts)) pool.push([mi, t]); });
     });
+    if (!pool.length) MOCK_LIST.forEach(function (M, mi) { if (M.lv === lvl()) M.ex[SKEY[k]].forEach(function (P, t) { if (P.prompts || k !== "sp") pool.push([mi, t]); }); });
+    TRT = ti;
     var p = pick1(pool), M = MOCK_LIST[p[0]], h;
     if (k === "l") {
       var P = M.ex.lesen[p[1]], sents = splitS(P.text || (P.ads || []).join("\n\n"));
       TR = { k: k, P: P, en: M.en.lesen[p[1]] || {}, sents: sents };
-      h = trHead(k, M.lv + " · " + P.teil) + '<div class="card"><div class="mut sm">' + esc(P.info) + '</div><div class="entry" style="margin-top:8px">' + sents.map(function (s, i) { return '<span class="sn" data-i="' + i + '">' + esc(s) + "</span>"; }).join("") + "</div></div>";
+      h = trHead(k, M.lv + " · " + P.teil) + '<div class="card"><div class="mut sm">' + esc(P.info) + '</div><div class="mut sm" style="margin-top:6px">' + ic("pointer") + 'Tippe auf ein Wort für die Bedeutung.</div><div class="entry" onclick="App.tapWord(event)" style="margin-top:8px">' + sents.map(function (s, i) { return '<span class="sn" data-i="' + i + '">' + esc(s) + "</span>"; }).join("") + "</div></div>";
       P.q.forEach(function (x, j) { h += '<div class="card"><b>' + (j + 1) + ". " + esc(x.q) + "</b>" + optsHtml(x, j) + '<button class="zhint" onclick="App.trHint(' + j + ')">' + ic("lightbulb") + 'Hinweis: Wo steht das im Text?</button><div class="trfb" id="tf' + j + '"></div></div>'; });
       h += '<div id="trend"><button class="btn" onclick="App.trCheck()">Prüfen</button></div>';
     } else if (k === "h") {
@@ -1140,7 +1162,7 @@ var App = (function () {
   function trHint(j) {
     var i = evidence(TR.sents, TR.P.q[j]), s = document.querySelector('.sn[data-i="' + i + '"]');
     [].forEach.call(document.querySelectorAll(".sn.hint"), function (x) { x.classList.remove("hint"); });
-    if (!s) return toast(/^x$/i.test(String(TR.P.q[j].o[TR.P.q[j].a]).trim()) ? "Prüfe genau: Passt überhaupt eine Anzeige?" : "Lies den ganzen Text noch einmal.");
+    if (!s) return toast(/^(x|0)$/i.test(String(TR.P.q[j].o[TR.P.q[j].a]).trim()) ? "Prüfe genau: Passt überhaupt eine Anzeige?" : "Lies den ganzen Text noch einmal.");
     s.classList.add("hint"); s.scrollIntoView({ behavior: "smooth", block: "center" });
   }
   function trPlay(j, slow) { speak(TR.P.items[j].say, slow); }
@@ -1154,7 +1176,7 @@ var App = (function () {
       if (k === "l") {
         var i = evidence(TR.sents, x), s = document.querySelector('.sn[data-i="' + i + '"]');
         if (s) { s.classList.remove("hint"); s.classList.add("ev"); fb = '<div class="note">' + ic("search") + "<span><b>Im Text:</b> „" + esc(TR.sents[i].trim()) + "“</span></div>"; }
-        else if (/^x$/i.test(String(x.o[x.a]).trim())) fb = '<div class="note">' + ic("search") + "<span>Keine Anzeige passt – deshalb x.</span></div>";
+        else if (/^(x|0)$/i.test(String(x.o[x.a]).trim())) fb = '<div class="note">' + ic("search") + "<span>Keine Anzeige passt – deshalb " + esc(x.o[x.a]) + ".</span></div>";
         fb += E((TR.en.q || [])[j]);
       } else fb = '<div class="note sm">' + ic("scroll-text") + "<span><b>Transkript:</b> " + esc(x.say) + E(TR.en[j]) + "</span></div>";
       document.getElementById("tf" + j).innerHTML = fb;
@@ -1162,7 +1184,7 @@ var App = (function () {
     var tr = trS()[k]; tr[0] += right; tr[1] += qs.length; xp(right * 2);
     if (k === "l" && TR.en.text) V().querySelector(".entry").insertAdjacentHTML("afterend", '<details style="margin-top:8px"><summary class="mut sm">English translation</summary><div class="en">' + esc(TR.en.text) + "</div></details>");
     document.getElementById("trend").innerHTML = '<div class="fb ' + (right >= qs.length * 0.6 ? "ok" : "bad") + '">' + right + " / " + qs.length + " richtig</div>" +
-      '<button class="btn" onclick="App.train(\'' + k + '\')">Nächste Aufgabe →</button><button class="btn alt" onclick="App.go(\'exam\')">Zurück zum Prüfungszentrum</button>';
+      '<button class="btn" onclick="App.train(\'' + k + "'," + (TRT == null ? "null" : TRT) + ')">Nächste Aufgabe →</button><button class="btn alt" onclick="App.trainMenu(\'' + k + '\')">Alle Teile</button>';
     window.scrollTo(0, 0); V().scrollTop = 0;
   }
   function trIns(s) {
@@ -1252,6 +1274,141 @@ var App = (function () {
     set(h);
   }
 
+  // ---------- tap a word → meaning ----------
+  var WMAP = null;
+  function wmap() {
+    if (WMAP) return WMAP; WMAP = {};
+    Object.keys(ALLW).forEach(function (k) {
+      var w = ALLW[k].w, base = String(w[0]).replace(/^(der|die|das|sich)\s+/i, "").split(/[ /(]/)[0].toLowerCase();
+      if (base.length > 1 && !WMAP[base]) WMAP[base] = [w[0], w[1], ALLW[k].day];
+    });
+    return WMAP;
+  }
+  function lookup(word) {
+    var m = wmap(), w = L.norm(word).replace(/[^a-zäöüß]/g, ""), tries = [w, w.replace(/(en|n|e|s|er|es|em|st|t)$/, ""), w.replace(/(e|en)$/, "") + "en", w.replace(/t$/, "en"), w.replace(/st$/, "en")];
+    for (var i = 0; i < tries.length; i++) if (m[tries[i]]) return m[tries[i]];
+    return null;
+  }
+  function tapWord(ev) {
+    var r = document.caretRangeFromPoint ? document.caretRangeFromPoint(ev.clientX, ev.clientY) : null;
+    if (!r || !r.startContainer || r.startContainer.nodeType !== 3) return;
+    var t = r.startContainer.textContent, i = r.startOffset, a = i, b = i, re = /[A-Za-zÄÖÜäöüß-]/;
+    while (a > 0 && re.test(t[a - 1])) a--; while (b < t.length && re.test(t[b])) b++;
+    var word = t.slice(a, b).replace(/^-|-$/g, ""); if (word.length < 2) return;
+    var hit = lookup(word);
+    openModal('<div class="zlab">Wort</div><h2 style="margin:2px 0 6px">' + esc(word) + " " + sayBtn(word) + "</h2>" +
+      (hit ? '<div class="note"><span><b>' + esc(hit[0]) + "</b> — " + esc(hit[1]) + '<span class="en">' + "Gelernt an Tag " + (hit[2] + 1) + " · " + esc(String(DAYS[hit[2]].lv).replace(" ↺", "")) + "</span></span></div>" : '<div class="mut">Nicht im Kurs-Wörterbuch.</div>') +
+      '<button class="btn alt" onclick="App.closeModal();App.go(\'beispiele\');App.exGo(' + q(hit ? String(hit[0]).replace(/^(der|die|das)\s+/i, "") : word) + ')">' + ic("message-circle") + "5 Beispiele ansehen</button>" +
+      '<button class="btn" onclick="App.closeModal()">OK</button>');
+  }
+
+  // ---------- Lernen (Study hub, Zertifly-style) ----------
+  function lernen() {
+    sub = null; tab = "lernen"; tabs();
+    var ds = lvDays(), words = 0, kn = (S.vk || {})[lvl()] || {};
+    ds.forEach(function (i) { words += DAYS[i].w.length; });
+    var due = L.dueKeys(S.cards, T).length;
+    var h = lvlSeg() + '<h2 style="margin:12px 4px 4px">Lernen</h2>' + E("Study tools for level " + lvl());
+    var tiles = [
+      ["vocab", "layers", "Wortschatz", Object.keys(kn).length + " / " + words + " Wörter gewusst", "zs-l"],
+      ["grammar", "ruler", "Grammatik", ds.length + " Themen · " + lvl(), "zs-s"],
+      ["review", "repeat", "Wiederholen", due ? due + " Karten fällig" : "nichts fällig", "zs-h"],
+      ["redemittel", "message-circle", "Redemittel", "Sätze für Schreiben & Sprechen", "zs-sp"],
+      ["beispiele", "search", "Beispiele", "5 Sätze zu jedem Wort", "zs-l"],
+      ["leben", "pen-line", "Mein Leben", S.my.length + " Texte geschrieben", "zs-s"]];
+    h += '<div class="zskills">' + tiles.map(function (t) {
+      var act = t[0] === "review" || t[0] === "beispiele" || t[0] === "leben" ? "App.go('" + t[0] + "')" : "App." + t[0] + "()";
+      return '<button class="zs ' + t[4] + '" onclick="' + act + '">' + ic(t[1]) + "<b>" + t[2] + "</b><span>" + esc(t[3]) + "</span></button>";
+    }).join("") + "</div>";
+    h += '<div class="card zrow" onclick="App.go(\'home\')">' + ic("map") + '<div><b>Lernpläne</b><span class="en">A2 in 3 months · speaking plan · B1 topics — on the Start tab</span></div><span class="zarr">›</span></div>';
+    set(h);
+  }
+
+  // ----- Wortschatz flashcards: "Ich weiß es" / "Noch lernen" -----
+  var VC = null;
+  function vocab() {
+    sub = "lernen"; S.vk = S.vk || {}; var kn = S.vk[lvl()] = S.vk[lvl()] || {};
+    var list = []; lvDays().forEach(function (i) { DAYS[i].w.forEach(function (w) { list.push(w); }); });
+    var todo = list.filter(function (w) { return !kn[w[0]]; });
+    VC = { list: shuffle(todo.length ? todo : list), i: 0, known: 0, learn: 0, total: list.length };
+    vcCard();
+  }
+  function vcCard() {
+    var w = VC.list[VC.i], kn = S.vk[lvl()];
+    if (!w) {
+      set('<div class="card flash"><div class="big">' + VC.known + " gewusst</div><div class=\"mut\">" + VC.learn + " noch lernen · " + Object.keys(kn).length + " / " + VC.total + " im Level " + lvl() + "</div></div>" +
+        '<button class="btn" onclick="App.vocab()">Neue Runde</button><button class="btn alt" onclick="App.lernen()">Zurück</button>');
+      return;
+    }
+    var art = (String(w[0]).match(/^(der|die|das)\s/) || [])[1], col = { der: "#2563eb", die: "#dc2626", das: "#16a34a" }[art] || "var(--ink)";
+    set('<div class="row"><div class="zlab2" style="margin:0">' + ic("layers") + "Wortschatz " + lvl() + '</div><span class="tag" style="flex:none">' + (VC.i + 1) + " / " + VC.list.length + "</span></div>" +
+      '<div class="zcnt"><span class="ok">' + VC.known + ' gewusst</span><span class="no">' + VC.learn + " noch lernen</span></div>" +
+      '<div class="zfc" id="zfc" onclick="this.classList.toggle(\'flip\')"><div class="zf zfront"><span class="zcefr">' + lvl() + '</span><b style="color:' + col + '">' + esc(w[0]) + '</b><span class="mut sm">Tippen zum Umdrehen</span></div>' +
+      '<div class="zf zback"><span class="zcefr">' + lvl() + "</span><b>" + esc(w[1]) + '</b><div class="sm">' + esc(w[2] || "") + E(w[3]) + "</div></div></div>" +
+      '<div class="row" style="justify-content:center;margin:8px 0">' + sayBtn(w[0]) + (w[2] ? sayBtn(w[2]) : "") + "</div>" +
+      '<div class="row"><button class="btn alt" onclick="App.vcGrade(0)">Noch lernen</button><button class="btn ok" onclick="App.vcGrade(1)">' + ic("check") + "Ich weiß es</button></div>");
+  }
+  function vcGrade(ok) {
+    var w = VC.list[VC.i], kn = S.vk[lvl()];
+    if (ok) { kn[w[0]] = T; VC.known++; xp(1); } else { delete kn[w[0]]; VC.learn++; if (!S.cards[w[0]]) S.cards[w[0]] = L.newCard ? L.newCard(T) : { b: 0, due: T }; save(); }
+    VC.i++; vcCard();
+  }
+
+  // ----- Grammatik by level -----
+  function grammar() {
+    sub = "lernen";
+    var h = '<div class="zlab2">' + ic("ruler") + "Grammatik · " + lvl() + "</div>";
+    lvDays().forEach(function (i) {
+      var D = DAYS[i];
+      h += '<button class="zpart zs-s" onclick="App.gram(' + i + ')"><div class="zcov">' + ic("ruler") + '<span class="zno">' + (i + 1) + '</span></div><div class="zpb"><div class="zlab">Tag ' + (i + 1) + " · " + esc(D.t) + "</div><b>" + esc(D.g) + '</b><span class="zgo">Lernen & üben →</span></div></button>';
+    });
+    set(h);
+  }
+  var GQ = null;
+  function gram(i) {
+    sub = "lernen"; var D = DAYS[i]; GQ = { d: i, items: (D.d || []).filter(function (x) { return x.k === "mc" || x.k === "gap"; }) };
+    var h = '<div class="zlab2">' + ic("ruler") + "Tag " + (i + 1) + " · " + esc(D.t) + "</div>" + grammarHtml(D) + '<h3 class="zh">' + ic("pencil") + "Übungen</h3>";
+    GQ.items.forEach(function (x, k) {
+      h += '<div class="card"><b>' + (k + 1) + ". " + esc(x.q) + "</b>" + (x.k === "mc" ? x.o.map(function (o, j) { return '<button class="opt" data-k="' + k + '" data-j="' + j + '" onclick="App.trPick(this)">' + esc(o) + "</button>"; }).join("") : '<input class="t" id="gq' + k + '" autocapitalize="off" autocomplete="off" placeholder="…">') + '<div class="trfb" id="gf' + k + '"></div></div>';
+    });
+    h += '<div id="gend"><button class="btn" onclick="App.gramCheck()">Prüfen</button></div>';
+    set(h);
+  }
+  function gramCheck() {
+    var right = 0;
+    GQ.items.forEach(function (x, k) {
+      var ok;
+      if (x.k === "mc") {
+        var all = document.querySelectorAll('.opt[data-k="' + k + '"]'), sel = document.querySelector('.opt[data-k="' + k + '"][data-sel]');
+        ok = sel && +sel.dataset.j === x.a; [].forEach.call(all, function (b) { b.disabled = true; }); all[x.a].classList.add("ok"); if (sel && !ok) sel.classList.add("bad");
+        document.getElementById("gf" + k).innerHTML = x.why ? '<div class="note sm">' + ic("lightbulb") + "<span>" + esc(x.why) + "</span></div>" : "";
+      } else {
+        var inp = document.getElementById("gq" + k), v = L.norm(inp.value).trim();
+        ok = x.a.some(function (a) { return L.norm(a) === v; }); inp.disabled = true; inp.style.borderColor = ok ? "var(--ok)" : "var(--bad)";
+        document.getElementById("gf" + k).innerHTML = '<div class="note sm"><span><b>' + esc(x.a[0]) + "</b>" + E(x.en) + "</span></div>";
+      }
+      if (ok) right++;
+    });
+    xp(right * 2);
+    document.getElementById("gend").innerHTML = '<div class="fb ' + (right >= GQ.items.length * 0.6 ? "ok" : "bad") + '">' + right + " / " + GQ.items.length + " richtig</div>" +
+      '<button class="btn" onclick="App.grammar()">Alle Themen</button>';
+  }
+
+  // ---------- Profil ----------
+  function profil() {
+    sub = null; tab = "profil"; tabs();
+    var st = S.st, passed = DAYS.filter(function (D, i) { return testPassed(i); }).length, kn = 0;
+    Object.keys(S.vk || {}).forEach(function (k) { kn += Object.keys(S.vk[k]).length; });
+    var h = '<div class="zhero"><div class="zring" style="--p:' + Math.round(passed * 100 / N) + '"><b>' + passed + '</b><span>von ' + N + '</span></div><div class="zinfo"><div class="zlab">Mein Profil</div><div class="zgoal">Muhammad</div><div class="zcount">Ziel: <b style="font-size:18px">' + lvl() + "</b></div></div></div>";
+    h += lvlSeg();
+    h += '<div class="zskills" style="margin-top:12px">' + [["flame", "Serie", L.liveStreak(st, T) + " Tage", "beste: " + (st.best || 0)], ["star", "XP", String(st.xp || 0), "gesamt"], ["layers", "Wörter", String(Object.keys(S.cards).length), kn + " als gewusst markiert"], ["trophy", "Modelltests", String(S.exam.length), "abgegeben"]].map(function (x, i) {
+      return '<div class="zs ' + ["zs-h", "zs-l", "zs-s", "zs-sp"][i] + '">' + ic(x[0]) + "<span>" + x[1] + "</span><b>" + esc(x[2]) + "</b><span>" + esc(x[3]) + "</span></div>";
+    }).join("") + "</div>";
+    h += calendarHtml();
+    h += '<button class="btn alt" onclick="App.go(\'settings\')">' + ic("settings") + "Einstellungen</button>";
+    set(h);
+  }
+
   // ---------- Settings ----------
   function settings() {
     sub = "settings"; tab = ""; tabs();
@@ -1286,7 +1443,8 @@ var App = (function () {
     stopTimer(); drillDone = null;
     if (t === "settings") return settings();
     tab = t; sub = null; LS = null; tabs();
-    ({ home: home, plan: plan, review: review, leben: leben, exam: exam, beispiele: beispiele })[t]();
+    if (t === "review" || t === "beispiele" || t === "leben") { var bt = document.querySelector('#tabs button[data-t="lernen"]'); if (bt) bt.classList.add("on"); }
+    ({ home: home, plan: plan, review: review, leben: leben, exam: exam, beispiele: beispiele, lernen: lernen, profil: profil })[t]();
   }
   function back() {
     if (document.getElementById("modal").classList.contains("on")) { closeModal(); return true; }
@@ -1310,6 +1468,7 @@ var App = (function () {
     a2Start: a2Start, a2Reset: a2Reset, a2Open: a2Open,
     gTopic: gTopicOpen, gTopicDone: gTopicDone,
     guide: guide, gStart: gStart, gWeekToggle: gWeekToggle, gDaily: gDaily,
+    setLvl: setLvl, trainMenu: trainMenu, tapWord: tapWord, lernen: lernen, vocab: vocab, vcGrade: vcGrade, grammar: grammar, gram: gram, gramCheck: gramCheck, profil: profil,
     qotd: qotd, qPick: qPick, wquiz: wquiz, wqPick: wqPick, wqNext: wqNext, wordle: wordle, wKey: wKey, train: train, trPick: trPick, trHint: trHint, trPlay: trPlay, trCheck: trCheck, trIns: trIns, trWrite: trWrite, trSpeak: trSpeak, redemittel: redemittel, _autoFix: autoFix, _chance: chance, _wAns: wAns,
     init: init, go: go, back: back, lesson: lesson, next: nextStep, write: write, freeWrite: freeWrite,
     say: function (t, slow) { speak(t, slow); }, toast: toast, yt: function (g) { var u = "https://www.youtube.com/results?search_query=" + encodeURIComponent("German grammar " + g + " A2"); if (M) M.openUrl(u); else open(u); },

@@ -73,8 +73,8 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   ok(st2.cur === 1 && st2.tests[0] === 3, "test passed moves the train: " + JSON.stringify({ cur: st2.cur, tests: st2.tests }));
   await p.click("text=Zur Reisekarte");
   ok((await p.$$(".stop.done:not(.fcs)")).length === 1 && (await p.textContent(".stop.cur + .lb")).includes("Bremen"), "journey map: Hamburg done, Bremen current");
-  ok((await p.$$(".stop.lock:not(.fcs)")).length === 28, "stations after Bremen are locked");
-  ok((await p.$$(".stop.fcs")).length === 10, "a flashcard stop after every 3 stations");
+  ok((await p.$$(".stop.lock:not(.fcs)")).length === 44, "stations after Bremen are locked");
+  ok((await p.$$(".stop.fcs")).length === 15, "a flashcard stop after every 3 stations");
   await p.click(".stop.lock:not(.fcs) >> nth=0");
   ok((await p.textContent("#toast")).includes("Test"), "locked station explains why");
   // a failed test keeps the stars and does not move the train
@@ -131,15 +131,16 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   await p.evaluate(() => App.go("review")); await p.click("text=Wortschatz");
   ok((await p.$$("#view .card")).length >= 12, "word bank lists learned words");
   await p.evaluate(() => App.go("review")); await p.click("text=Grammatik-Bibliothek");
-  ok((await p.$$("#view .card")).length === 30, "grammar library has 30 topics");
+  ok((await p.$$("#view .card")).length === 46, "grammar library has 46 topics");
   await p.evaluate(() => App.go("leben"));
   ok((await txt()).includes("Mein Buch · 1"), "Mein Buch shows entry");
 
   // all 10 mock exams (5×A1 + 5×A2), everything right
   await p.evaluate(() => App.go("exam"));
-  ok((await txt()).includes("A1 · Modelltest 5") && (await txt()).includes("A2 · Modelltest 5"), "10 mocks listed");
+  for (const lv of ["A1", "A2", "B1"]) { await p.evaluate((v) => App.setLvl(v), lv); ok((await txt()).includes(lv + " · Modelltest " + (lv === "B1" ? 3 : 5)), lv + " mocks listed"); }
+  await p.evaluate(() => App.setLvl("A2"));
   const ids = await p.evaluate(() => MOCK_LIST.map(M => M.id));
-  ok(ids.length === 10, "10 mocks");
+  ok(ids.length === 13, "13 mocks (5 A1, 5 A2, 3 B1)");
   for (const id of ids) {
     await p.evaluate(i => App.examStart(i, "all"), id);
     const M = await p.evaluate(() => App._cur()), E = M.ex;
@@ -206,6 +207,22 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   ok((await txt()).includes("Geschafft"), "Wordle can be solved");
   await p.evaluate(() => App.redemittel("Sprechen"));
   ok((await txt()).includes("Meiner Meinung nach"), "Redemittel bank");
+
+  // B1 + level selector + Zertifly-style study hub
+  ok(await p.evaluate(() => DAYS.length === 46 && MY_EN.length === 46), "journey has 46 days (A1→A2→B1)");
+  await p.evaluate(() => App.go("exam")); await p.evaluate(() => App.setLvl("B1"));
+  ok((await txt()).includes("Goethe-Zertifikat B1") && (await txt()).includes("B1 · Modelltest 3"), "B1 level hub");
+  await p.evaluate(() => App.trainMenu("l"));
+  ok((await p.$$(".zpart")).length === 5, "B1 Lesen has 5 Teile");
+  await p.click(".zpart >> nth=3"); await p.click('.opt[data-k="0"] >> nth=0'); await p.click("#trend .btn");
+  ok((await txt()).includes("richtig"), "B1 Teil 4 training");
+  await p.evaluate(() => App.go("lernen")); await p.evaluate(() => App.vocab());
+  await p.click("#zfc"); await p.click("text=Ich weiß es");
+  ok((await txt()).includes("1 gewusst"), "flashcards count known");
+  await p.evaluate(() => App.gram(32)); await p.click('.opt[data-k="0"] >> nth=0'); await p.click("#gend .btn");
+  ok((await txt()).includes("richtig"), "grammar practice");
+  await p.evaluate(() => App.go("profil")); ok((await txt()).includes("Mein Profil"), "profile page");
+  await p.evaluate(() => App.setLvl("A2"));
   ok(errors.length === 0, "no JS errors: " + errors.join(" | "));
   await b.close();
   console.log(failed ? `❌ ${failed} failed` : "✅ robot finished everything");
