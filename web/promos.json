@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T17:59:40Z",
+ "updated": "2026-12-14T19:38:15Z",
  "country": "eg",
  "sources": [
   "yajny.com/ar-eg"
@@ -56,6 +56,14 @@
    "expires": "2027-12-31",
    "used": 1,
    "page": "https://yajny.com/ar-eg/store/bath-body-works-egypt",
+   "source": "yajny"
+  },
+  {
+   "store": "تو بي",
+   "logo": "https://yajny.nyc3.digitaloceanspaces.com/public/2b-website-english-logo-3bd98246-af39-4916-85e1-88579f780cfb.webp",
+   "link": "https://yajny.com/en/store/2b",
+   "code": "DD56",
+   "page": "https://yajny.com/ar-eg/coupons",
    "source": "yajny"
   },
   {
