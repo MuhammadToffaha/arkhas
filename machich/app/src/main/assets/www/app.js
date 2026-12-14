@@ -1814,9 +1814,103 @@ var App = (function () {
     if (vi) h += '<div class="wdc"><h4>' + gl("list") + "Verbkonjugation</h4>" + row("Trennbar", vi.sep ? "Ja (" + esc(vi.sep) + "-)" : "Nein") + row("Partizip Perfekt", esc(vi.pa2)) + row("Hilfsverb", vi.aux) + row("Präteritum (er)", esc(vi.prt)) + row("Perfekt (er)", (vi.aux === "sein" ? "ist " : "hat ") + esc(vi.pa2)) +
       '<div class="wdtab">' + ["ich", "du", "er/sie/es", "wir", "ihr", "sie/Sie"].map(function (p, i) { return "<span>" + p + "</span><b>" + esc(vi.f[i]) + "</b>"; }).join("") + "</div></div>";
     if (w[2]) h += '<div class="wdc"><h4>' + gl("message-circle") + 'Beispiel</h4><div class="wdr"><b style="font-weight:500">' + esc(w[2]) + "</b>" + sayBtn(w[2]) + "</div>" + (w[3] ? '<div class="mut">' + esc(w[3]) + "</div>" : "") + "</div>";
+    h += '<button class="btn alt" onclick="App.noteFromWord(' + q(head) + "," + q(w[1] || "") + ')">' + gl("notebook-pen") + "Zu meinen Notizen</button>";
     h += '<button class="btn alt" onclick="App.closeModal();App.go(\'beispiele\');App.exGo(' + q(vi ? bare : bare) + ')">' + gl("search") + '5 weitere Beispiele</button><button class="btn gray" onclick="App.closeModal()">Schließen</button>';
     openModal(h);
   }
+
+  // ---------- Notizen (own notes & sentences) ----------
+  var NF = "all", NQ = "";
+  var NTYPES = { satz: ["Satz", "message-square-quote"], wort: ["Wort", "book-a"], notiz: ["Notiz", "sticky-note"] };
+  function notes() {
+    sub = null; tab = "notizen"; tabs(); S.notes = S.notes || [];
+    var h = '<div class="nhead"><h2>' + gl("notebook-pen") + 'Meine Notizen</h2><button class="btn nadd" onclick="App.noteEdit()">' + gl("plus") + "Neu</button></div>" +
+      '<input class="t nsearch" id="nq" placeholder="Suchen …" value="' + esc(NQ) + '" oninput="App.noteFind(this.value)">' +
+      '<div class="nchips nfil">' + [["all", "Alle"], ["satz", "Sätze"], ["wort", "Wörter"], ["notiz", "Notizen"], ["pin", "★ Wichtig"]].map(function (f) {
+        var n = f[0] === "all" ? S.notes.length : S.notes.filter(function (x) { return f[0] === "pin" ? x.pin : x.t === f[0]; }).length;
+        return '<button class="nchip' + (NF === f[0] ? " on" : "") + '" onclick="App.noteFilter(\'' + f[0] + '\')">' + f[1] + " · " + n + "</button>"; }).join("") + "</div>" +
+      '<div id="nlist">' + noteList() + "</div>";
+    if (S.notes.length) h += '<div class="row nfoot"><button class="btn alt" onclick="App.noteExport()">' + gl("copy") + 'Alles kopieren</button><button class="btn alt" onclick="App.noteQuiz()">' + gl("brain") + "Üben</button></div>";
+    set(h);
+  }
+  function noteList() {
+    var qq = NQ.toLowerCase(), L2 = S.notes.filter(function (x) {
+      return (NF === "all" || (NF === "pin" ? x.pin : x.t === NF)) && (!qq || (x.de + " " + x.en + " " + (x.tag || "")).toLowerCase().indexOf(qq) >= 0);
+    }).sort(function (a, b) { return (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.id - a.id; });
+    if (!S.notes.length) return '<div class="nempty">' + gl("notebook-pen") + "<h3>Noch keine Notizen</h3><p class=\"mut\">Speichere hier eigene Sätze, neue Wörter und Notizen aus dem Kurs.</p><button class=\"btn\" onclick=\"App.noteEdit()\">Erste Notiz schreiben</button></div>";
+    if (!L2.length) return '<p class="mut" style="text-align:center;padding:24px">Nichts gefunden.</p>';
+    return L2.map(function (x) {
+      var ty = NTYPES[x.t] || NTYPES.notiz;
+      return '<div class="ncard' + (x.pin ? " npin" : "") + '"><div class="ntop"><span class="ntype">' + gl(ty[1]) + ty[0] + "</span>" + (x.tag ? '<span class="ntag">#' + esc(x.tag) + "</span>" : "") + '<span class="mut sm" style="margin-left:auto">' + esc(String(x.d).split("-").reverse().join(".")) + "</span></div>" +
+        '<div class="nde">' + esc(x.de).replace(/\n/g, "<br>") + "</div>" + (x.en ? '<div class="nen">' + esc(x.en).replace(/\n/g, "<br>") + "</div>" : "") +
+        '<div class="nact"><button onclick="App.say(' + q(x.de) + ')" aria-label="Vorlesen">' + gl("volume-2") + '</button><button onclick="App.notePin(' + x.id + ')" aria-label="Wichtig" class="' + (x.pin ? "on" : "") + '">' + gl("star") + '</button>' +
+        (x.t !== "notiz" ? '<button onclick="App.noteCheck(' + x.id + ')" aria-label="Prüfen">' + gl("spell-check") + "</button>" : "") +
+        '<button onclick="App.noteEdit(' + x.id + ')" aria-label="Bearbeiten">' + gl("pencil") + '</button><button onclick="App.noteDel(' + x.id + ')" aria-label="Löschen">' + gl("trash-2") + "</button></div></div>";
+    }).join("");
+  }
+  function noteFind(v) { NQ = v; var e = document.getElementById("nlist"); if (e) e.innerHTML = noteList(); }
+  function noteFilter(f) { NF = f; notes(); }
+  function noteById(id) { return (S.notes || []).filter(function (x) { return x.id === id; })[0]; }
+  var NT = "satz";
+  function noteEdit(id, pre) {
+    var x = id ? noteById(id) : null; NT = x ? x.t : (pre && pre.t) || "satz";
+    var v = x || pre || {};
+    openModal('<div class="shead"><h3>' + gl(x ? "pencil" : "plus") + (x ? "Notiz bearbeiten" : "Neue Notiz") + '</h3><button class="ib2" onclick="App.closeModal()">' + gl("x") + "</button></div>" +
+      '<div class="nchips" id="ntypes">' + Object.keys(NTYPES).map(function (k) { return '<button class="nchip' + (NT === k ? " on" : "") + '" data-t="' + k + '" onclick="App.noteType(\'' + k + '\')">' + NTYPES[k][0] + "</button>"; }).join("") + "</div>" +
+      '<label class="nlab">Deutsch</label><textarea id="nde" class="nta" placeholder="z. B. Ich würde gern einen Termin vereinbaren.">' + esc(v.de || "") + "</textarea>" +
+      '<label class="nlab">Bedeutung / Notiz (optional)</label><textarea id="nen" class="nta sm2" placeholder="English, Arabic, or your own note">' + esc(v.en || "") + "</textarea>" +
+      '<label class="nlab">Thema (optional)</label><input class="t" id="ntag" placeholder="z. B. Arbeit, Arzt, Prüfung" value="' + esc(v.tag || "") + '">' +
+      '<button class="btn" onclick="App.noteSave(' + (x ? x.id : 0) + ')">' + gl("save") + 'Speichern</button><button class="btn gray" onclick="App.closeModal()">Abbrechen</button>');
+    setTimeout(function () { var e = document.getElementById("nde"); if (e && !v.de) e.focus(); }, 80);
+  }
+  function noteType(k) { NT = k; [].forEach.call(document.querySelectorAll("#ntypes .nchip"), function (b) { b.classList.toggle("on", b.dataset.t === k); }); }
+  function noteSave(id) {
+    var de = document.getElementById("nde").value.trim(), en = document.getElementById("nen").value.trim(), tag = document.getElementById("ntag").value.trim().replace(/^#/, "");
+    if (!de) { toast("Bitte zuerst etwas auf Deutsch schreiben."); return; }
+    S.notes = S.notes || [];
+    var x = id ? noteById(id) : null;
+    if (x) { x.de = de; x.en = en; x.tag = tag; x.t = NT; }
+    else { S.notes.push({ id: Date.now(), t: NT, de: de, en: en, tag: tag, d: T, pin: false }); xp(2); }
+    save(); closeModal(); toast(x ? "Gespeichert ✓" : "Notiz gespeichert ✓ +2 XP");
+    if (tab === "notizen") notes();
+  }
+  function notePin(id) { var x = noteById(id); if (!x) return; x.pin = !x.pin; save(); notes(); }
+  function noteDel(id) {
+    var x = noteById(id); if (!x) return;
+    openModal('<div class="shead"><h3>' + gl("trash-2") + 'Löschen?</h3></div><p>„' + esc(x.de.slice(0, 80)) + (x.de.length > 80 ? "…" : "") + '“ wird gelöscht.</p><button class="btn red" onclick="App.noteDelOk(' + id + ')">Löschen</button><button class="btn gray" onclick="App.closeModal()">Abbrechen</button>');
+  }
+  function noteDelOk(id) { S.notes = S.notes.filter(function (x) { return x.id !== id; }); save(); closeModal(); notes(); toast("Gelöscht"); }
+  function noteCheck(id) {
+    var x = noteById(id); if (!x) return;
+    openModal('<div class="shead"><h3>' + gl("spell-check") + 'Smarte Korrektur</h3><button class="ib2" onclick="App.closeModal()">' + gl("x") + '</button></div><p class="mut">Prüfe …</p>');
+    smartCheck(x.de).then(function (r) {
+      var fixed = r.fixed && r.fixed !== x.de;
+      openModal('<div class="shead"><h3>' + gl("spell-check") + 'Smarte Korrektur</h3><button class="ib2" onclick="App.closeModal()">' + gl("x") + "</button></div>" + smartHtml(x.de, r) +
+        (fixed ? '<button class="btn" onclick="App.noteFix(' + id + "," + q(r.fixed) + ')">' + gl("check") + "Korrektur übernehmen</button>" : "") + '<button class="btn gray" onclick="App.closeModal()">Schließen</button>');
+    });
+  }
+  function noteFix(id, t) { var x = noteById(id); if (!x) return; x.de = t; save(); closeModal(); notes(); toast("Korrigiert ✓"); }
+  function noteExport() {
+    var t = S.notes.map(function (x) { return "• " + x.de + (x.en ? "\n  → " + x.en : "") + (x.tag ? "  #" + x.tag : ""); }).join("\n\n");
+    var done = function () { toast("Alle Notizen kopiert ✓"); };
+    if (M && M.copy) { M.copy(t); done(); return; }
+    var show = function () { openModal('<div class="shead"><h3>Alle Notizen</h3></div><textarea class="nta" style="min-height:300px !important">' + esc(t) + '</textarea><button class="btn gray" onclick="App.closeModal()">Schließen</button>'); };
+    try { navigator.clipboard.writeText(t).then(done, show); } catch (e) { show(); }
+  }
+  var NQZ = null;
+  function noteQuiz() {
+    var pool = S.notes.filter(function (x) { return x.en; });
+    if (!pool.length) { toast("Füge bei Notizen eine Bedeutung hinzu, um zu üben."); return; }
+    NQZ = shuffle(pool).slice(0, 10); NQZ.i = 0; noteQ();
+  }
+  function noteQ() {
+    var x = NQZ[NQZ.i];
+    if (!x) { closeModal(); toast("Fertig geübt ✓ +5 XP"); xp(5); return; }
+    openModal('<div class="shead"><h3>' + gl("brain") + "Üben · " + (NQZ.i + 1) + "/" + NQZ.length + '</h3><button class="ib2" onclick="App.closeModal()">' + gl("x") + '</button></div><div class="wdc"><div class="mut">Wie sagt man auf Deutsch?</div><div class="nde" style="margin-top:6px">' + esc(x.en) + '</div></div><div id="nqa"><button class="btn" onclick="App.noteShow()">Lösung zeigen</button></div>');
+  }
+  function noteShow() { var x = NQZ[NQZ.i]; speak(x.de); document.getElementById("nqa").innerHTML = '<div class="wdc"><div class="nde">' + esc(x.de) + '</div></div><button class="btn" onclick="App.noteNext()">Weiter</button>'; }
+  function noteNext() { NQZ.i++; noteQ(); }
+  function noteFromWord(de, en) { closeModal(); noteEdit(0, { t: /\s\S+\s/.test(de) ? "satz" : "wort", de: de, en: en }); }
 
   // ---------- Profil ----------
   function profil() {
@@ -1869,7 +1963,7 @@ var App = (function () {
     tab = t; sub = null; LS = null; tabs();
     if (t === "plan") { var bh = document.querySelector('#tabs button[data-t="home"]'); if (bh) bh.classList.add("on"); }
     if (t === "review" || t === "beispiele" || t === "leben") { var bt = document.querySelector('#tabs button[data-t="lernen"]'); if (bt) bt.classList.add("on"); }
-    ({ home: home, plan: plan, review: review, leben: leben, exam: exam, beispiele: beispiele, lernen: lernen, profil: profil })[t]();
+    ({ home: home, plan: plan, review: review, leben: leben, exam: exam, beispiele: beispiele, lernen: lernen, profil: profil, notizen: notes })[t]();
   }
   function back() {
     if (document.getElementById("modal").classList.contains("on")) { closeModal(); return true; }
@@ -1896,6 +1990,7 @@ var App = (function () {
     a2Start: a2Start, a2Reset: a2Reset, a2Open: a2Open,
     gTopic: gTopicOpen, gTopicDone: gTopicDone,
     guide: guide, gStart: gStart, gWeekToggle: gWeekToggle, gDaily: gDaily,
+    notes: notes, noteEdit: noteEdit, noteType: noteType, noteSave: noteSave, notePin: notePin, noteDel: noteDel, noteDelOk: noteDelOk, noteCheck: noteCheck, noteFix: noteFix, noteFind: noteFind, noteFilter: noteFilter, noteExport: noteExport, noteQuiz: noteQuiz, noteShow: noteShow, noteNext: noteNext, noteFromWord: noteFromWord,
     setLvl: setLvl, setOrg: setOrg, wordDetail: wordDetail, _verbInfo: verbInfo, analysis: analysis, games: games, artRound: artRound, verbRound: verbRound, sentRound: sentRound, srTake: srTake, srBack: srBack, srCheck: srCheck, srNext: srNext, mqPick: mqPick, mqNext: mqNext, mqExit: mqExit, qdPick: qdPick, qdCheck: qdCheck, qSheet: qSheet, trForm: trForm, exForm: exForm, simStart: simStart, simAnswer: simAnswer, simSkip: simSkip, _smart: smartCheck, trCard: trCard, trCardsDone: trCardsDone, lvPick: lvPick, pickLv: pickLv, stageGo: stageGo, swFlip: swFlip, swMove: swMove, swDetail: swDetail, swTest: swTest, help: help, helpLook: helpLook, podcast: podcast, episode: episode, epCheck: epCheck, trainMenu: trainMenu, tapWord: tapWord, lernen: lernen, vocab: vocab, vcGrade: vcGrade, grammar: grammar, gram: gram, gramCheck: gramCheck, profil: profil,
     qotd: qotd, wquiz: wquiz, wqPick: wqPick, wqNext: wqNext, wordle: wordle, wKey: wKey, train: train, trPick: trPick, trHint: trHint, trPlay: trPlay, trCheck: trCheck, trIns: trIns, trWrite: trWrite, trSpeak: trSpeak, redemittel: redemittel, _autoFix: autoFix, _chance: chance, _wAns: wAns,
     init: init, go: go, back: back, lesson: lesson, next: nextStep, write: write, freeWrite: freeWrite,

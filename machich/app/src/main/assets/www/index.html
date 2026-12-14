@@ -464,6 +464,20 @@ button.lnk.an{display:flex;align-items:center;justify-content:center;gap:8px;wid
 .wdr{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}.wdr:last-child{border:0}.wdr span{color:var(--mut)}.wdr b{font-size:18px}.wdv{color:var(--kv);font-weight:500 !important;font-size:20px !important}
 .wdtab{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;padding-top:10px}.wdtab span{color:var(--mut)}
 .wdr .art-der,.art-der{color:#2563eb}.wdr .art-die,.art-die{color:#dc2626}.wdr .art-das,.art-das{color:#16a34a}
+#tabs button{font-size:11px}
+.nhead{display:flex;align-items:center;justify-content:space-between;margin:6px 0 12px}.nhead h2{display:flex;align-items:center;gap:10px;margin:0;font-size:26px;color:var(--brand)}
+.nadd{width:auto !important;padding:10px 18px !important;margin:0 !important;display:inline-flex;align-items:center;gap:6px}
+.nsearch{margin-bottom:10px;border-radius:999px !important;padding:12px 18px !important}
+.nchips{display:flex;gap:8px;flex-wrap:wrap}.nfil{margin-bottom:12px}.nchip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px var(--sans)}.nchip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.ncard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;margin:10px 0;box-shadow:var(--sh)}.ncard.npin{border-color:#f5b400;box-shadow:0 0 0 2px rgba(245,180,0,.25)}
+.ntop{display:flex;align-items:center;gap:8px;margin-bottom:6px}.ntype{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--brand);background:rgba(2,58,140,.08);padding:3px 10px;border-radius:999px}.ntype .gl{width:14px;height:14px}
+.ntag{font-size:12px;color:var(--kv);font-weight:600}
+.nde{font-size:19px;font-weight:600;line-height:1.5}.nen{color:var(--mut);margin-top:4px;line-height:1.5}
+.nact{display:flex;gap:6px;margin-top:10px;justify-content:flex-end}.nact button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.05);color:var(--ink);display:grid;place-items:center}.nact button.on{color:#f5b400;background:rgba(245,180,0,.15)}.nact .gl{width:19px;height:19px}
+.nempty{text-align:center;padding:30px 12px}.nempty>.gl{width:56px;height:56px;color:var(--brand);opacity:.6}
+.nlab{display:block;font-weight:600;margin:12px 0 6px}.nta{min-height:90px !important}.nta.sm2{min-height:64px !important}
+.btn.red{background:#dc2626 !important;color:#fff !important}
+.nfoot{margin-top:14px}
 </style>
 </head>
 <body>
@@ -474,6 +488,7 @@ button.lnk.an{display:flex;align-items:center;justify-content:center;gap:8px;wid
     <button data-t="home" onclick="App.go('home')"><b data-g="house"></b>Start</button>
     <button data-t="exam" onclick="App.go('exam')"><b data-g="clipboard-list"></b>Übungen</button>
     <button data-t="lernen" onclick="App.go('lernen')"><b data-g="graduation-cap"></b>Lernen</button>
+    <button data-t="notizen" onclick="App.go('notizen')"><b data-g="notebook-pen"></b>Notizen</button>
     <button data-t="profil" onclick="App.go('profil')"><b data-g="circle-user-round"></b>Profil</button>
   </nav>
   <button id="fab" onclick="App.help()" aria-label="Hilfe"></button>

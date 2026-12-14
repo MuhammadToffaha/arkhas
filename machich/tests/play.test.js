@@ -277,6 +277,12 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   ok(/Verbkonjugation/.test(wd) && /aufgestanden/.test(wd) && /sein/.test(wd) && /Trennbar/.test(wd) && /Schließen/.test(wd), "word detail: verb sheet");
   await p.evaluate(() => App.wordDetail("der Lebenslauf")); ok(/Nomen/.test(await p.textContent("#mbox")) && /maskulin/.test(await p.textContent("#mbox")), "word detail: noun sheet");
   await p.click("#mbox button:has-text(\"Schließen\")");
+  await p.evaluate(() => App.go("notizen")); ok((await txt()).includes("Meine Notizen"), "notes tab");
+  await p.click(".nadd"); await p.fill("#nde", "Ich würde gern einen Termin vereinbaren."); await p.fill("#nen", "make an appointment"); await p.fill("#ntag", "Arzt"); await p.click('#mbox button:has-text("Speichern")');
+  ok((await p.$$(".ncard")).length === 1 && (await txt()).includes("#Arzt"), "note saved");
+  await p.click('.ncard [aria-label="Wichtig"]'); ok(await p.$(".ncard.npin"), "note pinned");
+  ok(await p.evaluate(() => App._state().notes.length === 1), "note persisted in state");
+  await p.click('.ncard [aria-label="Löschen"]'); await p.click('#mbox button:has-text("Löschen")'); ok((await p.$$(".ncard")).length === 0, "note deleted");
   await p.evaluate(() => App.setLvl("A2")); await p.unroute(/languagetool/);
   ok(errors.length === 0, "no JS errors: " + errors.join(" | "));
   await b.close();
