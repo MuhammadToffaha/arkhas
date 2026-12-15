@@ -277,6 +277,13 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   ok(/Verbkonjugation/.test(wd) && /aufgestanden/.test(wd) && /sein/.test(wd) && /Trennbar/.test(wd) && /Schließen/.test(wd), "word detail: verb sheet");
   await p.evaluate(() => App.wordDetail("der Lebenslauf")); ok(/Nomen/.test(await p.textContent("#mbox")) && /maskulin/.test(await p.textContent("#mbox")), "word detail: noun sheet");
   await p.click("#mbox button:has-text(\"Schließen\")");
+  ok(await p.evaluate(() => TOP1000.length) === 1000, "top list has 1000 words");
+  await p.evaluate(() => App.go("top")); ok((await p.$$(".tprow")).length === 100, "top: 100 rows per block");
+  await p.click(".tprow >> nth=0 >> .tpk"); ok(await p.evaluate(() => App._state().tk[0] === 1), "top: mark known");
+  await p.fill("#tpq", "appointment"); ok((await txt()).includes("Termin"), "top: search");
+  await p.fill("#tpq", ""); await p.click(".tprow >> nth=1 >> .tpw"); ok(/Häufigkeit/.test(await p.textContent("#mbox")), "top: word detail");
+  await p.evaluate(() => App.closeModal()); await p.click('button:has-text("Quiz")'); await p.click("#tqo0"); ok(await p.$("#mbox .mqo.ok"), "top: quiz");
+  await p.evaluate(() => App.closeModal());
   await p.evaluate(() => App.go("notizen")); ok((await txt()).includes("Meine Notizen"), "notes tab");
   await p.click(".nadd"); await p.fill("#nde", "Ich würde gern einen Termin vereinbaren."); await p.fill("#nen", "make an appointment"); await p.fill("#ntag", "Arzt"); await p.click('#mbox button:has-text("Speichern")');
   ok((await p.$$(".ncard")).length === 1 && (await txt()).includes("#Arzt"), "note saved");

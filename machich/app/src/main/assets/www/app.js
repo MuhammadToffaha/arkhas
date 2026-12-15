@@ -1801,15 +1801,18 @@ var App = (function () {
     var hit = lookup(w); if (hit) return { w: [hit[0], hit[1], "", ""], day: hit[2] };
     return null;
   }
-  function wordDetail(word) {
-    var rec = findWord(word), w = rec ? rec.w : [word, "", "", ""], head = String(w[0]), art = (head.match(/^(der|die|das)\s/) || [])[1];
+  function wordDetail(word, ti) {
+    if (ti == null) ti = tpIdx(word);
+    var tp = ti != null ? TOP1000[ti] : null, rec = findWord(word);
+    if (tp && rec && String(rec.w[0]).toLowerCase() !== tp[0].toLowerCase()) rec = null;
+    var w = rec ? rec.w : [word, tp ? tp[1] : "", "", ""], head = String(w[0]), art = (head.match(/^(der|die|das)\s/) || [])[1];
     var bare = head.replace(/^(der|die|das|sich)\s+/i, ""), vi = !art && /^[a-zäöüß]+en$/.test(bare) ? verbInfo(bare) : null;
-    var type = art ? "Nomen" : vi ? (/^sich /.test(head) ? "Verb (reflexiv)" : "Verb") : /\s/.test(head) ? "Ausdruck" : /^[a-zäöüß]+$/.test(head) ? "Adjektiv / Adverb" : "Wort";
+    var type = tp && !art && !vi ? TPT[tp[2]] : art ? "Nomen" : vi ? (/^sich /.test(head) ? "Verb (reflexiv)" : "Verb") : /\s/.test(head) ? "Ausdruck" : /^[a-zäöüß]+$/.test(head) ? "Adjektiv / Adverb" : "Wort";
     var D = rec ? DAYS[rec.day] : null, lv = D ? String(D.lv).replace(/\s*↺/, "").replace("Exam", "A2") : lvl();
     var row = function (l, v) { return '<div class="wdr"><span>' + l + "</span><b>" + v + "</b></div>"; };
     var h = '<div class="shead"><h3 class="wdt">' + esc(head) + ' <button class="wspk" onclick="App.say(' + q(head) + ')">' + gl("volume-2") + '</button></h3><button class="ib2" onclick="App.closeModal()">' + gl("x") + "</button></div>" +
       '<div class="wdc"><h4>' + gl("languages") + 'Übersetzung</h4><div class="wdr"><span>Englisch</span><b class="wdv">' + esc(w[1] || "–") + "</b></div></div>" +
-      '<div class="wdc"><h4>' + gl("info") + "Basisinfo</h4>" + row("Wortart", type) + row("Level", '<span class="lvb">' + esc(lv) + "</span>") + (D ? row("Thema", esc(D.t) + ' <span class="mut sm">· Tag ' + (rec.day + 1) + "</span>") : "") + "</div>";
+      '<div class="wdc"><h4>' + gl("info") + "Basisinfo</h4>" + row("Wortart", type) + row("Level", '<span class="lvb">' + esc(lv) + "</span>") + (tp ? row("Häufigkeit", '<span class="lvb" style="background:#023a8c;color:#fff">Top ' + (ti + 1) + "</span> von 1000") : "") + (D ? row("Thema", esc(D.t) + ' <span class="mut sm">· Tag ' + (rec.day + 1) + "</span>") : "") + "</div>";
     if (art) h += '<div class="wdc"><h4>' + gl("list") + "Nomen</h4>" + row("Artikel", '<span class="art-' + art + '">' + art + "</span>") + row("Genus", { der: "maskulin", die: "feminin", das: "neutrum" }[art]) + row("Akkusativ", (art === "der" ? "den" : art) + " " + esc(bare)) + row("Dativ", ({ der: "dem", die: "der", das: "dem" })[art] + " " + esc(bare)) + "</div>";
     if (vi) h += '<div class="wdc"><h4>' + gl("list") + "Verbkonjugation</h4>" + row("Trennbar", vi.sep ? "Ja (" + esc(vi.sep) + "-)" : "Nein") + row("Partizip Perfekt", esc(vi.pa2)) + row("Hilfsverb", vi.aux) + row("Präteritum (er)", esc(vi.prt)) + row("Perfekt (er)", (vi.aux === "sein" ? "ist " : "hat ") + esc(vi.pa2)) +
       '<div class="wdtab">' + ["ich", "du", "er/sie/es", "wir", "ihr", "sie/Sie"].map(function (p, i) { return "<span>" + p + "</span><b>" + esc(vi.f[i]) + "</b>"; }).join("") + "</div></div>";
@@ -1818,6 +1821,98 @@ var App = (function () {
     h += '<button class="btn alt" onclick="App.closeModal();App.go(\'beispiele\');App.exGo(' + q(vi ? bare : bare) + ')">' + gl("search") + '5 weitere Beispiele</button><button class="btn gray" onclick="App.closeModal()">Schließen</button>';
     openModal(h);
   }
+
+  // ---------- Top 1000 Wörter ----------
+  var TPB = 0, TPF = "all", TPQ = "", TPX = null;
+  var TPT = { v: "Verb", n: "Nomen", a: "Adjektiv / Adverb", p: "Pronomen", r: "Präposition", k: "Konjunktion", x: "Wort / Ausdruck" };
+  function tpIdx(de) {
+    if (!TPX) { TPX = {}; TOP1000.forEach(function (t, i) { var k = t[0].toLowerCase(); if (TPX[k] == null) TPX[k] = i; }); }
+    var k = String(de).toLowerCase(); return TPX[k] != null ? TPX[k] : null;
+  }
+  function tpKnown() { S.tk = S.tk || {}; return S.tk; }
+  function top() {
+    sub = null; tab = "top"; tabs();
+    var kn = tpKnown(), n = Object.keys(kn).length, pc = Math.round(n * 100 / TOP1000.length);
+    var h = '<div class="nhead"><h2>' + gl("list-ordered") + "Top 1000 Wörter</h2></div>" +
+      '<div class="tphero"><div class="zring" style="--p:' + pc + '"><b>' + n + '</b><span>von 1000</span></div><div><div class="zlab">Die wichtigsten Wörter</div><div class="mut">Tippe ✓, wenn du ein Wort kannst. Tippe auf ein Wort für alle Details.</div></div></div>' +
+      '<input class="t nsearch" id="tpq" placeholder="Wort suchen (Deutsch oder Englisch) …" value="' + esc(TPQ) + '" oninput="App.tpFind(this.value)">' +
+      '<div class="nchips tpblocks">' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (b) {
+        var k = 0; for (var i = b * 100; i < b * 100 + 100; i++) if (kn[i]) k++;
+        return '<button class="nchip' + (TPB === b ? " on" : "") + (k === 100 ? " full" : "") + '" onclick="App.tpBlock(' + b + ')">' + (b * 100 + 1) + "–" + (b * 100 + 100) + ' <small>' + k + "</small></button>"; }).join("") + "</div>" +
+      '<div class="nchips nfil">' + [["all", "Alle"], ["v", "Verben"], ["n", "Nomen"], ["a", "Adjektive"], ["o", "Andere"], ["new", "Noch nicht gelernt"]].map(function (f) {
+        return '<button class="nchip' + (TPF === f[0] ? " on" : "") + '" onclick="App.tpFilter(\'' + f[0] + '\')">' + f[1] + "</button>"; }).join("") + "</div>" +
+      '<div class="row"><button class="btn" onclick="App.tpCards()">' + gl("layers") + 'Karten lernen</button><button class="btn alt" onclick="App.tpQuiz()">' + gl("brain") + "Quiz</button></div>" +
+      '<div id="tplist">' + tpList() + "</div>";
+    set(h);
+  }
+  function tpRows() {
+    var kn = tpKnown(), qq = TPQ.trim().toLowerCase(), out = [];
+    TOP1000.forEach(function (t, i) {
+      if (qq) { if ((t[0] + " " + t[1]).toLowerCase().indexOf(qq) < 0) return; }
+      else if (Math.floor(i / 100) !== TPB) return;
+      if (TPF === "new" ? kn[i] : TPF === "o" ? /[vna]/.test(t[2]) : TPF !== "all" && t[2] !== TPF) return;
+      out.push(i);
+    });
+    return out;
+  }
+  function tpList() {
+    var kn = tpKnown(), r = tpRows();
+    if (!r.length) return '<p class="mut" style="text-align:center;padding:24px">Nichts gefunden.</p>';
+    return r.map(function (i) {
+      var t = TOP1000[i], art = (t[0].match(/^(der|die|das) /) || [])[1];
+      var de = art ? '<span class="art-' + art + '">' + art + "</span> " + esc(t[0].slice(art.length + 1)) : esc(t[0]);
+      return '<div class="tprow' + (kn[i] ? " kn" : "") + '"><span class="tpn">' + (i + 1) + '</span><button class="tpw" onclick="App.tpOpen(' + i + ')"><b>' + de + "</b><span>" + esc(t[1]) + "</span></button>" +
+        '<button class="tpb" onclick="App.say(' + q(t[0]) + ')" aria-label="Vorlesen">' + gl("volume-2") + '</button><button class="tpb tpk" onclick="App.tpToggle(' + i + ')" aria-label="Kann ich">' + gl("check") + "</button></div>";
+    }).join("");
+  }
+  function tpRedraw() { var e = document.getElementById("tplist"); if (e) e.innerHTML = tpList(); }
+  function tpFind(v) { TPQ = v; tpRedraw(); }
+  function tpBlock(b) { TPB = b; TPQ = ""; top(); }
+  function tpFilter(f) { TPF = f; top(); }
+  function tpToggle(i) { var kn = tpKnown(); if (kn[i]) delete kn[i]; else { kn[i] = 1; xp(1); } save(); var y = window.scrollY, v = V().scrollTop; top(); V().scrollTop = v; window.scrollTo(0, y); }
+  function tpOpen(i) { wordDetail(TOP1000[i][0], i); }
+  var TC = null;
+  function tpCards() {
+    var kn = tpKnown(), pool = tpRows().filter(function (i) { return !kn[i]; });
+    if (!pool.length) { toast("Alle Wörter hier kannst du schon ✓"); return; }
+    TC = shuffle(pool).slice(0, 20); TC.i = 0; TC.ok = 0; tpCard();
+  }
+  function tpCard() {
+    var i = TC[TC.i];
+    if (i == null) { closeModal(); toast("Fertig: " + TC.ok + " von " + TC.length + " gekonnt ✓"); top(); return; }
+    var t = TOP1000[i];
+    openModal('<div class="shead"><h3>' + gl("layers") + "Karte " + (TC.i + 1) + "/" + TC.length + '</h3><button class="ib2" onclick="App.closeModal();App.go(\'top\')">' + gl("x") + "</button></div>" +
+      '<div class="tpcard"><div class="mut sm">#' + (i + 1) + " · " + TPT[t[2]] + '</div><div class="tpde">' + esc(t[0]) + ' <button class="wspk" onclick="App.say(' + q(t[0]) + ')">' + gl("volume-2") + '</button></div><div id="tpen" class="tpen hid">' + esc(t[1]) + "</div></div>" +
+      '<div id="tpans"><button class="btn" onclick="App.tpFlip()">Bedeutung zeigen</button></div>');
+    speak(t[0]);
+  }
+  function tpFlip() {
+    document.getElementById("tpen").classList.remove("hid");
+    document.getElementById("tpans").innerHTML = '<div class="row"><button class="btn alt" onclick="App.tpGrade(0)">Noch nicht</button><button class="btn" onclick="App.tpGrade(1)">' + gl("check") + "Kann ich</button></div>";
+  }
+  function tpGrade(ok) { if (ok) { tpKnown()[TC[TC.i]] = 1; TC.ok++; xp(1); save(); } TC.i++; tpCard(); }
+  var TQ = null;
+  function tpQuiz() {
+    var pool = tpRows(); if (pool.length < 4) pool = Array.apply(null, Array(100)).map(function (_, k) { return TPB * 100 + k; });
+    TQ = shuffle(pool).slice(0, 10); TQ.i = 0; TQ.ok = 0; tpQ();
+  }
+  function tpQ() {
+    var i = TQ[TQ.i];
+    if (i == null) { closeModal(); xp(TQ.ok); toast("Quiz: " + TQ.ok + "/" + TQ.length + " richtig ✓ +" + TQ.ok + " XP"); return; }
+    var t = TOP1000[i], others = shuffle(TOP1000.map(function (_, k) { return k; }).filter(function (k) { return k !== i && TOP1000[k][2] === t[2] && TOP1000[k][1] !== t[1]; })).slice(0, 3);
+    var opts = shuffle([i].concat(others)); TQ.opts = opts;
+    openModal('<div class="shead"><h3>' + gl("brain") + "Quiz " + (TQ.i + 1) + "/" + TQ.length + '</h3><button class="ib2" onclick="App.closeModal()">' + gl("x") + '</button></div><div class="tpcard"><div class="mut sm">Was bedeutet …</div><div class="tpde">' + esc(t[0]) + "</div></div>" +
+      opts.map(function (k, j) { return '<button class="mqo" id="tqo' + j + '" onclick="App.tpPick(' + j + ')">' + esc(TOP1000[k][1]) + "</button>"; }).join("") + '<div id="tqn"></div>');
+  }
+  function tpPick(j) {
+    var i = TQ[TQ.i], right = TQ.opts.indexOf(i);
+    [].forEach.call(document.querySelectorAll("#mbox .mqo"), function (b) { b.disabled = true; });
+    document.getElementById("tqo" + right).classList.add("ok");
+    if (j === right) TQ.ok++; else document.getElementById("tqo" + j).classList.add("bad");
+    speak(TOP1000[i][0]);
+    document.getElementById("tqn").innerHTML = '<button class="btn" onclick="App.tpNext()">Weiter</button>';
+  }
+  function tpNext() { TQ.i++; tpQ(); }
 
   // ---------- Notizen (own notes & sentences) ----------
   var NF = "all", NQ = "";
@@ -1963,7 +2058,7 @@ var App = (function () {
     tab = t; sub = null; LS = null; tabs();
     if (t === "plan") { var bh = document.querySelector('#tabs button[data-t="home"]'); if (bh) bh.classList.add("on"); }
     if (t === "review" || t === "beispiele" || t === "leben") { var bt = document.querySelector('#tabs button[data-t="lernen"]'); if (bt) bt.classList.add("on"); }
-    ({ home: home, plan: plan, review: review, leben: leben, exam: exam, beispiele: beispiele, lernen: lernen, profil: profil, notizen: notes })[t]();
+    ({ home: home, plan: plan, review: review, leben: leben, exam: exam, beispiele: beispiele, lernen: lernen, profil: profil, notizen: notes, top: top })[t]();
   }
   function back() {
     if (document.getElementById("modal").classList.contains("on")) { closeModal(); return true; }
@@ -1990,6 +2085,7 @@ var App = (function () {
     a2Start: a2Start, a2Reset: a2Reset, a2Open: a2Open,
     gTopic: gTopicOpen, gTopicDone: gTopicDone,
     guide: guide, gStart: gStart, gWeekToggle: gWeekToggle, gDaily: gDaily,
+    top: top, tpFind: tpFind, tpBlock: tpBlock, tpFilter: tpFilter, tpToggle: tpToggle, tpOpen: tpOpen, tpCards: tpCards, tpFlip: tpFlip, tpGrade: tpGrade, tpQuiz: tpQuiz, tpPick: tpPick, tpNext: tpNext,
     notes: notes, noteEdit: noteEdit, noteType: noteType, noteSave: noteSave, notePin: notePin, noteDel: noteDel, noteDelOk: noteDelOk, noteCheck: noteCheck, noteFix: noteFix, noteFind: noteFind, noteFilter: noteFilter, noteExport: noteExport, noteQuiz: noteQuiz, noteShow: noteShow, noteNext: noteNext, noteFromWord: noteFromWord,
     setLvl: setLvl, setOrg: setOrg, wordDetail: wordDetail, _verbInfo: verbInfo, analysis: analysis, games: games, artRound: artRound, verbRound: verbRound, sentRound: sentRound, srTake: srTake, srBack: srBack, srCheck: srCheck, srNext: srNext, mqPick: mqPick, mqNext: mqNext, mqExit: mqExit, qdPick: qdPick, qdCheck: qdCheck, qSheet: qSheet, trForm: trForm, exForm: exForm, simStart: simStart, simAnswer: simAnswer, simSkip: simSkip, _smart: smartCheck, trCard: trCard, trCardsDone: trCardsDone, lvPick: lvPick, pickLv: pickLv, stageGo: stageGo, swFlip: swFlip, swMove: swMove, swDetail: swDetail, swTest: swTest, help: help, helpLook: helpLook, podcast: podcast, episode: episode, epCheck: epCheck, trainMenu: trainMenu, tapWord: tapWord, lernen: lernen, vocab: vocab, vcGrade: vcGrade, grammar: grammar, gram: gram, gramCheck: gramCheck, profil: profil,
     qotd: qotd, wquiz: wquiz, wqPick: wqPick, wqNext: wqNext, wordle: wordle, wKey: wKey, train: train, trPick: trPick, trHint: trHint, trPlay: trPlay, trCheck: trCheck, trIns: trIns, trWrite: trWrite, trSpeak: trSpeak, redemittel: redemittel, _autoFix: autoFix, _chance: chance, _wAns: wAns,
