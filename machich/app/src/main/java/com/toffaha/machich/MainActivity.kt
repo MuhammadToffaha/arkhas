@@ -230,7 +230,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun openInApp(url: String, title: String) = openViewer(url, title)
         /** Example sentences: GET from the Tatoeba API only; answer comes back via App.onHttp(id, body|null). */
         @JavascriptInterface fun httpGet(id: String, url: String) {
-            if (!url.startsWith("https://api.tatoeba.org/")) { js("App.onHttp(${JSONObject.quote(id)}, null)"); return }
+            if (!url.startsWith("https://api.tatoeba.org/") && !url.startsWith("https://api.mymemory.translated.net/")) { js("App.onHttp(${JSONObject.quote(id)}, null)"); return }
             net.execute {
                 val body = runCatching {
                     val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection

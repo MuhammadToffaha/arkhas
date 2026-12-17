@@ -289,6 +289,13 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   ok((await p.$$(".ncard")).length === 1 && (await txt()).includes("#Arzt"), "note saved");
   await p.click('.ncard [aria-label="Wichtig"]'); ok(await p.$(".ncard.npin"), "note pinned");
   ok(await p.evaluate(() => App._state().notes.length === 1), "note persisted in state");
+  await p.route(/mymemory/, r => r.fulfill({ contentType: "application/json", body: JSON.stringify({ responseData: { translatedText: "I am hungry." } }) }));
+  await p.evaluate(() => { App._state().notes.push({ id: 2, t: "satz", de: "Ich habe Hunger.", en: "أنا جائع", d: "2026-12-17" }); App.notes(); });
+  await p.click(".nqbtn"); await p.waitForSelector("#nqo0"); const pr = [];
+  for (let i = 0; i < 2; i++) { pr.push(await p.textContent("#mbox .nqp") + (await p.$$eval("#mbox .mqo", e => e.map(x => x.textContent).join("|")))); await p.click("#nqo0"); await p.click("#nqn .btn"); }
+  ok(!/[\u0600-\u06FF]/.test(pr.join("")) && /hungry|appointment/.test(pr.join("")), "quick quiz uses English only");
+  ok((await p.textContent("#mbox")).includes("Ergebnis"), "quick quiz result");
+  await p.evaluate(() => { App.closeModal(); const S = App._state(); S.notes = S.notes.filter(x => x.id !== 2); App.notes(); }); await p.unroute(/mymemory/);
   await p.click('.ncard [aria-label="Löschen"]'); await p.click('#mbox button:has-text("Löschen")'); ok((await p.$$(".ncard")).length === 0, "note deleted");
   await p.evaluate(() => App.setLvl("A2")); await p.unroute(/languagetool/);
   ok(errors.length === 0, "no JS errors: " + errors.join(" | "));
