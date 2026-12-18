@@ -59,6 +59,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ❌ ") + m)
   ok((await p.$$eval("#dealOut .temp", (e) => e.map((x) => x.textContent.replace("🔥 ", "")))).join() === "612°,250°,131°,45°", "mydealz hottest first");
   await p.click('#dSort [data-ds="off"]'); ok((await p.textContent("#dealOut .grid .c .ttl")).startsWith("Immortals"), "sort by biggest discount");
   await p.click('#dMerch [data-mc="Amazon"]'); ok((await p.$$("#dealOut .grid .c")).length === 2, "filter by shop");
+  await p.click('#dFeeds [data-feed="ka"]'); await p.waitForSelector("#dealOut .grid .c .drop");
+  ok((await p.textContent("#dealOut .grid .c .src")) === "Kleinanzeigen", "Kleinanzeigen chip inside Top deals");
   await p.click('#dFeeds [data-feed="gruppe/elektronik"]'); await p.waitForTimeout(300); ok(urls.some((u) => u.endsWith("/rss/gruppe/elektronik")), "category feed");
   await p.click("#nSet"); ok((await p.textContent("#sheetIn")).includes("Designed by Muhammad Toffaha"), "settings credit");
   await p.click('#langSeg [data-l="en"]'); ok((await p.getAttribute("html", "dir")) === "ltr" && (await p.textContent("#nSet")).includes("Settings"), "English UI");

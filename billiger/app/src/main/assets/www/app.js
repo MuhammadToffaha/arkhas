@@ -231,7 +231,7 @@
   }
   // mydealz RSS: title "131° - Name ►3,99€", <pepper:merchant name price>, <media:content url>, description "… statt 19,99 €"
   const MD = "https://www.mydealz.de/rss/";
-  const FEEDS = [["hot", "🔥 الأسخن", "🔥 Hottest"], ["new", "🆕 جديد", "🆕 New"], ["gruppe/elektronik", "إلكترونيات", "Electronics"], ["gruppe/smartphone", "موبايلات", "Phones"],
+  const FEEDS = [["hot", "🔥 الأسخن", "🔥 Hottest"], ["ka", "🟢 Kleinanzeigen", "🟢 Kleinanzeigen"], ["new", "🆕 جديد", "🆕 New"], ["gruppe/elektronik", "إلكترونيات", "Electronics"], ["gruppe/smartphone", "موبايلات", "Phones"],
     ["gruppe/computer", "كمبيوتر", "Computers"], ["gruppe/gaming", "ألعاب", "Gaming"], ["gruppe/haushaltsgeraete", "أجهزة البيت", "Appliances"], ["gruppe/home-living", "البيت", "Home"],
     ["gruppe/supermarkt", "سوبرماركت", "Supermarket"], ["gruppe/drogerie", "صيدلية وتجميل", "Drugstore"], ["gruppe/fashion-accessoires", "موضة", "Fashion"], ["gruppe/kinder", "أطفال", "Kids"],
     ["gruppe/spielzeug", "لعب أطفال", "Toys"], ["gruppe/sport", "رياضة", "Sport"], ["gruppe/garten-baumarkt", "جنينة وعدة", "DIY & garden"], ["gruppe/reisen", "سفر", "Travel"],
@@ -266,6 +266,17 @@
       <div class="ttl">${esc(o.title)}</div><div class="p${o.price === 0 ? " free" : ""}">${o.price != null ? `<span dir="ltr">${eur(o.price)}</span>` : ""}${o.old ? ` <s class="old" dir="ltr">${eur(o.old)}</s>` : ""}</div>
       ${o.drop >= 5 ? `<span class="drop" dir="ltr">-${o.drop}%</span>` : ""}<div class="meta">${o.temp != null ? `<span class="temp${o.temp >= 500 ? " t3" : o.temp >= 200 ? " t2" : ""}" dir="ltr">🔥 ${o.temp}°</span>` : ""}${o.cat ? `<span>${esc(o.cat)}</span>` : ""}${o.at ? `<span>🕒 ${tAgo(o.at)}</span>` : ""}</div></a>`;
   }
+  function dropsHtml() {
+    const tx = t(); let h = "";
+    h += `<div class="muted">${tx.dDropsSub}</div><div class="chips" id="dMin">${[10, 20, 30, 50].map((v) => `<button type="button" data-min="${v}" class="${dMin === v ? "on" : ""}">-${v}%+</button>`).join("")}</div>
+        <div class="chips" id="dKeys">${DROP_CATS.concat(dropKeys().filter((k) => !DROP_CATS.includes(k))).map((k) => `<button type="button" data-dk="${esc(k)}" class="${dropKeys().includes(k) ? "on" : ""}">${esc(k)}</button>`).join("")}</div>`;
+    if (!DQ) h += "";
+    else if (DBusy) h += `<div class="muted">${fmt(tx.loading, { d: DQ.done, a: DQ.all })}</div>`;
+    const L2 = DQ ? DQ.list.filter((o) => o.drop >= dMin).sort((a, b) => b.drop - a.drop || (b.old - b.price) - (a.old - a.price)) : [];
+    if (DQ && !DBusy) h += `<div class="muted">${fmt(tx.dFound, { n: L2.length, t: tAgo(DQ.at) })}</div>`;
+    h += L2.length ? `<div class="grid">${L2.slice(0, 150).map((o) => card(o)).join("")}</div>` : DQ && !DBusy ? `<div class="empty">📉<br>${tx.dNone}</div>` : "";
+    return h;
+  }
   function renderDeals() {
     const tx = t(), el = $("#dealOut"); if (!el) return;
     $("#dealT").textContent = tx.dealsT;
@@ -273,15 +284,10 @@
       <button type="button" class="rf" id="dRefresh" aria-label="refresh">${ic("refresh-cw")}</button></div>`;
     if (DBusy) h += `<div class="bar"><i></i></div>`;
     if (DM === "drops") {
-      h += `<div class="muted">${tx.dDropsSub}</div><div class="chips" id="dMin">${[10, 20, 30, 50].map((v) => `<button type="button" data-min="${v}" class="${dMin === v ? "on" : ""}">-${v}%+</button>`).join("")}</div>
-        <div class="chips" id="dKeys">${DROP_CATS.concat(dropKeys().filter((k) => !DROP_CATS.includes(k))).map((k) => `<button type="button" data-dk="${esc(k)}" class="${dropKeys().includes(k) ? "on" : ""}">${esc(k)}</button>`).join("")}</div>`;
-      if (!DQ) h += "";
-      else if (DBusy) h += `<div class="muted">${fmt(tx.loading, { d: DQ.done, a: DQ.all })}</div>`;
-      const L2 = DQ ? DQ.list.filter((o) => o.drop >= dMin).sort((a, b) => b.drop - a.drop || (b.old - b.price) - (a.old - a.price)) : [];
-      if (DQ && !DBusy) h += `<div class="muted">${fmt(tx.dFound, { n: L2.length, t: tAgo(DQ.at) })}</div>`;
-      h += L2.length ? `<div class="grid">${L2.slice(0, 150).map((o) => card(o)).join("")}</div>` : DQ && !DBusy ? `<div class="empty">📉<br>${tx.dNone}</div>` : "";
+      h += dropsHtml();
     } else {
       h += `<div class="chips" id="dFeeds">${FEEDS.map(([k, ar, en]) => `<button type="button" data-feed="${k}" class="${dFeed === k ? "on" : ""}">${L === "ar" ? ar : en}</button>`).join("")}</div>`;
+      if (dFeed === "ka") { el.innerHTML = h + dropsHtml(); return; }
       const list0 = DD ? DD.list : [];
       const merch = Object.entries(list0.reduce((m, o) => { if (o.merchant) m[o.merchant] = (m[o.merchant] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 12).map((x) => x[0]);
       h += `<div class="chips" id="dSort">${[["hot", "🔥 " + tx.sHot], ["off", "📉 " + tx.sOff], ["cheap", "💶 " + tx.sCheap], ["new", "🕒 " + tx.sNew]].map(([k, l]) => `<button type="button" data-ds="${k}" class="${dSort === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
@@ -294,15 +300,15 @@
     }
     el.innerHTML = h;
   }
-  function openDeals() { show("deals"); DM === "drops" ? loadDrops(false) : loadMd(false); }
+  function openDeals() { show("deals"); DM === "drops" || dFeed === "ka" ? loadDrops(false) : loadMd(false); }
   document.addEventListener("click", (e) => {
     if (!e.target.closest || !e.target.closest("#dealOut")) return;
     const b = (s) => e.target.closest(s);
-    if (b("[data-dm]")) { DM = b("[data-dm]").dataset.dm; renderDeals(); return DM === "drops" ? loadDrops(false) : loadMd(false); }
-    if (b("#dRefresh")) return DM === "drops" ? loadDrops(true) : loadMd(true);
+    if (b("[data-dm]")) { DM = b("[data-dm]").dataset.dm; renderDeals(); return DM === "drops" || dFeed === "ka" ? loadDrops(false) : loadMd(false); }
+    if (b("#dRefresh")) return DM === "drops" || dFeed === "ka" ? loadDrops(true) : loadMd(true);
     if (b("[data-min]")) { dMin = +b("[data-min]").dataset.min; setPref("dropMin", dMin); return renderDeals(); }
     if (b("[data-dk]")) { const k = b("[data-dk]").dataset.dk, ks = dropKeys(), i = ks.indexOf(k); if (i >= 0) { if (ks.length > 1) ks.splice(i, 1); } else ks.push(k); setPref("dropKeys", JSON.stringify(ks)); return loadDrops(false); }
-    if (b("[data-feed]")) { dFeed = b("[data-feed]").dataset.feed; dMerch = ""; dSort = dFeed === "hot" ? "hot" : "new"; return loadMd(false); }
+    if (b("[data-feed]")) { dFeed = b("[data-feed]").dataset.feed; dMerch = ""; dSort = dFeed === "hot" ? "hot" : "new"; return dFeed === "ka" ? loadDrops(false) : loadMd(false); }
     if (b("[data-ds]")) { dSort = b("[data-ds]").dataset.ds; return renderDeals(); }
     if (b("[data-mc]")) { dMerch = b("[data-mc]").dataset.mc; return renderDeals(); }
   });
