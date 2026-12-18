@@ -60,6 +60,12 @@ nav .cnt{position:absolute;top:-2px;inset-inline-end:6px;background:var(--red);c
 .credit{text-align:center;color:var(--ink3);font-size:13px;margin-top:16px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.seg button{border:0;background:var(--card);padding:6px 12px;font-size:14px}.seg button.on{background:var(--ink);color:#fff}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#16181d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;display:none;max-width:90%}
+.old{font-size:13px;font-weight:500;color:var(--ink3);margin-inline-start:4px}
+.drop{position:absolute;top:110px;inset-inline-start:12px;background:var(--red);color:#fff;font:800 13px/1 system-ui;padding:5px 7px;border-radius:8px}
+.temp{background:#fff3e0;color:#c2410c;font:800 12px/1 system-ui;padding:4px 7px;border-radius:999px;border:1px solid #fed7aa}.temp.t2{background:#ffedd5;color:#c2410c}.temp.t3{background:#dc2626;color:#fff;border-color:#dc2626}
+.src.md{background:#16181d;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg2{display:flex;gap:8px;margin-bottom:10px}.seg2 button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px;font-weight:700}.seg2 button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg2 .rf{flex:none;width:46px;display:grid;place-items:center}
 </style>
 </head>
 <body>
@@ -75,10 +81,12 @@ nav .cnt{position:absolute;top:-2px;inset-inline-end:6px;background:var(--red);c
     <div id="home"></div>
     <div id="out"></div>
   </section>
+  <section id="vDeals" hidden><h3 class="sec" id="dealT"></h3><div id="dealOut"></div></section>
   <section id="vFav" hidden><h3 class="sec" id="favT"></h3><div id="favOut"></div></section>
 </div>
 <nav>
   <button id="nSearch" class="on"><b></b><span></span></button>
+  <button id="nDeals"><b></b><span></span></button>
   <button id="nFav"><b><i class="cnt" id="favCnt" hidden></i></b><span></span></button>
   <button id="nSet"><b></b><span></span></button>
 </nav>

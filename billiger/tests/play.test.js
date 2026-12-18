@@ -11,6 +11,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ❌ ") + m)
   await p.route(/kleinanzeigen\.de\/s-anzeige/, (r) => { urls.push(r.request().url()); r.fulfill({ headers: cors, contentType: "text/html", body: F("ka.html") }); });
   await p.route(/kleinanzeigen\.de\/s-ort/, (r) => r.fulfill({ headers: cors, contentType: "application/json", body: '{"_0":"Deutschland","_1558":"58332 Schwelm"}' }));
   await p.route(/ebay\.de\/sch/, (r) => r.fulfill({ headers: cors, contentType: "text/html", body: F("ebay.html") }));
+  await p.route(/mydealz\.de\/rss/, (r) => { urls.push(r.request().url()); r.fulfill({ headers: cors, contentType: "application/rss+xml", body: F("mydealz.xml") }); });
+  await p.route(/static\.mydealz/, (r) => r.fulfill({ status: 404, body: "" }));
   await p.route(/translate\.googleapis/, (r) => r.fulfill({ headers: cors, contentType: "application/json", body: '[[["Kinderwagen","x"]]]' }));
   await p.route(/img\.kleinanzeigen|ebayimg/, (r) => r.fulfill({ status: 404, body: "" }));
   await p.goto(W); await p.waitForTimeout(300);
@@ -21,10 +23,15 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ❌ ") + m)
   ok(ka.length === 9 && eb.length === 3, "parse 9 Kleinanzeigen + 3 eBay (placeholder skipped)");
   ok(ka[0].url === "https://www.kleinanzeigen.de/s-anzeige/item-0/1000-173-1" && ka[1].loc === "58332 Schwelm" && ka[0].ship && ka[0].vb && ka[5].pro, "Kleinanzeigen fields");
   ok(eb[0].price === 284.99, "eBay price includes shipping");
+  ok(ka[1].old === 450 && ka[1].price === 299, "Kleinanzeigen crossed-out old price");
+  const md = await p.evaluate((x) => App.mdParse(x), F("mydealz.xml"));
+  ok(md.length === 4 && md[1].temp === 612 && md[1].merchant === "MediaMarkt" && md[1].price === 499 && md[1].old === 859 && md[1].drop === 42 && md[0].title.startsWith("Immortals"), "mydealz feed parsing");
+  const mem = await p.evaluate(() => { const a = App.remember([{ id: "77", price: 200 }]); const b = App.remember([{ id: "77", price: 150 }]); return [a[0].drop, b[0].old, b[0].drop]; });
+  ok(JSON.stringify(mem) === "[0,200,25]", "Billiger remembers prices and spots its own drops");
   ok(await p.isVisible(".cats") && (await p.textContent("header")).includes("Billig"), "home screen");
 
   await p.fill("#q", "iphone 13"); await p.press("#q", "Enter"); await p.waitForSelector(".srcs");
-  const top = await p.$$eval(".grid", (g) => [...g[0].querySelectorAll(".p")].map((x) => x.textContent));
+  const top = await p.$$eval(".grid", (g) => [...g[0].querySelectorAll(".p > span")].map((x) => x.textContent));
   ok(JSON.stringify(top) === JSON.stringify(["284,99 €", "299 €", "310 €"]), "top 3 cheapest exact matches: " + top);
   const txt = await p.textContent("#out");
   ok(!/Suche iPhone/.test(txt) && !/Kinderwagen Bugaboo/.test(txt), "wanted ads + off-topic dropped");
@@ -44,6 +51,15 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ❌ ") + m)
   await p.fill("#q", "عربية أطفال"); await p.press("#q", "Enter"); await p.waitForSelector(".srcs");
   ok(/Kinderwagen/.test(await p.textContent("#out .muted")), "Arabic search translated to German");
 
+  await p.click("#nDeals"); await p.waitForSelector("#dealOut .grid .c");
+  const dr = await p.$$eval("#dealOut .grid .c .drop", (e) => e.map((x) => x.textContent));
+  ok(dr.length >= 1 && dr[0] === "-34%", "price drops tab, biggest drop first: " + dr.join(","));
+  ok(urls.filter((u) => /s-anzeige/.test(u)).length >= 12, "scans several categories x 2 pages");
+  await p.click('#dealOut [data-dm="md"]'); await p.waitForSelector("#dealOut .temp");
+  ok((await p.$$eval("#dealOut .temp", (e) => e.map((x) => x.textContent.replace("🔥 ", "")))).join() === "612°,250°,131°,45°", "mydealz hottest first");
+  await p.click('#dSort [data-ds="off"]'); ok((await p.textContent("#dealOut .grid .c .ttl")).startsWith("Immortals"), "sort by biggest discount");
+  await p.click('#dMerch [data-mc="Amazon"]'); ok((await p.$$("#dealOut .grid .c")).length === 2, "filter by shop");
+  await p.click('#dFeeds [data-feed="gruppe/elektronik"]'); await p.waitForTimeout(300); ok(urls.some((u) => u.endsWith("/rss/gruppe/elektronik")), "category feed");
   await p.click("#nSet"); ok((await p.textContent("#sheetIn")).includes("Designed by Muhammad Toffaha"), "settings credit");
   await p.click('#langSeg [data-l="en"]'); ok((await p.getAttribute("html", "dir")) === "ltr" && (await p.textContent("#nSet")).includes("Settings"), "English UI");
   ok(!errs.length, "no JS errors " + errs.join(" | "));

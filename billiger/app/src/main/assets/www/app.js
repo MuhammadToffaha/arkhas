@@ -23,23 +23,29 @@
   const T = {
     ar: { tag: "أرخص المستعمل في ألمانيا", go: "ابحث", ph: "اكتب المنتج… مثال: iPhone 13 أو Kinderwagen", nSearch: "بحث", nFav: "المحفوظ", nSet: "الإعدادات",
       top: "أرخص 3", all: "كل الإعلانات ({n})", more: "دوّر كمان في", searched: "بحثنا عن:", none: "مفيش نتائج مطابقة. جرّب اسم أدق أو بالألماني.",
-      loading: "بنجيب الإعلانات… ({d}/{a})", f_all: "الكل", f_ship: "فيه شحن", f_near: "استلام بس", f_vb: "قابل للتفاوض", f_free: "ببلاش",
+      loading: "بنجيب الإعلانات… ({d}/{a})", f_all: "الكل", f_ship: "فيه شحن", f_near: "استلام بس", f_vb: "قابل للتفاوض", f_free: "ببلاش", f_drop: "نزل سعرها",
       s_price: "الأرخص", s_new: "الأقرب للبحث", whereAll: "كل ألمانيا", where: "المكان", plz: "الرمز البريدي (PLZ)", km: "{k} كم", save: "حفظ",
       vb: "VB", free: "ببلاش", ship: "شحن", pickup: "استلام", pro: "تاجر", defect: "عطلان؟", acc: "إكسسوار؟", low: "سعر غريب", other: "موديل تاني", noPrice: "بدون سعر",
       hRecent: "آخر عمليات البحث", hClear: "مسح", hCats: "أقسام مشهورة", res: "{n} نتيجة", tr: "ترجمنا لـ: {q}", badPlz: "الرمز البريدي مش معروف",
       favT: "الإعلانات المحفوظة", favNone: "لسه مفيش حاجة محفوظة. اضغط ♥ على أي إعلان.", set: "الإعدادات", lang: "اللغة", sources: "المواقع",
       auto: "تحديث تلقائي صامت (مرة يومياً)", wifi: "التحديث على الواي فاي بس", check: "البحث عن تحديث", checkNow: "افحص الآن", ver: "الإصدار", ok: "تمام",
       upToDate: "عندك أحدث نسخة {v}", searching: "بندوّر…", newVer: "فيه نسخة جديدة {v} — هتتثبت لوحدها لما تقفل التطبيق", saved: "اتحفظ ♥", removed: "اتشال",
+      nDeals: "العروض", dealsT: "أقوى العروض", dDrops: "نزل سعرها", dTop: "أعلى العروض", dDropsSub: "إعلانات Kleinanzeigen اللي البايع نزّل سعرها (السعر القديم متشطب) — اختار الأقسام:",
+      dFound: "{n} إعلان نزل سعره · آخر تحديث {t}", dNone: "مفيش إعلانات نزلت بالنسبة دي دلوقتي. جرّب نسبة أقل أو أقسام تانية.", sHot: "الأسخن", sOff: "أعلى خصم", sCheap: "الأرخص", sNew: "الأحدث",
+      allShops: "كل المتاجر", mdSrc: "العروض من مجتمع mydealz.de (أمازون، ميديا ماركت، ساتورن، أوتو، ليدل…) — الدرجة ° = تقييم الناس", minAgo: "من {m} دقيقة", hAgo: "من {h} ساعة",
       tip: "الأسعار من الإعلانات نفسها — اتأكد من البائع قبل ما تدفع، وماتبعتش فلوس مقدّم لحد متعرفوش." },
     en: { tag: "Cheapest used in Germany", go: "Search", ph: "Product… e.g. iPhone 13 or Kinderwagen", nSearch: "Search", nFav: "Saved", nSet: "Settings",
       top: "Cheapest 3", all: "All listings ({n})", more: "Also search on", searched: "Searched:", none: "No matching listings. Try a more exact name or German.",
-      loading: "Loading listings… ({d}/{a})", f_all: "All", f_ship: "Shipping", f_near: "Pickup only", f_vb: "Negotiable", f_free: "Free",
+      loading: "Loading listings… ({d}/{a})", f_all: "All", f_ship: "Shipping", f_near: "Pickup only", f_vb: "Negotiable", f_free: "Free", f_drop: "Price dropped",
       s_price: "Cheapest", s_new: "Best match", whereAll: "All of Germany", where: "Where", plz: "Postcode (PLZ)", km: "{k} km", save: "Save",
       vb: "VB", free: "Free", ship: "Shipping", pickup: "Pickup", pro: "Dealer", defect: "Defect?", acc: "Accessory?", low: "Odd price", other: "Other model", noPrice: "No price",
       hRecent: "Recent searches", hClear: "Clear", hCats: "Popular", res: "{n} results", tr: "Translated to: {q}", badPlz: "Unknown postcode",
       favT: "Saved listings", favNone: "Nothing saved yet. Tap ♥ on a listing.", set: "Settings", lang: "Language", sources: "Sites",
       auto: "Silent auto-update (daily)", wifi: "Update on Wi-Fi only", check: "Check for update", checkNow: "Check now", ver: "Version", ok: "OK",
       upToDate: "You have the newest version {v}", searching: "Checking…", newVer: "New version {v} — installs by itself when you close the app", saved: "Saved ♥", removed: "Removed",
+      nDeals: "Deals", dealsT: "Top deals", dDrops: "Price drops", dTop: "Top deals", dDropsSub: "Kleinanzeigen listings whose seller cut the price (old price crossed out) — pick categories:",
+      dFound: "{n} reduced listings · updated {t}", dNone: "No listings with that drop right now. Try a lower % or other categories.", sHot: "Hottest", sOff: "Biggest discount", sCheap: "Cheapest", sNew: "Newest",
+      allShops: "All shops", mdSrc: "Deals from the mydealz.de community (Amazon, MediaMarkt, Saturn, Otto, Lidl…) — ° = community votes", minAgo: "{m} min ago", hAgo: "{h} h ago",
       tip: "Prices come from the listings — check the seller before paying and never pay strangers in advance." },
   };
   let L = pref("lang", "ar"); const t = () => T[L] || T.ar;
@@ -90,8 +96,10 @@
       const href = a.getAttribute("data-href") || (link && link.getAttribute("href")); if (!href) return;
       const title = ((a.querySelector("h3, h2, .ellipsis") || {}).textContent || "").trim(); if (!title) return;
       const ptxt = [...a.querySelectorAll("p, .aditem-main--middle--price-shipping--price")].map((p) => p.textContent.trim()).find((x) => /€|VB|verschenken/i.test(x)) || "";
+      const op = a.querySelector("p[class*='line-through'], s, del, .aditem-main--middle--price-shipping--old-price");
       const im = a.querySelector("img"), loc = ((a.querySelector(".aditem-main--top--left, span") || {}).textContent || "").trim();
-      out.push({ src: "Kleinanzeigen", title, url: clean(new URL(href, KA).toString()), price: priceDE(ptxt), vb: /VB/.test(ptxt),
+      const price = priceDE(ptxt), old = op ? priceDE(op.textContent) : null;
+      out.push({ src: "Kleinanzeigen", id: a.getAttribute("data-adid") || "", title, url: clean(new URL(href, KA).toString()), price, vb: /VB/.test(ptxt), old: old && price != null && old > price ? old : null,
         ship: /Versand möglich/i.test(a.textContent), pro: [...a.querySelectorAll("div, span")].some((e) => e.textContent.trim() === "PRO"),
         loc: loc.replace(/\s*\+\s*\d+\s*km$/, ""), image: im ? (im.getAttribute("src") || im.getAttribute("data-imgsrc") || "") : "" });
     });
@@ -116,6 +124,23 @@
     });
     return out;
   }
+  // ---------- price memory: remember every Kleinanzeigen price we saw; a later lower price = drop ----------
+  let MEM = null;
+  const mem = () => { if (!MEM) { try { MEM = JSON.parse(pref("pmem", "{}")) || {}; } catch (_) { MEM = {}; } } return MEM; };
+  function remember(list) {
+    const m = mem(); let ch = false;
+    list.forEach((o) => {
+      if (!o.id || !(o.price > 0)) return;
+      const e = m[o.id];
+      if (e && e[0] > o.price * 1.05) { if (!o.old || e[0] > o.old) { o.old = e[0]; o.seenDrop = true; } }
+      if (!e || o.price > e[0]) { m[o.id] = [Math.max(o.price, (e && e[0]) || 0), Date.now()]; ch = true; }
+    });
+    const k = Object.keys(m); if (k.length > 4000) { k.sort((a, b) => m[a][1] - m[b][1]).slice(0, k.length - 3000).forEach((x) => delete m[x]); ch = true; }
+    if (ch) setPref("pmem", JSON.stringify(m));
+    list.forEach((o) => { o.drop = o.old && o.price > 0 ? Math.round((1 - o.price / o.old) * 100) : 0; });
+    return list;
+  }
+
   // ---------- ranking: right product first, then cheapest ----------
   const norm = (s) => String(s).toLowerCase().replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss").replace(/[^a-z0-9 ]+/g, " ");
   const STOP = new Set(["und", "oder", "der", "die", "das", "mit", "fur", "for", "the", "a", "ein", "eine", "neu", "gebraucht"]);
@@ -156,13 +181,13 @@
     if (srcOn("eb")) job("eBay", get2(ebUrl(q), ebParse));
     render(false);
     await Promise.all(jobs);
-    const seen = new Set(); R.raw = R.raw.filter((o) => !seen.has(o.url) && seen.add(o.url));
+    const seen = new Set(); R.raw = remember(R.raw.filter((o) => !seen.has(o.url) && seen.add(o.url)));
     busy = false; $("#bar").hidden = true; cache[ck] = R; render(true);
   }
   const card = (o, i) => `<a class="c${o.bad ? " bad" : ""}" href="${esc(o.url)}">${o.image ? `<img loading="lazy" src="${esc(o.image)}" alt="">` : `<div class="noimg"></div>`}
     <span class="src ${o.src === "eBay" ? "eb" : ""}">${o.src}</span>${i != null ? `<span class="med">${["🥇", "🥈", "🥉"][i]}</span>` : ""}
     <button type="button" class="fav${isFav(o.url) ? " on" : ""}" data-fav="${esc(o.url)}" aria-label="save">${ic("heart")}</button>
-    <div class="ttl">${esc(o.title)}</div><div class="p${o.price === 0 ? " free" : ""}"><span dir="ltr">${eur(o.price)}</span>${o.vb ? ` <small>${t().vb}</small>` : ""}</div>
+    <div class="ttl">${esc(o.title)}</div><div class="p${o.price === 0 ? " free" : ""}"><span dir="ltr">${eur(o.price)}</span>${o.vb ? ` <small>${t().vb}</small>` : ""}${o.old ? ` <s class="old" dir="ltr">${eur(o.old)}</s>` : ""}</div>${o.drop >= 5 ? `<span class="drop" dir="ltr">-${o.drop}%</span>` : ""}
     <div class="meta">${o.loc ? `<span>📍 ${esc(o.loc)}</span>` : ""}<span>${o.ship ? `📦 ${t().ship}${o.shipCost ? ` <span dir="ltr">+${eur(o.shipCost)}</span>` : ""}` : `🤝 ${t().pickup}`}</span>${o.pro ? `<span>${t().pro}</span>` : ""}
     ${o.def ? `<span class="w">${t().defect}</span>` : ""}${o.acc ? `<span class="w">${t().acc}</span>` : ""}${o.low ? `<span class="w">${t().low}</span>` : ""}${o.other ? `<span class="w">${t().other}</span>` : ""}</div></a>`;
   function links(q) {
@@ -174,20 +199,113 @@
   function render(done) {
     if (!R) return;
     const tx = t(), all = rank(R.q, R.raw.slice());
-    const list = all.filter((o) => F === "all" || (F === "ship" ? o.ship : F === "near" ? !o.ship : F === "free" ? o.price === 0 : o.vb));
+    const list = all.filter((o) => F === "all" || (F === "ship" ? o.ship : F === "near" ? !o.ship : F === "free" ? o.price === 0 : F === "drop" ? o.drop >= 5 : o.vb));
     const top = all.filter((o) => !o.bad && !o.other && o.price > 0).slice(0, 3);
     let h = `<div class="muted" style="margin-top:10px">${tx.searched} <b>${esc(R.q0)}</b>${R.q !== R.q0 ? " · " + fmt(tx.tr, { q: esc(R.q) }) : ""} · ${fmt(tx.res, { n: all.length })}</div>`;
     if (!done) h += `<div class="muted">${fmt(tx.loading, { d: R.done, a: R.all })}</div>`;
     if (top.length) h += `<h3 class="sec">${tx.top}</h3><div class="grid">${top.map((o, i) => card(o, i)).join("")}</div>`;
     else if (done) h += `<div class="empty">${ic("search")}<br>${tx.none}</div>`;
     if (all.length) {
-      h += `<h3 class="sec">${fmt(tx.all, { n: all.length })}</h3><div class="chips" id="fil">${[["all", tx.f_all], ["ship", tx.f_ship], ["near", tx.f_near], ["vb", tx.f_vb], ["free", tx.f_free]]
+      h += `<h3 class="sec">${fmt(tx.all, { n: all.length })}</h3><div class="chips" id="fil">${[["all", tx.f_all], ["drop", "📉 " + tx.f_drop], ["ship", tx.f_ship], ["near", tx.f_near], ["vb", tx.f_vb], ["free", tx.f_free]]
         .map(([k, l]) => `<button type="button" class="${F === k ? "on" : ""}" data-f="${k}">${l}</button>`).join("")}</div><div class="grid">${list.slice(0, 160).map((o) => card(o)).join("")}</div>`;
     }
     h += `<h3 class="sec">${tx.more}</h3><div class="links">${links(R.q).map(([n, u]) => `<a href="${esc(u)}">${ic("external-link")}${n}</a>`).join("")}</div>`;
     if (done) h += `<div class="muted" style="margin-top:14px">💡 ${tx.tip}</div><div class="muted srcs">${Object.entries(R.src).map(([k, v]) => `${k}: ${v}`).join(" · ")}</div>`;
     $("#out").innerHTML = h;
   }
+
+  // ================= 🔥 deals tab: 📉 Kleinanzeigen price drops + 🔥 mydealz top deals =================
+  let DM = "drops", DQ = null, DD = null, DBusy = false, dMin = +pref("dropMin", "20"), dSort = "hot", dMerch = "", dFeed = "hot";
+  const DROP_CATS = ["Handy", "iPhone", "Laptop", "Fernseher", "PS5", "Kinderwagen", "Sofa", "Fahrrad", "Waschmaschine", "Kühlschrank", "Kamera", "Smartwatch"];
+  const dropKeys = () => { try { const k = JSON.parse(pref("dropKeys", "null")); if (Array.isArray(k) && k.length) return k; } catch (_) {} return ["iPhone", "Laptop", "Fernseher", "PS5", "Kinderwagen", "Sofa"]; };
+  async function pool(tasks, n) { const out = []; let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < tasks.length) { const k = i++; try { out[k] = await tasks[k](); } catch (_) { out[k] = []; } } })); return out; }
+  async function loadDrops(force) {
+    const keys = [...new Set(dropKeys().concat(recents().filter((q) => !/[\u0600-\u06FF]/.test(q)).slice(0, 3)))].slice(0, 9);
+    const ck = keys.join("|") + pref("plz") + pref("km", "0");
+    if (!force && DQ && DQ.ck === ck && Date.now() - DQ.at < 60 * 60000) return renderDeals();
+    DBusy = true; DQ = { ck, at: Date.now(), list: [], done: 0, all: keys.length * 2 }; renderDeals();
+    const tasks = []; keys.forEach((q) => [1, 2].forEach((pg) => tasks.push(() => kaUrl(q, pg).then((u) => fetcher(u)).then((h) => { const l = kaParse(h).map((o) => Object.assign(o, { q })); DQ.done++; renderDeals(); return l; }).catch(() => { DQ.done++; return []; }))));
+    const res = await pool(tasks, 4), seen = new Set();
+    DQ.list = remember(res.flat().filter((o) => !seen.has(o.url) && seen.add(o.url) && !WANTED.test(o.title)));
+    DBusy = false; DQ.at = Date.now(); renderDeals();
+  }
+  // mydealz RSS: title "131° - Name ►3,99€", <pepper:merchant name price>, <media:content url>, description "… statt 19,99 €"
+  const MD = "https://www.mydealz.de/rss/";
+  const FEEDS = [["hot", "🔥 الأسخن", "🔥 Hottest"], ["new", "🆕 جديد", "🆕 New"], ["gruppe/elektronik", "إلكترونيات", "Electronics"], ["gruppe/smartphone", "موبايلات", "Phones"],
+    ["gruppe/computer", "كمبيوتر", "Computers"], ["gruppe/gaming", "ألعاب", "Gaming"], ["gruppe/haushaltsgeraete", "أجهزة البيت", "Appliances"], ["gruppe/home-living", "البيت", "Home"],
+    ["gruppe/supermarkt", "سوبرماركت", "Supermarket"], ["gruppe/drogerie", "صيدلية وتجميل", "Drugstore"], ["gruppe/fashion-accessoires", "موضة", "Fashion"], ["gruppe/kinder", "أطفال", "Kids"],
+    ["gruppe/spielzeug", "لعب أطفال", "Toys"], ["gruppe/sport", "رياضة", "Sport"], ["gruppe/garten-baumarkt", "جنينة وعدة", "DIY & garden"], ["gruppe/reisen", "سفر", "Travel"],
+    ["gruppe/telefon-internet", "خطوط ونت", "Mobile & internet"], ["gruppe/auto-motorrad", "عربيات", "Car"], ["gruppe/freebies", "ببلاش", "Freebies"]];
+  function mdParse(xml) {
+    const d = new DOMParser().parseFromString(xml, "text/xml"), out = [];
+    const ns = (el, tag) => el.getElementsByTagNameNS("*", tag)[0] || el.getElementsByTagName(tag)[0];
+    [...d.getElementsByTagName("item")].forEach((it) => {
+      const g = (tag) => ((it.getElementsByTagName(tag)[0] || {}).textContent || "").trim();
+      let title = g("title"); const tm = title.match(/^(-?\d+)°\s*-\s*/); const temp = tm ? +tm[1] : null; if (tm) title = title.slice(tm[0].length);
+      const m = ns(it, "merchant"), img = ns(it, "content") || ns(it, "thumbnail"), desc = g("description");
+      const price = m && m.getAttribute("price") ? priceDE(m.getAttribute("price")) : null;
+      const sm = desc.replace(/<[^>]+>/g, " ").match(/statt\s*(?:UVP\s*)?(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?)\s*(?:€|EUR)/i);
+      const old = sm ? priceDE(sm[1]) : null;
+      out.push({ title, url: g("link"), temp, merchant: m ? m.getAttribute("name") || "" : "", price, old: old && price != null && old > price ? old : null,
+        drop: old && price != null && old > price ? Math.round((1 - price / old) * 100) : 0, image: img ? img.getAttribute("url") || "" : "", cat: g("category"), at: Date.parse(g("pubDate")) || 0 });
+    });
+    return out;
+  }
+  async function loadMd(force) {
+    const ck = dFeed;
+    if (!force && DD && DD.ck === ck && Date.now() - DD.at < 20 * 60000) return renderDeals();
+    DBusy = true; DD = { ck, at: Date.now(), list: [] }; renderDeals();
+    try { DD.list = mdParse(await fetcher(MD + dFeed)); DD.err = ""; } catch (e) { DD.err = String(e.message || e); }
+    if (dFeed === "new" || dFeed.startsWith("gruppe")) dSort = dSort === "hot" ? "new" : dSort;
+    DBusy = false; DD.at = Date.now(); renderDeals();
+  }
+  const tAgo = (ms) => { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 60 ? fmt(t().minAgo, { m }) : fmt(t().hAgo, { h: Math.round(m / 60) }); };
+  function mdCard(o) {
+    return `<a class="c" href="${esc(o.url)}">${o.image ? `<img loading="lazy" src="${esc(o.image)}" alt="" style="object-fit:contain;background:#fff">` : `<div class="noimg"></div>`}
+      ${o.merchant ? `<span class="src md">${esc(o.merchant)}</span>` : ""}
+      <div class="ttl">${esc(o.title)}</div><div class="p${o.price === 0 ? " free" : ""}">${o.price != null ? `<span dir="ltr">${eur(o.price)}</span>` : ""}${o.old ? ` <s class="old" dir="ltr">${eur(o.old)}</s>` : ""}</div>
+      ${o.drop >= 5 ? `<span class="drop" dir="ltr">-${o.drop}%</span>` : ""}<div class="meta">${o.temp != null ? `<span class="temp${o.temp >= 500 ? " t3" : o.temp >= 200 ? " t2" : ""}" dir="ltr">🔥 ${o.temp}°</span>` : ""}${o.cat ? `<span>${esc(o.cat)}</span>` : ""}${o.at ? `<span>🕒 ${tAgo(o.at)}</span>` : ""}</div></a>`;
+  }
+  function renderDeals() {
+    const tx = t(), el = $("#dealOut"); if (!el) return;
+    $("#dealT").textContent = tx.dealsT;
+    let h = `<div class="seg2"><button type="button" data-dm="drops" class="${DM === "drops" ? "on" : ""}">📉 ${tx.dDrops}</button><button type="button" data-dm="md" class="${DM === "md" ? "on" : ""}">🔥 ${tx.dTop}</button>
+      <button type="button" class="rf" id="dRefresh" aria-label="refresh">${ic("refresh-cw")}</button></div>`;
+    if (DBusy) h += `<div class="bar"><i></i></div>`;
+    if (DM === "drops") {
+      h += `<div class="muted">${tx.dDropsSub}</div><div class="chips" id="dMin">${[10, 20, 30, 50].map((v) => `<button type="button" data-min="${v}" class="${dMin === v ? "on" : ""}">-${v}%+</button>`).join("")}</div>
+        <div class="chips" id="dKeys">${DROP_CATS.concat(dropKeys().filter((k) => !DROP_CATS.includes(k))).map((k) => `<button type="button" data-dk="${esc(k)}" class="${dropKeys().includes(k) ? "on" : ""}">${esc(k)}</button>`).join("")}</div>`;
+      if (!DQ) h += "";
+      else if (DBusy) h += `<div class="muted">${fmt(tx.loading, { d: DQ.done, a: DQ.all })}</div>`;
+      const L2 = DQ ? DQ.list.filter((o) => o.drop >= dMin).sort((a, b) => b.drop - a.drop || (b.old - b.price) - (a.old - a.price)) : [];
+      if (DQ && !DBusy) h += `<div class="muted">${fmt(tx.dFound, { n: L2.length, t: tAgo(DQ.at) })}</div>`;
+      h += L2.length ? `<div class="grid">${L2.slice(0, 150).map((o) => card(o)).join("")}</div>` : DQ && !DBusy ? `<div class="empty">📉<br>${tx.dNone}</div>` : "";
+    } else {
+      h += `<div class="chips" id="dFeeds">${FEEDS.map(([k, ar, en]) => `<button type="button" data-feed="${k}" class="${dFeed === k ? "on" : ""}">${L === "ar" ? ar : en}</button>`).join("")}</div>`;
+      const list0 = DD ? DD.list : [];
+      const merch = Object.entries(list0.reduce((m, o) => { if (o.merchant) m[o.merchant] = (m[o.merchant] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 12).map((x) => x[0]);
+      h += `<div class="chips" id="dSort">${[["hot", "🔥 " + tx.sHot], ["off", "📉 " + tx.sOff], ["cheap", "💶 " + tx.sCheap], ["new", "🕒 " + tx.sNew]].map(([k, l]) => `<button type="button" data-ds="${k}" class="${dSort === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+      if (merch.length) h += `<div class="chips" id="dMerch"><button type="button" data-mc="" class="${!dMerch ? "on" : ""}">${tx.allShops}</button>${merch.map((m) => `<button type="button" data-mc="${esc(m)}" class="${dMerch === m ? "on" : ""}">${esc(m)}</button>`).join("")}</div>`;
+      let L2 = list0.filter((o) => !dMerch || o.merchant === dMerch);
+      const key = { hot: (o) => -(o.temp ?? -1e4), off: (o) => -o.drop, cheap: (o) => o.price ?? 1e9, new: (o) => -o.at }[dSort];
+      L2 = L2.slice().sort((a, b) => key(a) - key(b));
+      if (DD && DD.err && !L2.length) h += `<div class="empty">⚠️ ${esc(DD.err)}</div>`;
+      h += L2.length ? `<div class="grid">${L2.map(mdCard).join("")}</div><div class="muted srcs">${tx.mdSrc}</div>` : "";
+    }
+    el.innerHTML = h;
+  }
+  function openDeals() { show("deals"); DM === "drops" ? loadDrops(false) : loadMd(false); }
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest || !e.target.closest("#dealOut")) return;
+    const b = (s) => e.target.closest(s);
+    if (b("[data-dm]")) { DM = b("[data-dm]").dataset.dm; renderDeals(); return DM === "drops" ? loadDrops(false) : loadMd(false); }
+    if (b("#dRefresh")) return DM === "drops" ? loadDrops(true) : loadMd(true);
+    if (b("[data-min]")) { dMin = +b("[data-min]").dataset.min; setPref("dropMin", dMin); return renderDeals(); }
+    if (b("[data-dk]")) { const k = b("[data-dk]").dataset.dk, ks = dropKeys(), i = ks.indexOf(k); if (i >= 0) { if (ks.length > 1) ks.splice(i, 1); } else ks.push(k); setPref("dropKeys", JSON.stringify(ks)); return loadDrops(false); }
+    if (b("[data-feed]")) { dFeed = b("[data-feed]").dataset.feed; dMerch = ""; dSort = dFeed === "hot" ? "hot" : "new"; return loadMd(false); }
+    if (b("[data-ds]")) { dSort = b("[data-ds]").dataset.ds; return renderDeals(); }
+    if (b("[data-mc]")) { dMerch = b("[data-mc]").dataset.mc; return renderDeals(); }
+  });
 
   // ---------- saved listings ----------
   let FAVS = null;
@@ -197,7 +315,7 @@
   function toggleFav(u) {
     const i = favs().findIndex((f) => f.url === u);
     if (i >= 0) { favs().splice(i, 1); toast(t().removed); }
-    else { const o = (R && R.raw.find((x) => x.url === u)); if (!o) return; favs().unshift(Object.assign({ at: Date.now() }, o)); toast(t().saved); }
+    else { const o = (R && R.raw.find((x) => x.url === u)) || (DQ && DQ.list.find((x) => x.url === u)); if (!o) return; favs().unshift(Object.assign({ at: Date.now() }, o)); toast(t().saved); }
     setPref("favs", JSON.stringify(favs())); syncFav();
     document.querySelectorAll(`[data-fav="${CSS.escape(u)}"]`).forEach((b) => b.classList.toggle("on", isFav(u)));
     if (!$("#vFav").hidden) renderFavs();
@@ -264,15 +382,15 @@
 
   // ---------- views + events ----------
   function show(v) {
-    $("#vSearch").hidden = v !== "search"; $("#vFav").hidden = v !== "fav";
-    $("#nSearch").classList.toggle("on", v === "search"); $("#nFav").classList.toggle("on", v === "fav");
+    $("#vSearch").hidden = v !== "search"; $("#vFav").hidden = v !== "fav"; $("#vDeals").hidden = v !== "deals";
+    $("#nSearch").classList.toggle("on", v === "search"); $("#nFav").classList.toggle("on", v === "fav"); $("#nDeals").classList.toggle("on", v === "deals");
     if (v === "fav") renderFavs(); window.scrollTo(0, 0);
   }
   function applyLang() {
     const tx = t(); document.documentElement.lang = L; document.documentElement.dir = L === "ar" ? "rtl" : "ltr";
     $("#tag").textContent = tx.tag; $("#q").placeholder = tx.ph; $("#go").textContent = tx.go;
-    [["#nSearch", "search", tx.nSearch], ["#nFav", "heart", tx.nFav], ["#nSet", "settings", tx.nSet]].forEach(([s, i, l]) => { const b = $(s); b.querySelector("span").textContent = l; const bb = b.querySelector("b"); bb.querySelectorAll("svg").forEach((x) => x.remove()); bb.insertAdjacentHTML("afterbegin", ic(i)); });
-    whereLbl(); if (R) render(!busy); else home(); if (!$("#vFav").hidden) renderFavs();
+    [["#nSearch", "search", tx.nSearch], ["#nDeals", "flame", tx.nDeals], ["#nFav", "heart", tx.nFav], ["#nSet", "settings", tx.nSet]].forEach(([s, i, l]) => { const b = $(s); b.querySelector("span").textContent = l; const bb = b.querySelector("b"); bb.querySelectorAll("svg").forEach((x) => x.remove()); bb.insertAdjacentHTML("afterbegin", ic(i)); });
+    whereLbl(); if (R) render(!busy); else home(); if (!$("#vFav").hidden) renderFavs(); if (!$("#vDeals").hidden) renderDeals();
   }
   $("#f").onsubmit = (e) => { e.preventDefault(); run($("#q").value); };
   $("#q").addEventListener("input", () => { if (!$("#q").value && !busy) { $("#out").innerHTML = ""; R = null; home(); } });
@@ -283,11 +401,11 @@
     if (e.target.closest("#hClear")) { setPref("recent", "[]"); return home(); }
   }, true);
   $("#where").onclick = whereSheet;
-  $("#nSearch").onclick = () => show("search"); $("#nFav").onclick = () => show("fav"); $("#nSet").onclick = settings;
+  $("#nSearch").onclick = () => show("search"); $("#nDeals").onclick = openDeals; $("#nFav").onclick = () => show("fav"); $("#nSet").onclick = settings;
 
   window.App = {
-    onUpdate, onProgress() {}, onInstallMsg: (m) => toast(m), run, priceDE, kaParse, ebParse, rank,
-    back() { if ($("#sheet").classList.contains("on")) { unsheet(); return true; } if (!$("#vFav").hidden) { show("search"); return true; } if (R) { R = null; $("#out").innerHTML = ""; $("#q").value = ""; home(); return true; } return false; },
+    onUpdate, onProgress() {}, onInstallMsg: (m) => toast(m), run, priceDE, kaParse, ebParse, rank, mdParse, remember, deals: openDeals,
+    back() { if ($("#sheet").classList.contains("on")) { unsheet(); return true; } if (!$("#vFav").hidden || !$("#vDeals").hidden) { show("search"); return true; } if (R) { R = null; $("#out").innerHTML = ""; $("#q").value = ""; home(); return true; } return false; },
   };
   applyLang(); syncFav();
   setTimeout(() => { try { N && N.checkUpdate(); } catch (_) {} }, 2000);
