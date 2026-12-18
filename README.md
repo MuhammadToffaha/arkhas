@@ -52,6 +52,10 @@ If `web/index.html` ever needs new native features, bump `arkhas-bridge` in it; 
 
 German **A2 in 30 days**, Busuu-style: 30 lessons (360 words with German voice, grammar in English, exercises, 🎤 speaking score), ✍️ **Mein Leben** diary about your own life with instant mistake hints, spaced repetition + mistakes notebook + Diktat, and a full **Goethe A2 mock exam** (Lesen, Hören, Schreiben, Sprechen). Releases `machich-vN`, installed and updated by JAMA. Details: [machich/README.md](machich/README.md).
 
+## 💶 Billiger (`billiger/`)
+
+Cheapest **used** items in Germany: Kleinanzeigen + eBay.de (used), top 3, postcode radius, links to Vinted / Facebook Marketplace / Shpock / rebuy / Back Market / momox. Releases `billiger-vN`, installed and updated by JAMA. Details: [billiger/README.md](billiger/README.md).
+
 ## 📘 Why Facebook is a link, not scraped
 
 Marketplace requires login and Meta forbids automated collection (account bans). The app opens Marketplace / posts search with your query, sorted by price.

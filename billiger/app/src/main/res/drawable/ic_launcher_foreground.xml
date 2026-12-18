@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 🏷️ price tag in German colours: "billiger" -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFC400" android:pathData="M30,34h28l20,20 -24,24 -24,-24z" />
+    <path android:fillColor="#000000" android:pathData="M36,48h14v4h-14z" />
+    <path android:fillColor="#DD0000" android:pathData="M36,52h14v4h-14z" />
+    <path android:fillColor="#FFCE00" android:pathData="M36,56h14v4h-14z" />
+    <path android:fillColor="#16181D" android:pathData="M40,40m-3.5,0a3.5,3.5 0,1 1,7 0a3.5,3.5 0,1 1,-7 0" />
+    <path android:fillColor="#16181D" android:pathData="M58,62h10v3h-10zM61,58h3v10h-3z" />
+</vector>
