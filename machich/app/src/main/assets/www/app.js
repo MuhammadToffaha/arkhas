@@ -1997,6 +1997,10 @@ var App = (function () {
         var n = f[0] === "all" ? S.notes.length : S.notes.filter(function (x) { return f[0] === "pin" ? x.pin : x.t === f[0]; }).length;
         return '<button class="nchip' + (NF === f[0] ? " on" : "") + '" onclick="App.noteFilter(\'' + f[0] + '\')">' + f[1] + " · " + n + "</button>"; }).join("") + "</div>" +
       '<div id="nlist">' + noteList() + "</div>";
+    if (S.notes.some(function (x) { return !enOf(x) && x.enTry !== T; }) && !NFILL) setTimeout(function () {
+      noteFillEn().then(function (n) { var e = document.getElementById("nlist"); if (n && tab === "notizen" && e) e.innerHTML = noteList(); });
+      var e = document.getElementById("nlist"); if (e) e.innerHTML = noteList();
+    }, 0);
     if (S.notes.length) h += '<div class="row nfoot"><button class="btn alt" onclick="App.noteExport()">' + gl("copy") + 'Alles kopieren</button><button class="btn alt" onclick="App.noteQuiz()">' + gl("zap") + "Quiz</button></div>";
     set(h);
   }
@@ -2009,7 +2013,7 @@ var App = (function () {
     return L2.map(function (x) {
       var ty = NTYPES[x.t] || NTYPES.notiz;
       return '<div class="ncard' + (x.pin ? " npin" : "") + '"><div class="ntop"><span class="ntype">' + gl(ty[1]) + ty[0] + "</span>" + (x.tag ? '<span class="ntag">#' + esc(x.tag) + "</span>" : "") + '<span class="mut sm" style="margin-left:auto">' + esc(String(x.d).split("-").reverse().join(".")) + "</span></div>" +
-        '<div class="nde">' + esc(x.de).replace(/\n/g, "<br>") + "</div>" + (x.en ? '<div class="nen">' + esc(x.en).replace(/\n/g, "<br>") + "</div>" : "") + (!isEn(x.en) && enOf(x) ? '<div class="nen">EN: ' + esc(enOf(x)) + "</div>" : "") +
+        '<div class="nde">' + esc(x.de).replace(/\n/g, "<br>") + "</div>" + (x.en ? '<div class="nen">' + esc(x.en).replace(/\n/g, "<br>") + "</div>" : "") + (!isEn(x.en) ? (enOf(x) ? '<div class="nen nenen">🇬🇧 ' + esc(enOf(x)) + "</div>" : NFILL && x.enTry !== T ? '<div class="nen nenen mut">🇬🇧 Übersetze …</div>' : "") : "") +
         '<div class="nact"><button onclick="App.say(' + q(x.de) + ')" aria-label="Vorlesen">' + gl("volume-2") + '</button><button onclick="App.notePin(' + x.id + ')" aria-label="Wichtig" class="' + (x.pin ? "on" : "") + '">' + gl("star") + '</button>' +
         (x.t !== "notiz" ? '<button onclick="App.noteCheck(' + x.id + ')" aria-label="Prüfen">' + gl("spell-check") + "</button>" : "") +
         '<button onclick="App.noteEdit(' + x.id + ')" aria-label="Bearbeiten">' + gl("pencil") + '</button><button onclick="App.noteDel(' + x.id + ')" aria-label="Löschen">' + gl("trash-2") + "</button></div></div>";
@@ -2040,7 +2044,7 @@ var App = (function () {
     else { S.notes.push({ id: Date.now(), t: NT, de: de, en: en, tag: tag, d: T, pin: false }); xp(2); }
     var it = x || S.notes[S.notes.length - 1]; delete it.enAuto; delete it.enTry;
     save(); closeModal(); toast(x ? "Gespeichert ✓" : "Notiz gespeichert ✓ +2 XP");
-    if (it.t !== "notiz" && !enOf(it)) trEn(it.de).then(function (t) { if (t) { it.enAuto = t; save(); if (tab === "notizen") notes(); } });
+    if (!enOf(it)) trEn(it.de).then(function (t) { if (t) { it.enAuto = t; save(); if (tab === "notizen") notes(); } });
     if (tab === "notizen") notes();
   }
   function notePin(id) { var x = noteById(id); if (!x) return; x.pin = !x.pin; save(); notes(); }
@@ -2060,7 +2064,7 @@ var App = (function () {
   }
   function noteFix(id, t) { var x = noteById(id); if (!x) return; x.de = t; save(); closeModal(); notes(); toast("Korrigiert ✓"); }
   function noteExport() {
-    var t = S.notes.map(function (x) { return "• " + x.de + (x.en ? "\n  → " + x.en : "") + (x.tag ? "  #" + x.tag : ""); }).join("\n\n");
+    var t = S.notes.map(function (x) { return "• " + x.de + (x.en ? "\n  → " + x.en : "") + (!isEn(x.en) && enOf(x) ? "\n  🇬🇧 " + enOf(x) : "") + (x.tag ? "  #" + x.tag : ""); }).join("\n\n");
     var done = function () { toast("Alle Notizen kopiert ✓"); };
     if (M && M.copy) { M.copy(t); done(); return; }
     var show = function () { openModal('<div class="shead"><h3>Alle Notizen</h3></div><textarea class="nta" style="min-height:300px !important">' + esc(t) + '</textarea><button class="btn gray" onclick="App.closeModal()">Schließen</button>'); };
@@ -2080,9 +2084,13 @@ var App = (function () {
       try { var t = JSON.parse(b).responseData.translatedText; return isEn(t) && t.toLowerCase() !== String(de).toLowerCase() ? t.replace(/&#39;/g, "'").replace(/&quot;/g, '"') : null; } catch (e) { return null; }
     }, function () { return null; });
   }
+  var NFILL = false;
   function noteFillEn() {
-    var miss = (S.notes || []).filter(function (x) { return x.t !== "notiz" && !enOf(x) && !x.enTry; }).slice(0, 25);
-    return Promise.all(miss.map(function (x) { return trEn(x.de).then(function (t) { if (t) x.enAuto = t; else x.enTry = T; }); })).then(function () { if (miss.length) save(); });
+    // every word, sentence and note gets an English meaning; failed ones (offline) are retried the next day
+    var miss = (S.notes || []).filter(function (x) { return !enOf(x) && x.enTry !== T && String(x.de || "").trim(); }).slice(0, 25);
+    NFILL = miss.length > 0;
+    return Promise.all(miss.map(function (x) { return trEn(x.de).then(function (t) { if (t) { x.enAuto = t; delete x.enTry; } else x.enTry = T; }); }))
+      .then(function () { NFILL = false; if (miss.length) save(); return miss.length; });
   }
   function noteQuiz() {
     var all = (S.notes || []).filter(function (x) { return x.t !== "notiz"; });

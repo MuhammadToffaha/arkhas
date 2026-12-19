@@ -296,6 +296,11 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   ok(!/[\u0600-\u06FF]/.test(pr.join("")) && /hungry|appointment/.test(pr.join("")), "quick quiz uses English only");
   ok((await p.textContent("#mbox")).includes("Ergebnis"), "quick quiz result");
   await p.evaluate(() => { App.closeModal(); const S = App._state(); S.notes = S.notes.filter(x => x.id !== 2); App.notes(); }); await p.unroute(/mymemory/);
+  await p.route(/mymemory/, (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ responseData: { translatedText: "Do not forget the umbrella!" } }) }));
+  await p.evaluate(() => { App._state().notes.push({ id: 9, t: "notiz", de: "Regenschirm nicht vergessen!", en: "لا تنسى المظلة", d: "2026-12-19" }); App.notes(); });
+  await p.waitForFunction(() => /Do not forget the umbrella/.test(document.getElementById("nlist").textContent));
+  ok((await p.textContent("#nlist")).includes("🇬🇧 Do not forget the umbrella!"), "every note gets an English line automatically");
+  await p.evaluate(() => { const S = App._state(); S.notes = S.notes.filter((x) => x.id !== 9); App.notes(); }); await p.unroute(/mymemory/);
   await p.evaluate(() => App.onPhotoText(JSON.stringify({ ok: true, text: "", lines: ["ich möchte gern einen Termin verein-", "baren. Haben Sie am Montag Zeit?"] })));
   ok((await p.$$eval(".phtx", (e) => e.map((x) => x.value))).join("|") === "ich möchte gern einen Termin vereinbaren.|Haben Sie am Montag Zeit?", "photo: sentences read");
   await p.click(".phrow >> nth=1 >> .phck"); await p.click('#mbox .nchip:has-text("Wörter ·")'); await p.click('.phwords .nchip:has-text("der Termin")');
