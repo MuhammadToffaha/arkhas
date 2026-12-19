@@ -1934,6 +1934,59 @@ var App = (function () {
     }
     return ARTX[w.toLowerCase()] || "";
   }
+  // ---- 📖 word check for photo text: known German words + OCR-error fixes ----
+  var LEX = null;
+  function lex() {
+    if (LEX) return LEX;
+    var map = {}, byLen = {};
+    var add = function (w, n) {
+      if (!w || w.length < 2 || /\d/.test(w)) return; var k = w.toLowerCase(), e = map[k];
+      if (!e) { e = map[k] = { w: w, c: 0 }; (byLen[k.length] = byLen[k.length] || []).push(k); }
+      e.c += n || 1; if (/^[A-ZÄÖÜ]/.test(w) && !/^[A-ZÄÖÜ]/.test(e.w) && e.c < 3) e.w = w;   // nouns keep their capital
+    };
+    var feed = function (txt, n) { String(txt).replace(/[A-Za-zÄÖÜäöüß]+/g, function (w) { add(w, n); return w; }); };
+    try { feed(JSON.stringify(DAYS), 3); } catch (e) { }
+    try { feed(JSON.stringify(MOCK_LIST)); } catch (e) { }
+    try { TOP1000.forEach(function (t) { feed(t[0], 5); }); } catch (e) { }
+    try { feed(JSON.stringify(PODCAST)); feed(JSON.stringify(REDEMITTEL)); feed(JSON.stringify(GUIDE)); } catch (e) { }
+    try { feed(VERBS_DE.replace(/[:,;]/g, " ")); feed(VERBS_PP.replace(/[:,;]/g, " ")); } catch (e) { }
+    try { Object.keys(ALLW).forEach(function (k) { feed(ALLW[k].w[0], 3); feed(ALLW[k].w[2]); }); } catch (e) { }
+    return (LEX = { map: map, byLen: byLen });
+  }
+  function known(w) { return !!lex().map[String(w).toLowerCase()]; }
+  function dist(a, b, max) {            // Damerau-Levenshtein, OCR look-alikes cost less
+    var la = a.length, lb = b.length; if (Math.abs(la - lb) > max) return 99;
+    var cheap = { "ä": "a", "ö": "o", "ü": "u", "a": "ä", "o": "ö", "u": "ü", "l": "i", "i": "l", "c": "e", "e": "c", "ß": "b", "b": "ß", "n": "m", "m": "n" };
+    var d = []; for (var i = 0; i <= la; i++) { d[i] = [i]; } for (var j = 0; j <= lb; j++) d[0][j] = j;
+    for (i = 1; i <= la; i++) { var rowMin = 99; for (j = 1; j <= lb; j++) {
+      var ca = a[i - 1], cb = b[j - 1], sub = ca === cb ? 0 : cheap[ca] === cb ? 0.5 : 1;
+      var v = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + sub);
+      if (i > 1 && j > 1 && ca === b[j - 2] && a[i - 2] === cb) v = Math.min(v, d[i - 2][j - 2] + 1);
+      d[i][j] = v; if (v < rowMin) rowMin = v; } if (rowMin > max) return 99; }
+    return d[la][lb];
+  }
+  /** Known spelling for a misread word ("Terrnin" → "Termin"), or null */
+  function suggestWord(w) {
+    var k = String(w).toLowerCase(); if (k.length < 4 || known(k)) return null;
+    var L0 = lex(), tries = [k.replace(/rn/g, "m"), k.replace(/ii/g, "ü"), k.replace(/0/g, "o"), k.replace(/1/g, "l"), k.replace(/cl/g, "d"), k.replace(/vv/g, "w")];
+    for (var t = 0; t < tries.length; t++) if (tries[t] !== k && L0.map[tries[t]]) return keepCase(w, L0.map[tries[t]].w);
+    var max = k.length <= 5 ? 1 : 2, best = null, bd = 99, bc = 0;
+    for (var len = k.length - max; len <= k.length + max; len++) (L0.byLen[len] || []).forEach(function (c) {
+      if (c[0] !== k[0] && c[1] !== k[1]) return;
+      var dd = dist(k, c, max); if (dd > max) return;
+      var cc = L0.map[c].c; if (dd < bd || (dd === bd && cc > bc)) { bd = dd; best = c; bc = cc; }
+    });
+    return best ? keepCase(w, L0.map[best].w) : null;
+  }
+  function keepCase(orig, fix) { return fix; }   // dictionary casing: nouns capital, others small
+  /** Sentence with misread words replaced (only words with a confident fix) */
+  function fixSentence(s) {
+    return String(s).replace(/[A-Za-zÄÖÜäöüß]{4,}/g, function (w, at, all) {
+      var f = suggestWord(w); if (!f) return w;
+      var start = !all.slice(0, at).trim() || /[.!?…]\s*$/.test(all.slice(0, at));
+      return start ? f[0].toUpperCase() + f.slice(1) : f;
+    });
+  }
   function phSplit(o) {
     var lines = (o.lines && o.lines.length ? o.lines : String(o.text || "").split(/\n/)).map(function (l) { return l.replace(/\s+/g, " ").trim(); }).filter(function (l) { return l.length > 1; });
     // join hyphenated breaks, then split into sentences
@@ -1942,9 +1995,10 @@ var App = (function () {
     var seen = {}, words = [];
     flat.split(/[^A-Za-zÄÖÜäöüß-]+/).forEach(function (w) {
       w = w.replace(/^-+|-+$/g, ""); var k = w.toLowerCase();
-      if (w.length < 3 || seen[k] || STOPW[k]) return; seen[k] = 1;
-      var a = /^[A-ZÄÖÜ]/.test(w) ? artOf(w) : "";
-      words.push(a ? a + " " + w : w);
+      if (w.length < 3 || seen[k] || STOPW[k]) return;
+      var fx = suggestWord(w), base = fx || w; if (fx && seen[fx.toLowerCase()]) return; seen[k] = 1; if (fx) seen[fx.toLowerCase()] = 1;
+      var a = /^[A-ZÄÖÜ]/.test(base) ? artOf(base) : "";
+      words.push({ read: w, t: a ? a + " " + base : base, fix: !!fx, unk: !fx && !known(w) && w.length > 3 });
     });
     return { sents: sents.length ? sents : lines, words: words.slice(0, 80) };
   }
@@ -1954,18 +2008,23 @@ var App = (function () {
     if (!o.ok) { if (o.cancel) closeModal(); else openModal('<div class="shead"><h3>📸</h3></div><p>Text konnte nicht gelesen werden. Näher, scharf und hell fotografieren.</p><button class="btn gray" onclick="App.closeModal()">Schließen</button>'); return; }
     var sp = phSplit(o);
     if (!sp.sents.length && !sp.words.length) { openModal('<div class="shead"><h3>📸</h3></div><p>Kein Text gefunden.</p><button class="btn gray" onclick="App.closeModal()">Schließen</button>'); return; }
-    PH = { mode: "satz", sents: sp.sents.map(function (s) { return { t: s, on: false }; }), words: sp.words.map(function (w) { return { t: w, on: false }; }) };
-    phRender();
+    PH = { mode: "satz", sents: sp.sents.map(function (s) { var f = fixSentence(s); return { t: s, on: false, sug: f !== s ? f : "" }; }),
+      words: sp.words.map(function (w) { return { t: w.t, read: w.read, fix: w.fix, unk: w.unk, on: false }; }) };
+    phRender(); phOnline();
   };
   function phRender() {
     var list = PH.mode === "satz" ? PH.sents : PH.words, n = PH.sents.filter(function (x) { return x.on; }).length + PH.words.filter(function (x) { return x.on; }).length;
     var h = '<div class="shead"><h3>' + gl("camera") + 'Aus dem Foto</h3><button class="ib2" onclick="App.closeModal()">' + gl("x") + "</button></div>" +
       '<div class="nchips" style="margin-bottom:10px"><button class="nchip' + (PH.mode === "satz" ? " on" : "") + '" onclick="App.phMode(\'satz\')">Sätze · ' + PH.sents.length + '</button><button class="nchip' + (PH.mode === "wort" ? " on" : "") + '" onclick="App.phMode(\'wort\')">Wörter · ' + PH.words.length + "</button></div>" +
-      '<p class="mut sm">Antippen zum Auswählen · Text kannst du vorher bearbeiten.</p>';
+      '<p class="mut sm">Antippen zum Auswählen · Text bearbeiten · ✨ = Korrektur-Vorschlag für falsch gelesene Wörter.</p>';
     if (PH.mode === "satz") h += list.map(function (x, i) {
-      return '<div class="phrow' + (x.on ? " on" : "") + '"><button class="phck" onclick="App.phToggle(' + i + ')">' + (x.on ? gl("check") : "") + '</button><textarea class="phtx" rows="2" oninput="App.phEdit(' + i + ',this.value)">' + esc(x.t) + "</textarea></div>";
+      return '<div class="phrow' + (x.on ? " on" : "") + '"><button class="phck" onclick="App.phToggle(' + i + ')">' + (x.on ? gl("check") : "") + '</button><div class="phbody"><textarea class="phtx" rows="2" oninput="App.phEdit(' + i + ',this.value)">' + esc(x.t) + "</textarea>" +
+        (x.sug && x.sug !== x.t ? '<div class="phsug">✨ <span>' + esc(x.sug) + '</span><button onclick="App.phUse(' + i + ')">Übernehmen</button></div>' : "") + "</div></div>";
     }).join("");
-    else h += '<div class="phwords">' + list.map(function (x, i) { return '<button class="nchip' + (x.on ? " on" : "") + '" onclick="App.phToggle(' + i + ')">' + esc(x.t) + "</button>"; }).join("") + "</div>";
+    else h += list.map(function (x, i) {
+      return '<div class="phrow phw' + (x.on ? " on" : "") + '"><button class="phck" onclick="App.phToggle(' + i + ')">' + (x.on ? gl("check") : "") + '</button><div class="phbody"><input class="phtx phin" value="' + esc(x.t) + '" oninput="App.phEditW(' + i + ',this.value)">' +
+        (x.fix ? '<div class="phsug ok">✨ korrigiert · gelesen: <s>' + esc(x.read) + '</s><button onclick="App.phOrig(' + i + ')">Original</button></div>' : x.unk ? '<div class="phsug warn">❓ unbekanntes Wort — bitte prüfen</div>' : "") + "</div></div>";
+    }).join("");
     h += '<label class="nlab">Thema</label><input class="t" id="phtag" value="' + esc(PH.tag || "Foto") + '" oninput="App.phTag(this.value)">' +
       '<button class="btn" ' + (n ? "" : "disabled") + ' onclick="App.phSave()">' + gl("save") + (n ? n + " in Notizen speichern" : "Auswählen …") + "</button>";
     openModal(h);
@@ -1973,6 +2032,19 @@ var App = (function () {
   function phMode(m) { PH.mode = m; phRender(); }
   function phToggle(i) { var x = (PH.mode === "satz" ? PH.sents : PH.words)[i]; x.on = !x.on; phRender(); }
   function phEdit(i, v) { PH.sents[i].t = v; }
+  function phEditW(i, v) { var x = PH.words[i]; x.t = v; x.fix = false; x.unk = false; }
+  function phUse(i) { var x = PH.sents[i]; x.t = x.sug; x.sug = ""; x.on = true; phRender(); }
+  function phOrig(i) { var x = PH.words[i]; var a = /^[A-ZÄÖÜ]/.test(x.read) ? artOf(x.read) : ""; x.t = a ? a + " " + x.read : x.read; x.fix = false; x.unk = !known(x.read); phRender(); }
+  /** online grammar + spelling check (LanguageTool) for the sentences, in the background */
+  function phOnline() {
+    var P = PH; P.sents.slice(0, 12).forEach(function (x) {
+      if (x.t.split(" ").length < 3) return;
+      smartCheck(x.sug || x.t).then(function (r) {
+        if (PH !== P || !r || !r.online || !r.fixed) return;
+        if (r.fixed.trim() !== x.t.trim() && r.fixed.trim() !== (x.sug || "").trim()) { x.sug = r.fixed.trim(); if (PH.mode === "satz") phRender(); }
+      });
+    });
+  }
   function phTag(v) { PH.tag = v; }
   function phSave() {
     S.notes = S.notes || []; var tag = (PH.tag || "Foto").replace(/^#/, "").trim(), id = Date.now(), n = 0, have = {};
@@ -2223,7 +2295,7 @@ var App = (function () {
     gTopic: gTopicOpen, gTopicDone: gTopicDone,
     guide: guide, gStart: gStart, gWeekToggle: gWeekToggle, gDaily: gDaily,
     top: top, tpFind: tpFind, tpBlock: tpBlock, tpFilter: tpFilter, tpToggle: tpToggle, tpOpen: tpOpen, tpCards: tpCards, tpFlip: tpFlip, tpGrade: tpGrade, tpQuiz: tpQuiz, tpPick: tpPick, tpNext: tpNext,
-    notePhoto: notePhoto, phGo: phGo, phMode: phMode, phToggle: phToggle, phEdit: phEdit, phTag: phTag, phSave: phSave, onPhotoText: function (j) { window.__onPhotoText(j); },
+    notePhoto: notePhoto, phGo: phGo, phMode: phMode, phToggle: phToggle, phEdit: phEdit, phEditW: phEditW, phUse: phUse, phOrig: phOrig, _fixWord: function (w) { return suggestWord(w); }, phTag: phTag, phSave: phSave, onPhotoText: function (j) { window.__onPhotoText(j); },
     notes: notes, noteEdit: noteEdit, noteType: noteType, noteSave: noteSave, notePin: notePin, noteDel: noteDel, noteDelOk: noteDelOk, noteCheck: noteCheck, noteFix: noteFix, noteFind: noteFind, noteFilter: noteFilter, noteExport: noteExport, noteQuiz: noteQuiz, nqPick: nqPick, noteNext: noteNext, noteAutoEn: noteAutoEn, noteFromWord: noteFromWord,
     setLvl: setLvl, setOrg: setOrg, wordDetail: wordDetail, _verbInfo: verbInfo, analysis: analysis, games: games, artRound: artRound, verbRound: verbRound, sentRound: sentRound, srTake: srTake, srBack: srBack, srCheck: srCheck, srNext: srNext, mqPick: mqPick, mqNext: mqNext, mqExit: mqExit, qdPick: qdPick, qdCheck: qdCheck, qSheet: qSheet, trForm: trForm, exForm: exForm, simStart: simStart, simAnswer: simAnswer, simSkip: simSkip, _smart: smartCheck, trCard: trCard, trCardsDone: trCardsDone, lvPick: lvPick, pickLv: pickLv, stageGo: stageGo, swFlip: swFlip, swMove: swMove, swDetail: swDetail, swTest: swTest, help: help, helpLook: helpLook, podcast: podcast, episode: episode, epCheck: epCheck, trainMenu: trainMenu, tapWord: tapWord, lernen: lernen, vocab: vocab, vcGrade: vcGrade, grammar: grammar, gram: gram, gramCheck: gramCheck, profil: profil,
     qotd: qotd, wquiz: wquiz, wqPick: wqPick, wqNext: wqNext, wordle: wordle, wKey: wKey, train: train, trPick: trPick, trHint: trHint, trPlay: trPlay, trCheck: trCheck, trIns: trIns, trWrite: trWrite, trSpeak: trSpeak, redemittel: redemittel, _autoFix: autoFix, _chance: chance, _wAns: wAns,

@@ -303,7 +303,8 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   await p.evaluate(() => { const S = App._state(); S.notes = S.notes.filter((x) => x.id !== 9); App.notes(); }); await p.unroute(/mymemory/);
   await p.evaluate(() => App.onPhotoText(JSON.stringify({ ok: true, text: "", lines: ["ich möchte gern einen Termin verein-", "baren. Haben Sie am Montag Zeit?"] })));
   ok((await p.$$eval(".phtx", (e) => e.map((x) => x.value))).join("|") === "ich möchte gern einen Termin vereinbaren.|Haben Sie am Montag Zeit?", "photo: sentences read");
-  await p.click(".phrow >> nth=1 >> .phck"); await p.click('#mbox .nchip:has-text("Wörter ·")'); await p.click('.phwords .nchip:has-text("der Termin")');
+  ok(await p.evaluate(() => ["Terrnin", "Montaq", "rnöchte", "Kiihlschrank", "Bahnhof"].map((w) => App._fixWord(w)).join()) === "Termin,Montag,möchte,Kühlschrank,", "photo: misread words get fixes");
+  await p.click(".phrow >> nth=1 >> .phck"); await p.click('#mbox .nchip:has-text("Wörter ·")'); await p.click('.phw:has(.phin[value="der Termin"]) .phck');
   await p.click('#mbox .btn:has-text("speichern")'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => { const n = App._state().notes; return n.some((x) => x.de === "Haben Sie am Montag Zeit?" && x.t === "satz" && x.tag === "Foto") && n.some((x) => x.de === "der Termin" && x.t === "wort"); }), "photo: picked sentence + word saved to Notizen");
   await p.evaluate(() => { const S = App._state(); S.notes = S.notes.filter((x) => x.tag !== "Foto"); App.notes(); });
