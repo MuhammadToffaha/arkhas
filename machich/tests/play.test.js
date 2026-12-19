@@ -285,7 +285,7 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   await p.evaluate(() => App.closeModal()); await p.click('button:has-text("Quiz")'); await p.click("#tqo0"); ok(await p.$("#mbox .mqo.ok"), "top: quiz");
   await p.evaluate(() => App.closeModal());
   await p.evaluate(() => App.go("notizen")); ok((await txt()).includes("Meine Notizen"), "notes tab");
-  await p.click(".nadd"); await p.fill("#nde", "Ich würde gern einen Termin vereinbaren."); await p.fill("#nen", "make an appointment"); await p.fill("#ntag", "Arzt"); await p.click('#mbox button:has-text("Speichern")');
+  await p.click(".nadd:has-text(\"Neu\")"); await p.fill("#nde", "Ich würde gern einen Termin vereinbaren."); await p.fill("#nen", "make an appointment"); await p.fill("#ntag", "Arzt"); await p.click('#mbox button:has-text("Speichern")');
   ok((await p.$$(".ncard")).length === 1 && (await txt()).includes("#Arzt"), "note saved");
   await p.click('.ncard [aria-label="Wichtig"]'); ok(await p.$(".ncard.npin"), "note pinned");
   ok(await p.evaluate(() => App._state().notes.length === 1), "note persisted in state");
@@ -296,6 +296,12 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   ok(!/[\u0600-\u06FF]/.test(pr.join("")) && /hungry|appointment/.test(pr.join("")), "quick quiz uses English only");
   ok((await p.textContent("#mbox")).includes("Ergebnis"), "quick quiz result");
   await p.evaluate(() => { App.closeModal(); const S = App._state(); S.notes = S.notes.filter(x => x.id !== 2); App.notes(); }); await p.unroute(/mymemory/);
+  await p.evaluate(() => App.onPhotoText(JSON.stringify({ ok: true, text: "", lines: ["ich möchte gern einen Termin verein-", "baren. Haben Sie am Montag Zeit?"] })));
+  ok((await p.$$eval(".phtx", (e) => e.map((x) => x.value))).join("|") === "ich möchte gern einen Termin vereinbaren.|Haben Sie am Montag Zeit?", "photo: sentences read");
+  await p.click(".phrow >> nth=1 >> .phck"); await p.click('#mbox .nchip:has-text("Wörter ·")'); await p.click('.phwords .nchip:has-text("der Termin")');
+  await p.click('#mbox .btn:has-text("speichern")'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => { const n = App._state().notes; return n.some((x) => x.de === "Haben Sie am Montag Zeit?" && x.t === "satz" && x.tag === "Foto") && n.some((x) => x.de === "der Termin" && x.t === "wort"); }), "photo: picked sentence + word saved to Notizen");
+  await p.evaluate(() => { const S = App._state(); S.notes = S.notes.filter((x) => x.tag !== "Foto"); App.notes(); });
   await p.click('.ncard [aria-label="Löschen"]'); await p.click('#mbox button:has-text("Löschen")'); ok((await p.$$(".ncard")).length === 0, "note deleted");
   await p.evaluate(() => App.setLvl("A2")); await p.unroute(/languagetool/);
   ok(errors.length === 0, "no JS errors: " + errors.join(" | "));

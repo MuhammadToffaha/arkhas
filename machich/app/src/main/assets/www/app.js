@@ -1914,12 +1914,84 @@ var App = (function () {
   }
   function tpNext() { TQ.i++; tpQ(); }
 
+  // ---------- 📸 words & sentences from a photo → Meine Notizen ----------
+  var PH = null, ARTX = null;
+  function notePhoto() {
+    openModal('<div class="shead"><h3>' + gl("camera") + 'Wörter aus Foto</h3><button class="ib2" onclick="App.closeModal()">' + gl("x") + '</button></div>' +
+      '<p class="mut">Fotografiere einen Text (Buch, Schild, Brief …). Die App liest ihn, du wählst Sätze oder Wörter, sie kommen in deine Notizen.</p>' +
+      '<button class="btn" onclick="App.phGo(\'camera\')">' + gl("camera") + 'Foto aufnehmen</button><button class="btn alt" onclick="App.phGo(\'gallery\')">' + gl("image") + "Aus Galerie</button>");
+  }
+  function phGo(src) {
+    if (!(M && M.photoText)) { toast("📸 Nur in der App verfügbar"); return; }
+    openModal('<div class="shead"><h3>' + gl("camera") + 'Wörter aus Foto</h3></div><p class="mut" style="text-align:center;padding:20px">Lese den Text …</p>');
+    M.photoText(src);
+  }
+  function artOf(w) {
+    if (!ARTX) {
+      ARTX = {};
+      TOP1000.forEach(function (t) { var m = t[0].match(/^(der|die|das) (.+)$/); if (m) ARTX[m[2].toLowerCase()] = m[1]; });
+      Object.keys(ALLW).forEach(function (k) { var m = String(ALLW[k].w[0]).match(/^(der|die|das) (\S+)$/); if (m && !ARTX[m[2].toLowerCase()]) ARTX[m[2].toLowerCase()] = m[1]; });
+    }
+    return ARTX[w.toLowerCase()] || "";
+  }
+  function phSplit(o) {
+    var lines = (o.lines && o.lines.length ? o.lines : String(o.text || "").split(/\n/)).map(function (l) { return l.replace(/\s+/g, " ").trim(); }).filter(function (l) { return l.length > 1; });
+    // join hyphenated breaks, then split into sentences
+    var flat = lines.join("\n").replace(/-\n(?=[a-zäöüß])/g, "").replace(/\n/g, " ");
+    var sents = flat.split(/(?<=[.!?…])\s+(?=[A-ZÄÖÜ„"])/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 2; });
+    var seen = {}, words = [];
+    flat.split(/[^A-Za-zÄÖÜäöüß-]+/).forEach(function (w) {
+      w = w.replace(/^-+|-+$/g, ""); var k = w.toLowerCase();
+      if (w.length < 3 || seen[k] || STOPW[k]) return; seen[k] = 1;
+      var a = /^[A-ZÄÖÜ]/.test(w) ? artOf(w) : "";
+      words.push(a ? a + " " + w : w);
+    });
+    return { sents: sents.length ? sents : lines, words: words.slice(0, 80) };
+  }
+  var STOPW = {}; "und oder aber der die das den dem des ein eine einen einem einer eines ist sind war mit von zu zum zur auf für bei aus nach vor über unter sich nicht auch noch nur wie was wer wir ihr sie ich du er es man dass wenn als bis ins im am an in so da hat haben wird werden kann sehr mehr dann denn doch schon hier dort".split(" ").forEach(function (w) { STOPW[w] = 1; });
+  window.__onPhotoText = function (json) {
+    var o = {}; try { o = JSON.parse(json); } catch (e) { }
+    if (!o.ok) { if (o.cancel) closeModal(); else openModal('<div class="shead"><h3>📸</h3></div><p>Text konnte nicht gelesen werden. Näher, scharf und hell fotografieren.</p><button class="btn gray" onclick="App.closeModal()">Schließen</button>'); return; }
+    var sp = phSplit(o);
+    if (!sp.sents.length && !sp.words.length) { openModal('<div class="shead"><h3>📸</h3></div><p>Kein Text gefunden.</p><button class="btn gray" onclick="App.closeModal()">Schließen</button>'); return; }
+    PH = { mode: "satz", sents: sp.sents.map(function (s) { return { t: s, on: false }; }), words: sp.words.map(function (w) { return { t: w, on: false }; }) };
+    phRender();
+  };
+  function phRender() {
+    var list = PH.mode === "satz" ? PH.sents : PH.words, n = PH.sents.filter(function (x) { return x.on; }).length + PH.words.filter(function (x) { return x.on; }).length;
+    var h = '<div class="shead"><h3>' + gl("camera") + 'Aus dem Foto</h3><button class="ib2" onclick="App.closeModal()">' + gl("x") + "</button></div>" +
+      '<div class="nchips" style="margin-bottom:10px"><button class="nchip' + (PH.mode === "satz" ? " on" : "") + '" onclick="App.phMode(\'satz\')">Sätze · ' + PH.sents.length + '</button><button class="nchip' + (PH.mode === "wort" ? " on" : "") + '" onclick="App.phMode(\'wort\')">Wörter · ' + PH.words.length + "</button></div>" +
+      '<p class="mut sm">Antippen zum Auswählen · Text kannst du vorher bearbeiten.</p>';
+    if (PH.mode === "satz") h += list.map(function (x, i) {
+      return '<div class="phrow' + (x.on ? " on" : "") + '"><button class="phck" onclick="App.phToggle(' + i + ')">' + (x.on ? gl("check") : "") + '</button><textarea class="phtx" rows="2" oninput="App.phEdit(' + i + ',this.value)">' + esc(x.t) + "</textarea></div>";
+    }).join("");
+    else h += '<div class="phwords">' + list.map(function (x, i) { return '<button class="nchip' + (x.on ? " on" : "") + '" onclick="App.phToggle(' + i + ')">' + esc(x.t) + "</button>"; }).join("") + "</div>";
+    h += '<label class="nlab">Thema</label><input class="t" id="phtag" value="' + esc(PH.tag || "Foto") + '" oninput="App.phTag(this.value)">' +
+      '<button class="btn" ' + (n ? "" : "disabled") + ' onclick="App.phSave()">' + gl("save") + (n ? n + " in Notizen speichern" : "Auswählen …") + "</button>";
+    openModal(h);
+  }
+  function phMode(m) { PH.mode = m; phRender(); }
+  function phToggle(i) { var x = (PH.mode === "satz" ? PH.sents : PH.words)[i]; x.on = !x.on; phRender(); }
+  function phEdit(i, v) { PH.sents[i].t = v; }
+  function phTag(v) { PH.tag = v; }
+  function phSave() {
+    S.notes = S.notes || []; var tag = (PH.tag || "Foto").replace(/^#/, "").trim(), id = Date.now(), n = 0, have = {};
+    S.notes.forEach(function (x) { have[x.de.toLowerCase()] = 1; });
+    PH.sents.concat(PH.words).forEach(function (x) {
+      var de = String(x.t).trim(); if (!x.on || !de || have[de.toLowerCase()]) return; have[de.toLowerCase()] = 1;
+      S.notes.push({ id: id + n++, t: /\s\S+\s/.test(de) || /[.!?]$/.test(de) ? "satz" : "wort", de: de, en: "", tag: tag, d: T, pin: false });
+    });
+    xp(Math.min(20, n * 2)); save(); closeModal(); PH = null;
+    toast(n ? "📸 " + n + " gespeichert ✓ Übersetzung kommt gleich" : "Schon in deinen Notizen");
+    NF = "all"; go("notizen");
+    noteFillEn().then(function () { if (tab === "notizen") notes(); });
+  }
   // ---------- Notizen (own notes & sentences) ----------
   var NF = "all", NQ = "";
   var NTYPES = { satz: ["Satz", "message-square-quote"], wort: ["Wort", "book-a"], notiz: ["Notiz", "sticky-note"] };
   function notes() {
     sub = null; tab = "notizen"; tabs(); S.notes = S.notes || [];
-    var h = '<div class="nhead"><h2>' + gl("notebook-pen") + 'Meine Notizen</h2><button class="btn nadd" onclick="App.noteEdit()">' + gl("plus") + "Neu</button></div>" +
+    var h = '<div class="nhead"><h2>' + gl("notebook-pen") + 'Meine Notizen</h2><span class="nbtns"><button class="btn alt nadd" onclick="App.notePhoto()" aria-label="Foto">' + gl("camera") + 'Foto</button><button class="btn nadd" onclick="App.noteEdit()">' + gl("plus") + "Neu</button></span></div>" +
        (S.notes.some(function (x) { return x.t !== "notiz"; }) ? '<button class="btn nqbtn" onclick="App.noteQuiz()">' + gl("zap") + "Schnell-Quiz mit meinen Wörtern</button>" : "") + '<input class="t nsearch" id="nq" placeholder="Suchen …" value="' + esc(NQ) + '" oninput="App.noteFind(this.value)">' +
       '<div class="nchips nfil">' + [["all", "Alle"], ["satz", "Sätze"], ["wort", "Wörter"], ["notiz", "Notizen"], ["pin", "★ Wichtig"]].map(function (f) {
         var n = f[0] === "all" ? S.notes.length : S.notes.filter(function (x) { return f[0] === "pin" ? x.pin : x.t === f[0]; }).length;
@@ -1932,7 +2004,7 @@ var App = (function () {
     var qq = NQ.toLowerCase(), L2 = S.notes.filter(function (x) {
       return (NF === "all" || (NF === "pin" ? x.pin : x.t === NF)) && (!qq || (x.de + " " + x.en + " " + (x.tag || "")).toLowerCase().indexOf(qq) >= 0);
     }).sort(function (a, b) { return (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.id - a.id; });
-    if (!S.notes.length) return '<div class="nempty">' + gl("notebook-pen") + "<h3>Noch keine Notizen</h3><p class=\"mut\">Speichere hier eigene Sätze, neue Wörter und Notizen aus dem Kurs.</p><button class=\"btn\" onclick=\"App.noteEdit()\">Erste Notiz schreiben</button></div>";
+    if (!S.notes.length) return '<div class="nempty">' + gl("notebook-pen") + "<h3>Noch keine Notizen</h3><p class=\"mut\">Speichere hier eigene Sätze, neue Wörter und Notizen aus dem Kurs.</p><button class=\"btn\" onclick=\"App.noteEdit()\">Erste Notiz schreiben</button><button class=\"btn alt\" onclick=\"App.notePhoto()\">📸 Wörter aus Foto</button></div>";
     if (!L2.length) return '<p class="mut" style="text-align:center;padding:24px">Nichts gefunden.</p>';
     return L2.map(function (x) {
       var ty = NTYPES[x.t] || NTYPES.notiz;
@@ -2143,6 +2215,7 @@ var App = (function () {
     gTopic: gTopicOpen, gTopicDone: gTopicDone,
     guide: guide, gStart: gStart, gWeekToggle: gWeekToggle, gDaily: gDaily,
     top: top, tpFind: tpFind, tpBlock: tpBlock, tpFilter: tpFilter, tpToggle: tpToggle, tpOpen: tpOpen, tpCards: tpCards, tpFlip: tpFlip, tpGrade: tpGrade, tpQuiz: tpQuiz, tpPick: tpPick, tpNext: tpNext,
+    notePhoto: notePhoto, phGo: phGo, phMode: phMode, phToggle: phToggle, phEdit: phEdit, phTag: phTag, phSave: phSave, onPhotoText: function (j) { window.__onPhotoText(j); },
     notes: notes, noteEdit: noteEdit, noteType: noteType, noteSave: noteSave, notePin: notePin, noteDel: noteDel, noteDelOk: noteDelOk, noteCheck: noteCheck, noteFix: noteFix, noteFind: noteFind, noteFilter: noteFilter, noteExport: noteExport, noteQuiz: noteQuiz, nqPick: nqPick, noteNext: noteNext, noteAutoEn: noteAutoEn, noteFromWord: noteFromWord,
     setLvl: setLvl, setOrg: setOrg, wordDetail: wordDetail, _verbInfo: verbInfo, analysis: analysis, games: games, artRound: artRound, verbRound: verbRound, sentRound: sentRound, srTake: srTake, srBack: srBack, srCheck: srCheck, srNext: srNext, mqPick: mqPick, mqNext: mqNext, mqExit: mqExit, qdPick: qdPick, qdCheck: qdCheck, qSheet: qSheet, trForm: trForm, exForm: exForm, simStart: simStart, simAnswer: simAnswer, simSkip: simSkip, _smart: smartCheck, trCard: trCard, trCardsDone: trCardsDone, lvPick: lvPick, pickLv: pickLv, stageGo: stageGo, swFlip: swFlip, swMove: swMove, swDetail: swDetail, swTest: swTest, help: help, helpLook: helpLook, podcast: podcast, episode: episode, epCheck: epCheck, trainMenu: trainMenu, tapWord: tapWord, lernen: lernen, vocab: vocab, vcGrade: vcGrade, grammar: grammar, gram: gram, gramCheck: gramCheck, profil: profil,
     qotd: qotd, wquiz: wquiz, wqPick: wqPick, wqNext: wqNext, wordle: wordle, wKey: wKey, train: train, trPick: trPick, trHint: trHint, trPlay: trPlay, trCheck: trCheck, trIns: trIns, trWrite: trWrite, trSpeak: trSpeak, redemittel: redemittel, _autoFix: autoFix, _chance: chance, _wAns: wAns,

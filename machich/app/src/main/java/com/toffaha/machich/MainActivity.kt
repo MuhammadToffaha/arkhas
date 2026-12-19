@@ -43,6 +43,31 @@ class MainActivity : AppCompatActivity() {
         js("App.onHeard(${JSONObject.quote(JSONArray(heard).toString())})")
     }
 
+    /** 📸 photo → text (ML Kit, offline) → App.onPhotoText({ok, text, lines}) */
+    private var photoUri: Uri? = null
+    private val takePhoto = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val u = photoUri
+        if (ok && u != null) readPhoto(u) else js("App.onPhotoText(${JSONObject.quote(JSONObject().put("ok", false).put("cancel", true).toString())})")
+    }
+    private val pickPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { u ->
+        if (u != null) readPhoto(u) else js("App.onPhotoText(${JSONObject.quote(JSONObject().put("ok", false).put("cancel", true).toString())})")
+    }
+    private fun readPhoto(u: Uri) {
+        val reply = { o: JSONObject -> js("App.onPhotoText(${JSONObject.quote(o.toString())})") }
+        try {
+            val img = com.google.mlkit.vision.common.InputImage.fromFilePath(this, u)
+            val rec = com.google.mlkit.vision.text.TextRecognition.getClient(com.google.mlkit.vision.text.latin.TextRecognizerOptions.DEFAULT_OPTIONS)
+            rec.process(img)
+                .addOnSuccessListener { t ->
+                    val lines = JSONArray()
+                    t.textBlocks.forEach { b -> b.lines.forEach { l -> lines.put(l.text) } }
+                    reply(JSONObject().put("ok", true).put("text", t.text).put("lines", lines))
+                }
+                .addOnFailureListener { e -> reply(JSONObject().put("ok", false).put("err", e.message ?: "OCR")) }
+                .addOnCompleteListener { rec.close() }
+        } catch (e: Exception) { reply(JSONObject().put("ok", false).put("err", e.message ?: e.javaClass.simpleName)) }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -258,6 +283,19 @@ class MainActivity : AppCompatActivity() {
                 js("App.onHttp(${JSONObject.quote(id)}, ${if (res == null) "null" else JSONObject.quote(res)})")
             }
         }
+        /** 📸 src = "camera" | "gallery" — text comes back to App.onPhotoText */
+        @JavascriptInterface fun photoText(src: String) = runOnUiThread {
+            val gallery = { pickPhoto.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+            if (src == "gallery") { gallery(); return@runOnUiThread }
+            try {
+                val dir = File(cacheDir, "photos").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
+                val f = File(dir, "words-${System.currentTimeMillis()}.jpg")
+                val u = androidx.core.content.FileProvider.getUriForFile(this@MainActivity, "$packageName.photos", f)
+                photoUri = u
+                takePhoto.launch(u)
+            } catch (e: Exception) { gallery() }
+        }
+
         @JavascriptInterface fun openUrl(url: String) = runOnUiThread {
             try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: ActivityNotFoundException) { }
         }
