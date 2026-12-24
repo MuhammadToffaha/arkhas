@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T10:24:56Z",
+ "updated": "2026-12-24T10:39:42Z",
  "country": "eg",
  "sources": [
   "yajny.com/ar-eg"
@@ -239,7 +239,7 @@
    "code": "CSAA",
    "title": "وفّر مع كوبون كارفور في مصر",
    "expires": "2027-12-31",
-   "used": 15,
+   "used": 16,
    "page": "https://yajny.com/ar-eg/store/carrefour-egypt",
    "source": "yajny"
   },
