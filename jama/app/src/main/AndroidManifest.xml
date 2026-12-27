@@ -18,6 +18,7 @@
         <package android:name="com.toffaha.zakaa" />
         <package android:name="com.toffaha.machich" />
         <package android:name="com.toffaha.billiger" />
+        <package android:name="com.toffaha.lebende" />
         <package android:name="com.toffaha.ghars" />
     </queries>
 
