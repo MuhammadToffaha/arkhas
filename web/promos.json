@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T10:17:28Z",
+ "updated": "2026-12-27T10:29:53Z",
  "country": "eg",
  "sources": [
   "yajny.com/ar-eg"
@@ -115,10 +115,10 @@
    "store": "راية شوب",
    "logo": "https://yajny.nyc3.digitaloceanspaces.com/public/store/raya-shop-492d9886-7070-4516-8c6e-c58e6c480999.png",
    "link": "https://www.rayashop.com/ar",
-   "code": "YJ1",
-   "title": "كوبون لخصم %10 على جميع الطلبات حتى 200جنية",
-   "expires": "2026-12-31",
-   "used": 3,
+   "code": "YAJ",
+   "title": "كود خصم متجر رايا في مصر: كوبون لخصم 10% على جميع الطلبات حتى 200جنية",
+   "expires": "2027-12-31",
+   "used": 1,
    "page": "https://yajny.com/ar-eg/store/rayashop",
    "source": "yajny"
   },
@@ -126,10 +126,10 @@
    "store": "راية شوب",
    "logo": "https://yajny.nyc3.digitaloceanspaces.com/public/store/raya-shop-492d9886-7070-4516-8c6e-c58e6c480999.png",
    "link": "https://www.rayashop.com/ar",
-   "code": "YAJ",
-   "title": "كود خصم متجر رايا في مصر: كوبون لخصم 10% على جميع الطلبات حتى 200جنية",
-   "expires": "2027-12-31",
-   "page": "https://yajny.com/ar-eg/store/rayashop",
+   "code": "YJ1",
+   "title": "كوبون لخصم %10 على جميع الطلبات حتى 200جنية",
+   "expires": "2026-12-31",
+   "page": "https://yajny.com/ar-eg/coupons",
    "source": "yajny"
   },
   {
@@ -386,11 +386,12 @@
   {
    "store": "وفرها",
    "logo": "https://yajny.nyc3.digitaloceanspaces.com/public/store/waffarha-0b142f6d-377d-4fd4-8ae1-091e4e39c701.png",
-   "link": "https://waffarha.com/ar",
+   "link": "https://waffarha.com/AR",
    "code": "WF23",
-   "title": "كود وفرها مصر | كاش باك 10% حتى 25 جنيه",
-   "expires": "2026-12-26",
-   "page": "https://yajny.com/ar-eg/coupons",
+   "title": "عرض وفرها للكاش باك | وفر حتى 25 جنيه",
+   "expires": "2027-12-31",
+   "used": 1,
+   "page": "https://yajny.com/ar-eg/store/waffarha",
    "source": "yajny"
   }
  ]
