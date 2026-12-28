@@ -40,6 +40,8 @@ object Store {
             "ألماني A2 في 30 يوم + امتحان جوته", "German A2 in 30 days + Goethe mock exam", tagPrefix = "machich-v"),
         ManagedApp("billiger", "com.toffaha.billiger", "arkhas", "💶", "Billiger", "Billiger",
             "أرخص مستعمل في ألمانيا — Kleinanzeigen و eBay", "Cheapest used in Germany — Kleinanzeigen & eBay", tagPrefix = "billiger-v"),
+        ManagedApp("uebersetzen", "com.toffaha.uebersetzen", "uebersetzen", "🇩🇪", "Übersetzen", "Übersetzen",
+            "شير رسالة صوتية أو سكرين شوت ألماني ← إنجليزي أو عربي", "Share a German voice message or screenshot → English / Arabic"),
         ManagedApp("lebende", "com.toffaha.lebende", "LebeninDE", "📘", "Leben in DE", "Leben in DE",
             "امتحان الجنسية الألمانية — 310 أسئلة مع NRW وصوت", "German citizenship test — 310 questions incl. NRW, with audio"),
         ManagedApp("ghars", "com.toffaha.ghars", "ghars", "🌱", "غرس", "Ghars",
