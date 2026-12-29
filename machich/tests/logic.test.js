@@ -88,5 +88,22 @@ ok(/uses sein/.test(msgs), "checker: sein-Perfekt");
 const good = L.check("Ich lerne Deutsch, weil ich hier wohne. Gestern bin ich nach Köln gefahren.", { words: 5, perfekt: true }, []);
 ok(good.notes.every(x => x.ok), "checker: clean text has no warnings → " + good.notes.filter(x => !x.ok).map(x => x.m).join(" | "));
 
+// ---- Meine Karten ----
+vm.runInContext(fs.readFileSync(path.join(www, "karten.js"), "utf8").replace(/^var KARTEN =/m, "this.KARTEN ="), ctx);
+const kIds = {}, kKeys = {};
+ctx.KARTEN.forEach(D => {
+  ok(D.id && D.g && D.ar && D.de && !kIds[D.id], "deck complete and unique: " + D.id); kIds[D.id] = 1;
+  ok(D.c.length >= 10, D.id + " has 10+ cards");
+  D.c.forEach(c => {
+    const k = D.id + ":" + c[1].replace(/[\[\]]/g, ""), len = { s: 3, v: 4, r: 4, g: 5 }[c[0]];
+    ok(len === c.length && c.every(x => x && x.trim()), "card shape: " + JSON.stringify(c));
+    ok(!kKeys[k], "card key unique: " + k); kKeys[k] = 1;
+    if (c[0] === "g") ok(/^(der|die|das)$/.test(c[2]), "article: " + c[1]);
+    if (c[0] === "s") ok(!/[\u0600-\u06ff]/.test(c[1]) && /[\u0600-\u06ff]/.test(c[2]), "German then Arabic: " + c[1]);
+    ok((c[1].match(/\[/g) || []).length === (c[1].match(/\]/g) || []).length, "brackets: " + c[1]);
+  });
+});
+ok(Object.keys(kKeys).length > 650, "650+ cards, got " + Object.keys(kKeys).length);
+
 console.log((fails ? "❌ " + fails + " failed" : "✅ all passed") + " (" + n + " checks)");
 process.exit(fails ? 1 : 0);

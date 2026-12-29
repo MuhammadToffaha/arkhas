@@ -65,6 +65,7 @@ var App = (function () {
     var d = S.cur, D = DAYS[d], today = (S.st.days || {})[T] || 0, due = L.dueKeys(S.cards, T).length;
     var exd = pref("examDate", ""), left = exd ? L.daysBetween(T, exd) : null, pd = plannedDay();
     var sk = skillPct(), nd = Object.keys(S.done).length, h = "";
+    h += '<div class="card gstart" id="khome" onclick="App.karten()"><div class="ar"><h3 style="margin:0">كروت الألماني بتاعتي</h3><div class="mut sm">' + (kDue().length ? kDue().length + " كارت مستنيك النهارده" : "كل اللي ذاكرناه، بالكروت") + "</div></div>" + E("My flashcards — tap to open") + "</div>";
     h += guideCard();
     if (typeof GUIDE_A2 !== "undefined") {
       var a = a2S(), ad = Object.keys(a.daily[T] || {}).length;
@@ -316,6 +317,83 @@ var App = (function () {
       (3 * g + 3 < N && unlocked(3 * g + 3) ? '<button class="btn gold" onclick="App.lesson(' + (3 * g + 3) + ')">' + ic("train-front") + "Weiter nach " + esc(CITY[3 * g + 3]) + "</button>" : "") +
       '<button class="btn alt" onclick="App.deck(' + g + ')">' + ic("repeat") + 'Nochmal durchgehen</button><button class="btn alt" onclick="App.go(\'plan\')">' + ic("map") + "Zur Reisekarte</button>");
     DC = null;
+  }
+
+  // ---------- Meine Karten: flashcards from Muhammad's own chats and notebook (KARTEN in karten.js) ----------
+  // progress lives in S.kk (not S.cards: those keys must be course words)
+  var KC = null, KM = { gap: "املا الفراغ", ar: "عربي ← ألماني", de: "ألماني ← عربي" };
+  function kKey(D, c) { return D.id + ":" + c[1].replace(/[\[\]]/g, ""); }
+  function kS() { return S.kk = S.kk || {}; }
+  function kDeck(id) { return KARTEN.filter(function (D) { return D.id === id; })[0]; }
+  function kAll() { var o = []; KARTEN.forEach(function (D) { D.c.forEach(function (c) { o.push({ k: kKey(D, c), c: c, D: D }); }); }); return o; }
+  function kDue() { var kk = kS(); return kAll().filter(function (x) { return kk[x.k] && kk[x.k].due <= T; }); }
+  function kKnown(D) { var kk = kS(); return D.c.filter(function (c) { var x = kk[kKey(D, c)]; return x && x.b >= 2; }).length; }
+  function kAr(t) { return '<span dir="rtl" class="kar">' + esc(t).replace(/-?[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß0-9.,?!'’\/+ -]*/g, function (m) { var e = m.replace(/[ ,\/+-]+$/, ""); return "<bdi dir=ltr>" + e + "</bdi>" + m.slice(e.length); }) + "</span>"; }
+  function kDe(t, gap) { return '<span dir="ltr">' + esc(t).replace(/\[([^\]]+)\]/g, function (_, w) { return gap ? '<b class="kgap">' + "_".repeat(Math.max(3, Math.min(6, w.length))) + "</b>" : '<b class="kmk">' + w + "</b>"; }) + "</span>"; }
+  function kPlain(t) { return t.replace(/[\[\]]/g, ""); }
+  function kHasGap(t) { return /\[/.test(t) && !/[A-Za-zÄÖÜäöüß]\[|\][A-Za-zÄÖÜäöüß]/.test(t); }
+  function kMode(m) { S.kmode = m; save(); var y = V().scrollTop; karten(); V().scrollTop = y; }
+  function karten() {
+    sub = "karten"; tab = "lernen"; tabs(); stopTimer(); KC = null;
+    var due = kDue().length, all = 0, kn = 0, last = "", m = S.kmode || "gap";
+    KARTEN.forEach(function (D) { all += D.c.length; kn += kKnown(D); });
+    var h = '<h1 class="ptitle">Meine Karten</h1><div class="psub">' + all + " Karten aus deinen eigenen Notizen</div>" +
+      '<div class="card"><div class="ar"><b>' + kn + " من " + all + ' كارت ثابت معاك</b><div class="mut sm">كل جولة 20 كارت. اللي تغلط فيه يرجعلك النهارده، واللي تعرفه يرجع بعد يوم، يومين، 4...</div></div>' + bar(kn * 100 / all) +
+      '<button class="btn' + (due ? " gold" : "") + '" ' + (due ? "" : "disabled") + ' onclick="App.kStart(\'due\')">' + ic("repeat") + "Wiederholen · " + due + ' fällig</button><button class="btn alt" onclick="App.kStart(\'mix\')">' + ic("layers") + "Gemischt · 20 Karten</button></div>" +
+      '<div class="gm" dir="rtl">' + Object.keys(KM).map(function (k) { return '<button class="' + (k === m ? "on" : "") + '" onclick="App.kMode(\'' + k + '\')">' + KM[k] + "</button>"; }).join("") + "</div>";
+    KARTEN.forEach(function (D) {
+      if (D.g !== last) { h += (last ? "</div>" : "") + '<div class="ar kgrp">' + kAr(D.g) + '</div><div class="lrows">'; last = D.g; }
+      var k = kKnown(D);
+      h += '<button class="lrow kdeck" onclick="App.kStart(\'' + D.id + '\')"><span class="ar"><b>' + kAr(D.ar) + '</b><span class="sm mut" dir="ltr">' + esc(D.de) + '</span></span><span class="kn">' + (k === D.c.length ? gl("check") : k + "/" + D.c.length) + "</span></button>";
+    });
+    set(h + "</div>");
+  }
+  function kStart(id) {
+    var kk = kS(), pool = id === "due" ? kDue() : id === "mix" ? kAll() : kDeck(id).c.map(function (c) { var D = kDeck(id); return { k: kKey(D, c), c: c, D: D }; });
+    var due = shuffle(pool.filter(function (x) { return kk[x.k] && kk[x.k].due <= T; })), neu = pool.filter(function (x) { return !kk[x.k]; }), rest = shuffle(pool.filter(function (x) { return kk[x.k] && kk[x.k].due > T; }));
+    if (id === "mix") neu = shuffle(neu);
+    var list = due.concat(neu).concat(rest).slice(0, 20);
+    if (!list.length) { toast("Nichts fällig ✓"); return karten(); }
+    sub = "kcard"; KC = { id: id, list: shuffle(list), n: list.length, i: 0, ok: 0, again: 0 };
+    kCard();
+  }
+  function kFaces(x) {   // → { q: small label, f: front html, b: back html, say: German to read, first: read it before flipping }
+    var c = x.c, m = S.kmode || "gap";
+    if (c[0] === "g") return { q: "der, die oder das?", f: esc(c[1]) + '<div class="kx">' + kAr(c[3]) + "</div>", b: '<span class="k-' + c[2] + '">' + c[2] + " " + esc(c[1]) + '</span><div class="kx">' + kAr(c[3]) + '</div><div class="kx mut">' + kAr(c[4]) + "</div>", say: c[2] + " " + c[1] };
+    if (c[0] === "r") { var de = !/[\u0600-\u06ff]/.test(c[2]); return { q: esc(x.D.de), f: kAr(c[1]), b: (de ? '<span dir="ltr">' + esc(c[2]) + "</span>" : kAr(c[2])) + '<div class="kx">' + (/[\u0600-\u06ff]/.test(c[3]) ? kAr(c[3]) : '<span dir="ltr">' + esc(c[3]) + "</span>") + "</div>", say: !/[\u0600-\u06ff]/.test(c[3]) && /[.!?]$/.test(c[3]) ? c[3] : de ? c[2].replace(/[·%0-9]/g, "") : "" }; }
+    var full = kDe(c[1]) + '<div class="kx">' + kAr(c[2]) + "</div>" + (c[3] ? '<div class="kx">' + kDe(c[3]) + "</div>" : "");
+    if (c[0] === "s" && m === "gap" && kHasGap(c[1])) return { q: "Was fehlt?", f: kDe(c[1], 1) + '<div class="kx">' + kAr(c[2]) + "</div>", b: full, say: kPlain(c[1]) };
+    if (m === "de") return { q: "Was bedeutet das?", f: '<span dir="ltr">' + esc(kPlain(c[1])) + "</span>", b: full, say: kPlain(c[3] || c[1]), first: kPlain(c[1]) };
+    return { q: "Sag es auf Deutsch!", f: kAr(c[2]), b: full, say: c[3] ? kPlain(c[1]) + ". " + kPlain(c[3]) : kPlain(c[1]) };
+  }
+  function kCard() {
+    if (KC.i >= KC.list.length) return kEnd();
+    var x = KC.list[KC.i], F = KC.F = kFaces(x), art = x.c[0] === "g";
+    set('<div class="steps"><i class="on" style="flex:' + KC.ok + '"></i><i style="flex:' + Math.max(1, KC.n - KC.ok) + '"></i></div><div class="mut sm">' + esc(x.D.de) + " · " + KC.ok + " / " + KC.n + " gewusst</div>" +
+      '<div class="fc kfc"' + (art ? "" : ' onclick="App.kFlip()"') + '><div class="fc-in" id="fcin"><div class="fc-f"><div class="mut sm">' + F.q + '</div><div class="fc-w sm2">' + F.f + "</div>" + (art ? "" : '<div class="mut sm">' + ic("pointer") + "Antippen zum Umdrehen</div>") + '</div><div class="fc-b"><div class="fc-w sm2">' + F.b + "</div></div></div></div>" +
+      '<div id="fcbtn">' + (art ? '<div class="row">' + ["der", "die", "das"].map(function (a) { return '<button class="btn kart-' + a + '" onclick="App.kArt(\'' + a + '\')">' + a + "</button>"; }).join("") + "</div>" : "") + "</div>");
+    if (F.first) speak(F.first);
+  }
+  function kFlip() {
+    var el = document.getElementById("fcin"); if (!el || el.classList.contains("on")) return;
+    el.classList.add("on"); if (KC.F.say) speak(KC.F.say);
+    document.getElementById("fcbtn").innerHTML = '<div class="row"><button class="btn" style="background:var(--bad)" onclick="App.kGrade(0)">' + ic("repeat") + 'Nochmal</button><button class="btn ok" onclick="App.kGrade(1)">' + ic("circle-check") + "Gewusst</button></div>" + (KC.F.say ? '<button class="btn alt" onclick="App.kSay()">' + ic("volume-2") + "Anhören</button>" : "");
+  }
+  function kArt(a) {
+    var el = document.getElementById("fcin"), c = KC.list[KC.i].c, right = a === c[2]; if (el.classList.contains("on")) return;
+    el.classList.add("on"); speak(KC.F.say);
+    document.getElementById("fcbtn").innerHTML = '<div class="fb ' + (right ? "ok" : "bad") + '">' + (right ? "Richtig!" : esc(a) + " ist falsch → " + c[2] + " " + esc(c[1])) + '</div><button class="btn" onclick="App.kGrade(' + (right ? 1 : 0) + ')">Weiter</button>';
+  }
+  function kGrade(r) {
+    var x = KC.list[KC.i], kk = kS();
+    if (!x.re || !r) kk[x.k] = L.review(kk[x.k] || L.newCard(T), !!r, T);   // a repeat in the same round does not climb a box
+    if (r) KC.ok++; else { KC.again++; KC.list.push({ k: x.k, c: x.c, D: x.D, re: 1 }); }
+    KC.i++; xp(r ? 2 : 1); kCard();
+  }
+  function kEnd() {
+    var id = KC.id, n = KC.n, ag = KC.again; sub = "karten"; KC = null;
+    set('<div class="card flash">' + mascot("hop") + '<div class="big">' + n + ' Karten</div><div class="mut">' + (ag ? ag + "× nochmal gebraucht" : "alles beim ersten Mal gewusst!") + "</div></div>" +
+      '<button class="btn gold" onclick="App.kStart(\'' + id + '\')">' + ic("layers") + 'Nächste Runde</button><button class="btn alt" onclick="App.karten()">Alle Karten</button>');
   }
 
   // ---------- Beispiele: any word or verb → 5 example sentences with pronouns + English (Tatoeba) ----------
@@ -1349,7 +1427,7 @@ var App = (function () {
       '<button class="scard k-v" onclick="App.vocab()"><span class="shd">' + tile("v") + ring(words ? 100 * kn / words : 0, "c-v") + '</span><b class="c-v">Wortschatz</b><span class="sd">Wortlisten und Wiederholung</span><span class="sn2">' + kn + " / " + words + " gelernt</span></button></div>" +
       '<div class="pcard"><div class="prow">' + tile("p") + '<span class="pt"><b class="c-p">Hörcast</b><span class="sn2">' + heard + " / " + eps.length + ' gehört</span></span><button class="pill2" onclick="App.podcast()">Start</button></div>' +
       (nx != null ? '<button class="pnext" onclick="App.episode(' + nx + ')"><span class="pimg">' + mascotMini() + '</span><span class="pt"><span class="c-p sm" style="font-weight:600">Als Nächstes</span><b>' + esc(PODCAST[nx].t.replace(/^Folge \d+ · /, "")) + '</b><span class="sm mut">' + PODCAST[nx].lv + " · " + PODCAST[nx].lines.length + ' Sätze</span></span><span class="pplay">' + gl("play") + "</span></button>" : "") + "</div>" +
-      '<div class="lrows">' + [["r", "Wiederholen", due ? due + " Karten fällig" : "nichts fällig", "App.go('review')"], ["m", "Redemittel", "Sätze für Schreiben & Sprechen", "App.redemittel()"], ["e", "Beispiele", "5 Sätze zu jedem Wort", "App.go('beispiele')"], ["w", "Mein Leben", S.my.length + " Texte geschrieben", "App.go('leben')"], ["map", "Lernpläne & Reise", "A2 in 3 Monaten · Sprechplan · Reisekarte", "App.go('plan')"]].map(function (x) {
+      '<div class="lrows">' + [["v", "Meine Karten", KARTEN.reduce(function (n, D) { return n + D.c.length; }, 0) + " Karteikarten · " + kDue().length + " fällig", "App.karten()"], ["r", "Wiederholen", due ? due + " Karten fällig" : "nichts fällig", "App.go('review')"], ["m", "Redemittel", "Sätze für Schreiben & Sprechen", "App.redemittel()"], ["e", "Beispiele", "5 Sätze zu jedem Wort", "App.go('beispiele')"], ["w", "Mein Leben", S.my.length + " Texte geschrieben", "App.go('leben')"], ["map", "Lernpläne & Reise", "A2 in 3 Monaten · Sprechplan · Reisekarte", "App.go('plan')"]].map(function (x) {
         return '<button class="lrow" onclick="' + x[3] + '">' + tile(x[0], "sm") + "<span><b>" + x[1] + '</b><span class="sm mut">' + esc(x[2]) + "</span></span>" + gl("chevron-right") + "</button>";
       }).join("") + "</div>";
     set(h);
@@ -2273,6 +2351,7 @@ var App = (function () {
     if (document.getElementById("modal").classList.contains("on")) { closeModal(); return true; }
     if (sub === "lesson" && LS && LS.step > 0) { LS.step--; runStep(); return true; }
     if (sub === "deck") { DC = null; go("plan"); return true; }
+    if (sub === "kcard") { karten(); return true; }
     if (sub) { var t = tab || "home"; if (sub === "exam" && !confirm("Prüfung abbrechen?")) return true; go(t); return true; }
     if (tab !== "home") { go("home"); return true; }
     return false;
@@ -2289,6 +2368,7 @@ var App = (function () {
   return {
     exGo: function (w) { exGo(w); }, onHttp: onHttp, _conj: conj,
     deck: deck, deckFlip: deckFlip, deckGrade: deckGrade,
+    karten: karten, kStart: kStart, kMode: kMode, kFlip: kFlip, kArt: kArt, kGrade: kGrade, kSay: function () { speak(KC.F.say); }, _kc: function () { return KC; },
     test: test, stop: stop,
     gPlan: function (p) { gPlan = p; guide(); }, a2Month: function (i) { a2Month = i; a2Redraw(); }, a2Tick: a2Tick, a2Daily: a2Daily, a2Weekly: a2Weekly,
     a2Start: a2Start, a2Reset: a2Reset, a2Open: a2Open,

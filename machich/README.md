@@ -12,6 +12,11 @@ Busuu-style study app for the **Goethe-Zertifikat A2**. Offline, no ads, no acco
 - 👀 model answer · 🔊 hear your own text · 🎤 read it aloud and get a score
 - 📖 **Mein Buch** — every text saved: your own German book. Plus 💭 free topic any time.
 
+## 🃏 Meine Karten — your own flashcards
+- **25 decks, 681 cards** from Muhammad's own German notes: der/die/das, cases, separable verbs, imperative, prepositions, clock, daily life, work German (`karten.js`)
+- 3 directions: fill the gap · Arabic → German · German → Arabic. Article cards use der / die / das buttons
+- German voice on every card, rounds of 20, own spaced repetition (`S.kk`), XP
+
 ## 🔁 Remember it (like Busuu)
 - **Spaced repetition** (1 → 2 → 4 → 8 → 16 → 35 days), word strength bars
 - ❌ **Mistakes notebook** — every wrong answer comes back until you get it right

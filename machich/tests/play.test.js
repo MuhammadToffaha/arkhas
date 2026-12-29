@@ -108,6 +108,29 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   await p.evaluate(() => App.go("plan"));
   ok((await p.$$(".stop.fcs.done")).length === 1, "map shows the finished deck");
 
+  // Meine Karten: every deck in every mode, right and wrong answers, spaced repetition, back button
+  await p.evaluate(() => App.go("lernen")); await p.click("text=Meine Karten");
+  const kDecks = await p.evaluate(() => KARTEN.map(D => [D.id, D.c.length]));
+  ok((await p.$$(".kdeck")).length === kDecks.length, "all decks listed");
+  for (const m of ["gap", "ar", "de"]) for (const [id] of kDecks) {
+    await p.evaluate(([m, id]) => { App.kMode(m); App.kStart(id); }, [m, id]);
+    ok(await p.$(".kfc") && !/undefined|\[|\]/.test(await txt()), `deck ${id} opens in mode ${m}`);
+  }
+  await p.evaluate(() => { App.kMode("gap"); App.kStart("genus"); });
+  const right = await p.evaluate(() => App._kc().list[0].c[2]);
+  await p.click(`.kart-${right === "der" ? "die" : "der"}`); ok(await p.$("#fcbtn .fb.bad"), "wrong article is marked"); await p.click("text=Weiter");
+  let kn = 0;
+  for (; kn < 60; kn++) { const a = await p.evaluate(() => App._kc() && App._kc().list[App._kc().i].c[2]); if (!a) break; await p.click(`.kart-${a}`); await p.click("#fcbtn >> text=Weiter"); }
+  ok(kn === 20 && (await txt()).includes("20 Karten"), "article round: 19 + 1 repeated, got " + kn);
+  const kk = await p.evaluate(() => { const v = Object.values(App._state().kk); return [v.length, v.filter(x => x.b === 1).length, v.filter(x => x.wrong).length]; });
+  ok(kk[0] === 20 && kk[2] === 1, "20 cards scheduled, 1 wrong: " + kk);
+  await p.evaluate(() => App.kStart("mit"));
+  await p.click(".kfc"); ok(await p.$(".fc-in.on"), "sentence card turns over"); await p.click("#fcbtn >> text=Gewusst");
+  ok(await p.evaluate(() => App.back()) && (await p.$$(".kdeck")).length === kDecks.length, "back goes to the deck list");
+  await p.evaluate(() => { const k = App._state().kk; Object.keys(k).forEach(x => k[x].due = "2000-01-01"); App.karten(); });
+  await p.click("text=fällig"); ok(await p.$(".kfc"), "due round starts");
+  await p.evaluate(() => App.go("home"));
+
   // flashcards (make cards due)
   await p.evaluate(() => { const S = App._state(); Object.keys(S.cards).forEach(k => S.cards[k].due = "2000-01-01"); });
   await p.evaluate(() => App.flash());
