@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T11:18:28Z",
+ "updated": "2026-12-30T10:55:59Z",
  "country": "eg",
  "sources": [
   "yajny.com/ar-eg"
@@ -74,10 +74,10 @@
    "link": "https://yajny.com/ar-eg/store/jumia-egypt",
    "code": "AYJNN6",
    "title": "استخدم كود خصم جوميا ووفّر عند التسوق أونلاين",
-   "expires": "2027-12-31",
    "used": 1,
    "page": "https://yajny.com/ar-eg/store/jumia-egypt",
-   "source": "yajny"
+   "source": "yajny",
+   "expires": "2027-12-31"
   },
   {
    "store": "ديفاكتو مصر",
@@ -239,7 +239,7 @@
    "code": "CSAA",
    "title": "وفّر مع كوبون كارفور في مصر",
    "expires": "2027-12-31",
-   "used": 18,
+   "used": 19,
    "page": "https://yajny.com/ar-eg/store/carrefour-egypt",
    "source": "yajny"
   },
@@ -250,6 +250,7 @@
    "code": "AAB100",
    "title": "استخدم كود خصم كنز ووفّر عند التسوق أونلاين",
    "expires": "2027-12-31",
+   "used": 1,
    "page": "https://yajny.com/ar-eg/store/Kenzz",
    "source": "yajny"
   },
@@ -369,7 +370,6 @@
    "link": "https://wayupsports.com/ar",
    "code": "ARABY67",
    "title": "كود خصم يصل إلي %10",
-   "expires": "2026-12-31",
    "page": "https://yajny.com/ar-eg/store/WayUp%20sports",
    "source": "yajny"
   },
@@ -390,7 +390,7 @@
    "code": "WF23",
    "title": "عرض وفرها للكاش باك | وفر حتى 25 جنيه",
    "expires": "2027-12-31",
-   "used": 1,
+   "used": 2,
    "page": "https://yajny.com/ar-eg/store/waffarha",
    "source": "yajny"
   }
