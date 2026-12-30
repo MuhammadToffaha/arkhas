@@ -89,7 +89,7 @@ const good = L.check("Ich lerne Deutsch, weil ich hier wohne. Gestern bin ich na
 ok(good.notes.every(x => x.ok), "checker: clean text has no warnings → " + good.notes.filter(x => !x.ok).map(x => x.m).join(" | "));
 
 // ---- Meine Karten ----
-vm.runInContext(fs.readFileSync(path.join(www, "karten.js"), "utf8").replace(/^var KARTEN =/m, "this.KARTEN ="), ctx);
+vm.runInContext(fs.readFileSync(path.join(www, "karten.js"), "utf8").replace(/^var (KARTEN|KARTEN_NEU) =/gm, "this.$1 ="), ctx);
 const kIds = {}, kKeys = {};
 ctx.KARTEN.forEach(D => {
   ok(D.id && D.g && D.ar && D.de && !kIds[D.id], "deck complete and unique: " + D.id); kIds[D.id] = 1;
@@ -104,6 +104,24 @@ ctx.KARTEN.forEach(D => {
   });
 });
 ok(Object.keys(kKeys).length > 650, "650+ cards, got " + Object.keys(kKeys).length);
+
+// new words for Notizen: really new, complete, once each
+vm.runInContext(fs.readFileSync(path.join(www, "days_b1.js"), "utf8").replace(/\bDAYS\b/g, "this.DAYS"), ctx);
+vm.runInContext(fs.readFileSync(path.join(www, "top1000.js"), "utf8").replace(/^var TOP1000 =/m, "this.TOP1000 ="), ctx);
+const bare = s => s.toLowerCase().replace(/^(der|die|das) /, "").trim(), taught = {}, neu = {};
+ctx.DAYS.forEach(D => D.w.forEach(w => taught[bare(w[0])] = 1)); ctx.TOP1000.forEach(w => taught[bare(w[0])] = 1);
+ctx.KARTEN_NEU.forEach(w => {
+  ok(w.length === 3 && w.every(s => s && s.trim()) && /[\u0600-\u06ff]/.test(w[1]) && !/[\u0600-\u06ff]/.test(w[0] + w[2]), "new word shape: " + w[0]);
+  ok(!taught[bare(w[0])], "already taught in the app: " + w[0]); ok(!neu[w[0]], "twice: " + w[0]); neu[w[0]] = 1;
+});
+
+// automatic: a word in a card must be taught, be a noun/verb card, be in KARTEN_NEU, or be a known form (inflection, name). Otherwise the build stops and names it.
+const forms = {}; fs.readFileSync(path.join(__dirname, "karten_forms.txt"), "utf8").split(/\s+/).forEach(w => forms[w.toLowerCase()] = 1);
+ctx.KARTEN.forEach(D => D.c.forEach(c => { if (c[0] === "g" || c[0] === "v") neu[c[1]] = 1; }));
+const newBare = {}; Object.keys(neu).forEach(w => newBare[bare(w)] = 1);
+const missing = {}; ctx.KARTEN.forEach(D => D.c.forEach(c => (c.slice(1).join(" ").replace(/[\[\]]/g, "").match(/[A-Za-zÄÖÜäöüß]{3,}/g) || []).forEach(w => {
+  const l = w.toLowerCase(); if (!taught[l] && !newBare[l] && !forms[l]) missing[w] = 1; })));
+ok(!Object.keys(missing).length, "new words in cards — add the base form to KARTEN_NEU [German, Arabic, English], or the form to tests/karten_forms.txt: " + Object.keys(missing).join(" "));
 
 console.log((fails ? "❌ " + fails + " failed" : "✅ all passed") + " (" + n + " checks)");
 process.exit(fails ? 1 : 0);

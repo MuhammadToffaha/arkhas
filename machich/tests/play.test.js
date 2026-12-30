@@ -307,6 +307,15 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   await p.fill("#tpq", ""); await p.click(".tprow >> nth=1 >> .tpw"); ok(/Häufigkeit/.test(await p.textContent("#mbox")), "top: word detail");
   await p.evaluate(() => App.closeModal()); await p.click('button:has-text("Quiz")'); await p.click("#tqo0"); ok(await p.$("#mbox .mqo.ok"), "top: quiz");
   await p.evaluate(() => App.closeModal());
+  // new words from the flashcards arrive once; a deleted one stays deleted
+  await p.evaluate(() => { const S = App._state(); S.notes = [{ id: 5000, t: "wort", de: "Die Batterie", en: "mine", d: "2026-01-01" }]; S.nseed = {}; App._noteSeed(); App.go("notizen"); });
+  const seeded = await p.evaluate(() => [App._state().notes.length, App._newWords().length, App._state().notes.filter(x => /batterie/i.test(x.de)).length]);
+  ok(seeded[0] === seeded[1] && seeded[2] === 1, "new words in Notizen, own word not doubled: " + seeded);
+  ok((await p.textContent(".ncard .nde")) === "Die Batterie", "his own notes stay on top");
+  ok((await txt()).includes("freedom") && (await txt()).includes("حرية") && (await txt()).includes("#Karten"), "word shows Arabic and English");
+  ok(await p.evaluate(() => { const S = App._state(); S.notes = S.notes.filter(x => x.de !== "die Freiheit"); return App._noteSeed() === 0 && !S.notes.some(x => x.de === "die Freiheit"); }), "deleted word does not come back");
+  ok(await p.evaluate(() => { const S = App._state(), D = KARTEN[0].c; D.push(["g", "Testwort", "das", "كلمة", "x"]); const n = App._noteSeed(); D.pop(); return n === 1 && S.notes.some(x => x.de === "das Testwort" && x.en === "كلمة" && x.tag === "Karten"); }), "a new flashcard word lands in Notizen by itself");
+  await p.evaluate(() => { App._state().notes = []; });
   await p.evaluate(() => App.go("notizen")); ok((await txt()).includes("Meine Notizen"), "notes tab");
   await p.click(".nadd:has-text(\"Neu\")"); await p.fill("#nde", "Ich würde gern einen Termin vereinbaren."); await p.fill("#nen", "make an appointment"); await p.fill("#ntag", "Arzt"); await p.click('#mbox button:has-text("Speichern")');
   ok((await p.$$(".ncard")).length === 1 && (await txt()).includes("#Arzt"), "note saved");

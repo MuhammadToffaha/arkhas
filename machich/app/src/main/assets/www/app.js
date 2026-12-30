@@ -2137,6 +2137,29 @@ var App = (function () {
     noteFillEn().then(function () { if (tab === "notizen") notes(); });
   }
   // ---------- Notizen (own notes & sentences) ----------
+  // New words from "Meine Karten" go into Notizen once each: S.nseed remembers them, so a deleted word stays deleted.
+  // Ids below the oldest note keep his own notes on top of the list.
+  // Automatic: every noun/verb card the app does not teach elsewhere, plus KARTEN_NEU (words inside the sentences)
+  function kNewWords() {
+    var bare = function (w) { return w.toLowerCase().replace(/^(der|die|das) /, "").trim(); }, seen = {}, out = KARTEN_NEU.slice();
+    Object.keys(ALLW).forEach(function (w) { seen[bare(w)] = 1; }); TOP1000.forEach(function (w) { seen[bare(w[0])] = 1; }); KARTEN_NEU.forEach(function (w) { seen[bare(w[0])] = 1; });
+    KARTEN.forEach(function (D) { D.c.forEach(function (c) {
+      var w = c[0] === "g" ? [c[2] + " " + c[1], c[3]] : c[0] === "v" ? [c[1], c[2]] : null;
+      if (w && !seen[bare(w[0])]) { seen[bare(w[0])] = 1; out.push(w); }
+    }); });
+    return out;
+  }
+  function noteSeed() {
+    S.notes = S.notes || []; S.nseed = S.nseed || {};
+    var have = {}, id = Date.now(), n = 0; S.notes.forEach(function (x) { have[String(x.de).trim().toLowerCase()] = 1; id = Math.min(id, x.id); });
+    kNewWords().forEach(function (w) {
+      if (S.nseed[w[0]]) return; S.nseed[w[0]] = 1;
+      if (have[w[0].toLowerCase()]) return;
+      var x = { id: id - ++n, t: "wort", de: w[0], en: w[1], tag: "Karten", d: T, pin: false }; if (w[2]) x.enAuto = w[2];   // no English yet → noteFillEn translates it
+      S.notes.push(x);
+    });
+    if (n) save(); return n;
+  }
   var NF = "all", NQ = "";
   var NTYPES = { satz: ["Satz", "message-square-quote"], wort: ["Wort", "book-a"], notiz: ["Notiz", "sticky-note"] };
   function notes() {
@@ -2358,7 +2381,7 @@ var App = (function () {
   }
 
   function init() {
-    load(); head();
+    load(); noteSeed(); head();
     [].forEach.call(document.querySelectorAll("#tabs b[data-g]"), function (b) { b.innerHTML = gl(b.dataset.g); });
     var fb = document.getElementById("fab"), bt = document.getElementById("brezel"); if (fb && bt) fb.innerHTML = bt.innerHTML;
     go("home");
@@ -2368,6 +2391,7 @@ var App = (function () {
   return {
     exGo: function (w) { exGo(w); }, onHttp: onHttp, _conj: conj,
     deck: deck, deckFlip: deckFlip, deckGrade: deckGrade,
+    _noteSeed: noteSeed, _newWords: kNewWords,
     karten: karten, kStart: kStart, kMode: kMode, kFlip: kFlip, kArt: kArt, kGrade: kGrade, kSay: function () { speak(KC.F.say); }, _kc: function () { return KC; },
     test: test, stop: stop,
     gPlan: function (p) { gPlan = p; guide(); }, a2Month: function (i) { a2Month = i; a2Redraw(); }, a2Tick: a2Tick, a2Daily: a2Daily, a2Weekly: a2Weekly,
