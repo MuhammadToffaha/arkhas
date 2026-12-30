@@ -111,7 +111,9 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   // Meine Karten: every deck in every mode, right and wrong answers, spaced repetition, back button
   await p.evaluate(() => App.go("lernen")); await p.click("text=Meine Karten");
   const kDecks = await p.evaluate(() => KARTEN.map(D => [D.id, D.c.length]));
-  ok((await p.$$(".kdeck")).length === kDecks.length, "all decks listed");
+  ok(await p.$("#kgo") && !(await p.$(".kdeck")), "one mixed pile, no topic list");
+  await p.click("#kgo"); const mixN = await p.evaluate(() => [App._kc().n, new Set(App._kc().list.map(x => x.D.id)).size]);
+  ok(mixN[0] === 20 && mixN[1] === 20, "round = 20 cards from 20 different topics: " + mixN);
   for (const m of ["gap", "ar", "de"]) for (const [id] of kDecks) {
     await p.evaluate(([m, id]) => { App.kMode(m); App.kStart(id); }, [m, id]);
     ok(await p.$(".kfc") && !/undefined|\[|\]/.test(await txt()), `deck ${id} opens in mode ${m}`);
@@ -126,9 +128,10 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   ok(kk[0] === 20 && kk[2] === 1, "20 cards scheduled, 1 wrong: " + kk);
   await p.evaluate(() => App.kStart("mit"));
   await p.click(".kfc"); ok(await p.$(".fc-in.on"), "sentence card turns over"); await p.click("#fcbtn >> text=Gewusst");
-  ok(await p.evaluate(() => App.back()) && (await p.$$(".kdeck")).length === kDecks.length, "back goes to the deck list");
+  ok(await p.evaluate(() => App.back()) && await p.$("#kgo"), "back goes to the start of the cards");
   await p.evaluate(() => { const k = App._state().kk; Object.keys(k).forEach(x => k[x].due = "2000-01-01"); App.karten(); });
-  await p.click("text=fällig"); ok(await p.$(".kfc"), "due round starts");
+  await p.click("#kgo"); const mixD = await p.evaluate(() => App._kc().list.filter(x => App._state().kk[x.k]).length);
+  ok(mixD === 12, "mixed round: 12 reviews + 8 new, got " + mixD);
   await p.evaluate(() => App.go("home"));
 
   // flashcards (make cards due)

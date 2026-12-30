@@ -335,24 +335,27 @@ var App = (function () {
   function kMode(m) { S.kmode = m; save(); var y = V().scrollTop; karten(); V().scrollTop = y; }
   function karten() {
     sub = "karten"; tab = "lernen"; tabs(); stopTimer(); KC = null;
-    var due = kDue().length, all = 0, kn = 0, last = "", m = S.kmode || "gap";
+    var due = kDue().length, all = 0, kn = 0, seen = Object.keys(kS()).length, m = S.kmode || "gap";
     KARTEN.forEach(function (D) { all += D.c.length; kn += kKnown(D); });
-    var h = '<h1 class="ptitle">Meine Karten</h1><div class="psub">' + all + " Karten aus deinen eigenen Notizen</div>" +
-      '<div class="card"><div class="ar"><b>' + kn + " من " + all + ' كارت ثابت معاك</b><div class="mut sm">كل جولة 20 كارت. اللي تغلط فيه يرجعلك النهارده، واللي تعرفه يرجع بعد يوم، يومين، 4...</div></div>' + bar(kn * 100 / all) +
-      '<button class="btn' + (due ? " gold" : "") + '" ' + (due ? "" : "disabled") + ' onclick="App.kStart(\'due\')">' + ic("repeat") + "Wiederholen · " + due + ' fällig</button><button class="btn alt" onclick="App.kStart(\'mix\')">' + ic("layers") + "Gemischt · 20 Karten</button></div>" +
-      '<div class="gm" dir="rtl">' + Object.keys(KM).map(function (k) { return '<button class="' + (k === m ? "on" : "") + '" onclick="App.kMode(\'' + k + '\')">' + KM[k] + "</button>"; }).join("") + "</div>";
-    KARTEN.forEach(function (D) {
-      if (D.g !== last) { h += (last ? "</div>" : "") + '<div class="ar kgrp">' + kAr(D.g) + '</div><div class="lrows">'; last = D.g; }
-      var k = kKnown(D);
-      h += '<button class="lrow kdeck" onclick="App.kStart(\'' + D.id + '\')"><span class="ar"><b>' + kAr(D.ar) + '</b><span class="sm mut" dir="ltr">' + esc(D.de) + '</span></span><span class="kn">' + (k === D.c.length ? gl("check") : k + "/" + D.c.length) + "</span></button>";
-    });
-    set(h + "</div>");
+    set('<h1 class="ptitle">Meine Karten</h1><div class="psub">' + all + " Karten, alle Themen gemischt</div>" +
+      '<div class="card"><div class="ar"><b>' + kn + " من " + all + ' كارت ثابت معاك</b><div class="mut sm">كل جولة 20 كارت مكس من كل المواضيع. اللي تغلط فيه يرجعلك النهارده، واللي تعرفه يرجع بعد يوم، يومين، 4...</div></div>' + bar(kn * 100 / all) +
+      '<button class="btn gold" id="kgo" onclick="App.kStart(\'mix\')">' + ic("layers") + "Los geht's · 20 Karten</button></div>" +
+      '<div class="bento"><div class="card"><div class="mut sm ar">مراجعة النهارده</div><div class="big-n">' + due + '</div></div><div class="card"><div class="mut sm ar">لسه ماشفتهاش</div><div class="big-n">' + Math.max(0, all - seen) + "</div></div></div>" +
+      '<div class="ar kgrp">طريقة السؤال</div><div class="gm" dir="rtl">' + Object.keys(KM).map(function (k) { return '<button class="' + (k === m ? "on" : "") + '" onclick="App.kMode(\'' + k + '\')">' + KM[k] + "</button>"; }).join("") + "</div>");
+  }
+  // one new card from each topic in turn, topics in random order, so every round is a real mix
+  function kMixNew(neu) {
+    var by = {}, o = []; shuffle(neu).forEach(function (x) { (by[x.D.id] = by[x.D.id] || []).push(x); });
+    var ids = shuffle(Object.keys(by));
+    while (o.length < neu.length) ids.forEach(function (d) { if (by[d].length) o.push(by[d].pop()); });
+    return o;
   }
   function kStart(id) {
     var kk = kS(), pool = id === "due" ? kDue() : id === "mix" ? kAll() : kDeck(id).c.map(function (c) { var D = kDeck(id); return { k: kKey(D, c), c: c, D: D }; });
     var due = shuffle(pool.filter(function (x) { return kk[x.k] && kk[x.k].due <= T; })), neu = pool.filter(function (x) { return !kk[x.k]; }), rest = shuffle(pool.filter(function (x) { return kk[x.k] && kk[x.k].due > T; }));
-    if (id === "mix") neu = shuffle(neu);
-    var list = due.concat(neu).concat(rest).slice(0, 20);
+    if (id === "mix") neu = kMixNew(neu);
+    var d1 = id === "mix" ? due.slice(0, 12) : due, d2 = due.slice(d1.length);   // reviews first, but a mixed round always leaves room for new cards
+    var list = d1.concat(neu.slice(0, 20 - Math.min(20, d1.length)), d2, rest).slice(0, 20);
     if (!list.length) { toast("Nichts fällig ✓"); return karten(); }
     sub = "kcard"; KC = { id: id, list: shuffle(list), n: list.length, i: 0, ok: 0, again: 0 };
     kCard();
@@ -393,7 +396,7 @@ var App = (function () {
   function kEnd() {
     var id = KC.id, n = KC.n, ag = KC.again; sub = "karten"; KC = null;
     set('<div class="card flash">' + mascot("hop") + '<div class="big">' + n + ' Karten</div><div class="mut">' + (ag ? ag + "× nochmal gebraucht" : "alles beim ersten Mal gewusst!") + "</div></div>" +
-      '<button class="btn gold" onclick="App.kStart(\'' + id + '\')">' + ic("layers") + 'Nächste Runde</button><button class="btn alt" onclick="App.karten()">Alle Karten</button>');
+      '<button class="btn gold" onclick="App.kStart(\'' + id + '\')">' + ic("layers") + 'Nächste Runde</button><button class="btn alt" onclick="App.karten()">Fertig für heute</button>');
   }
 
   // ---------- Beispiele: any word or verb → 5 example sentences with pronouns + English (Tatoeba) ----------
@@ -1427,7 +1430,7 @@ var App = (function () {
       '<button class="scard k-v" onclick="App.vocab()"><span class="shd">' + tile("v") + ring(words ? 100 * kn / words : 0, "c-v") + '</span><b class="c-v">Wortschatz</b><span class="sd">Wortlisten und Wiederholung</span><span class="sn2">' + kn + " / " + words + " gelernt</span></button></div>" +
       '<div class="pcard"><div class="prow">' + tile("p") + '<span class="pt"><b class="c-p">Hörcast</b><span class="sn2">' + heard + " / " + eps.length + ' gehört</span></span><button class="pill2" onclick="App.podcast()">Start</button></div>' +
       (nx != null ? '<button class="pnext" onclick="App.episode(' + nx + ')"><span class="pimg">' + mascotMini() + '</span><span class="pt"><span class="c-p sm" style="font-weight:600">Als Nächstes</span><b>' + esc(PODCAST[nx].t.replace(/^Folge \d+ · /, "")) + '</b><span class="sm mut">' + PODCAST[nx].lv + " · " + PODCAST[nx].lines.length + ' Sätze</span></span><span class="pplay">' + gl("play") + "</span></button>" : "") + "</div>" +
-      '<div class="lrows">' + [["v", "Meine Karten", KARTEN.reduce(function (n, D) { return n + D.c.length; }, 0) + " Karteikarten · " + kDue().length + " fällig", "App.karten()"], ["r", "Wiederholen", due ? due + " Karten fällig" : "nichts fällig", "App.go('review')"], ["m", "Redemittel", "Sätze für Schreiben & Sprechen", "App.redemittel()"], ["e", "Beispiele", "5 Sätze zu jedem Wort", "App.go('beispiele')"], ["w", "Mein Leben", S.my.length + " Texte geschrieben", "App.go('leben')"], ["map", "Lernpläne & Reise", "A2 in 3 Monaten · Sprechplan · Reisekarte", "App.go('plan')"]].map(function (x) {
+      '<div class="lrows">' + [["v", "Meine Karten", KARTEN.reduce(function (n, D) { return n + D.c.length; }, 0) + " Karteikarten gemischt · " + kDue().length + " fällig", "App.karten()"], ["r", "Wiederholen", due ? due + " Karten fällig" : "nichts fällig", "App.go('review')"], ["m", "Redemittel", "Sätze für Schreiben & Sprechen", "App.redemittel()"], ["e", "Beispiele", "5 Sätze zu jedem Wort", "App.go('beispiele')"], ["w", "Mein Leben", S.my.length + " Texte geschrieben", "App.go('leben')"], ["map", "Lernpläne & Reise", "A2 in 3 Monaten · Sprechplan · Reisekarte", "App.go('plan')"]].map(function (x) {
         return '<button class="lrow" onclick="' + x[3] + '">' + tile(x[0], "sm") + "<span><b>" + x[1] + '</b><span class="sm mut">' + esc(x[2]) + "</span></span>" + gl("chevron-right") + "</button>";
       }).join("") + "</div>";
     set(h);
