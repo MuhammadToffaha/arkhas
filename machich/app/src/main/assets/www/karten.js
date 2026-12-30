@@ -635,6 +635,17 @@ var KARTEN = [
     ["s", "[Bist] du gestern nach Berlin gereist?", "سافرت برلين امبارح؟"],
     ["s", "Was [habt] ihr gestern gemacht?", "عملتوا إيه امبارح؟"],
     ["s", "Wir [haben] bei Mario Pizza gegessen.", "أكلنا بيتزا عند ماريو"],
+    ["s", "Wo [bist] du gestern gewesen?", "كنت فين امبارح؟"],
+    ["s", "Ich [bin] zu Hause geblieben.", "فضلت في البيت"],
+    ["s", "Mary [ist] Ärztin geworden.", "ماري بقت دكتورة"],
+    ["s", "Ahmed [hat] ein Jahr in München gearbeitet.", "أحمد اشتغل سنة في ميونخ"],
+    ["s", "Wer [hat] gestern Deutsch gelernt?", "مين ذاكر ألماني امبارح؟"],
+    ["s", "Wir [haben] vorgestern den Arzt besucht.", "زرنا الدكتور أول امبارح"],
+    ["s", "Hany [hat] Tennis gespielt.", "هاني لعب تنس"],
+    ["s", "Wir [sind] bei Peter geblieben.", "قعدنا عند بيتر"],
+    ["s", "Mona [ist] schnell eingeschlafen.", "منى نعست بسرعة"],
+    ["s", "Das Eis [ist] schnell geschmolzen.", "الآيس كريم ساح بسرعة"],
+    ["s", "Leider [sind] meine Großeltern gestorben.", "للأسف جدي وجدتي ماتوا"],
     ["s", "Er hat mir [geholfen].", "ساعدني"],
     ["s", "Der Film hat mir [gefallen].", "الفيلم عجبني"] ] },
   { id: "untrennbar", g: "الأفعال", ar: "أفعال مابتنفصلش", de: "be-, ge-, er-, ver-, ent- ...", c: [
@@ -1130,5 +1141,7 @@ var KARTEN_NEU = [
   ["begegnen", "يقابل صدفة", "to run into (someone)"],
   ["das Schiff", "المركب", "ship"],
   ["der Bleistift", "القلم الرصاص", "pencil"],
-  ["die Stadtmitte", "وسط البلد", "city centre"]
+  ["die Stadtmitte", "وسط البلد", "city centre"],
+  ["das Eis", "الآيس كريم / التلج", "ice cream / ice"],
+  ["die Großeltern", "الجد والجدة", "grandparents"]
 ];

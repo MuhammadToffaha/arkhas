@@ -13,7 +13,7 @@ Busuu-style study app for the **Goethe-Zertifikat A2**. Offline, no ads, no acco
 - 📖 **Mein Buch** — every text saved: your own German book. Plus 💭 free topic any time.
 
 ## 🃏 Meine Karten — your own flashcards
-- **34 decks, 990 cards** from Muhammad's own German notes: der/die/das, cases, separable and inseparable verbs, participles, modals, imperative, prepositions, clock, daily life, work German (`karten.js`)
+- **34 decks, 1001 cards** from Muhammad's own German notes: der/die/das, cases, separable and inseparable verbs, participles, modals, imperative, prepositions, clock, daily life, work German (`karten.js`)
 - 3 directions: fill the gap · Arabic → German · German → Arabic. Article cards use der / die / das buttons
 - German voice on every card, mixed rounds of 20 from all topics (up to 12 reviews, the rest new), own spaced repetition (`S.kk`), XP
 - New words from the cards (not in the course or Top 1000) land by themselves in **Notizen** as `#Karten`, once each. Noun and verb cards: automatic. Words inside sentences: `KARTEN_NEU`; the test stops the build if one is missing
