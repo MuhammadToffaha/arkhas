@@ -876,7 +876,7 @@ var App = (function () {
       telc: { A1: "Start Deutsch 1 – gleiches Format wie Goethe A1", A2: "Lesen 30′ · Hören 30′ · Schreiben 30′ · Sprechen 15′", B1: "Leseverstehen + Sprachbausteine 90′ · Hören 30′ · Schreiben 30′ · Sprechen 15′ · Bestanden = 60 %" }[lvl()], oesd: { A1: "Lesen 30′ · Hören 20′ · Schreiben 20′ · Sprechen 15′", A2: "Lesen 30′ · Hören 30′ · Schreiben 30′ · Sprechen 15′", B1: "ÖSD B1 – gleiches Format wie Goethe B1 (jedes Modul ≥ 60 %)" }[lvl()], dtz: "Hören 25′ · Lesen 45′ · Schreiben 30′ · Sprechen 16′ · Ergebnis A2 oder B1" };
     var h = '<h3 class="zh">' + ic("trophy") + "Modelltests " + (org() === "goethe" ? lvl() : ORGS[org()][0]) + '</h3><div class="mut sm" style="margin:0 4px 8px">' + LVINFO[org() === "goethe" ? lvl() : org()] + E("Timed simulations in the real Goethe format. English after you hand in.") + "</div>";
     [lvl()].forEach(function (lv) {
-      curMocks().forEach(function (M) {
+      curMocks().filter(function (M) { return !M.sim; }).forEach(function (M) {
         var rs = S.exam.filter(function (e) { return (e.id || "a2-1") === M.id && e.total != null; }), best = rs.length ? Math.max.apply(null, rs.map(function (e) { return e.total; })) : null;
         h += '<div class="card"><div class="row"><b>' + esc(M.name) + '</b><span class="tag" style="flex:none">' + (best == null ? "neu" : (best >= 60 ? "<i data-ic=circle-check></i>" : "<i data-ic=triangle-alert></i>") + best + "/100") + '</span></div><button class="btn gold" onclick="App.examStart(\'' + M.id + '\',\'all\')"><i data-ic=rocket></i>Komplett starten</button><div class="row">' +
           M.order.map(function (m) { return '<button class="btn alt" style="padding:10px 0;font-size:18px" onclick="App.examStart(\'' + M.id + "','" + m + '\')">' + { lesen: "<i data-ic=book-open></i>", hoeren: "<i data-ic=headphones></i>", schreiben: "<i data-ic=pencil></i>", sprechen: "<i data-ic=speech></i>" }[m] + "</button>"; }).join("") + "</div></div>";
@@ -889,6 +889,25 @@ var App = (function () {
     }
     h += '<div class="card"><h3>Tipps</h3><div class="mut sm">• Lesen: questions first, then scan.<br>• Hören: „nicht …, sondern …“ → answer after sondern.<br>• Schreiben: cover EVERY point.<br>• Sprechen: ask back „Und Sie?“, never freeze.</div></div>';
     return h;
+  }
+  // 🎯 Goethe A1 Prüfungssimulation: whole exam in one go, official order + timing
+  function simHtml2() {
+    var sims = MOCK_LIST.filter(function (M) { return M.sim && M.org === "goethe" && M.lv === "A1"; });
+    if (!sims.length) return "";
+    return '<h3 class="zh">' + ic("target") + 'Prüfungssimulation Goethe A1</h3><div class="mut sm" style="margin:0 4px 8px">Wie am Prüfungstag: Hören → Lesen → Schreiben → Sprechen, mit Zeit. 60 / 100 = bestanden.</div>' +
+      sims.map(function (M) {
+        var rs = S.exam.filter(function (e) { return e.id === M.id && e.total != null; }), best = rs.length ? Math.max.apply(null, rs.map(function (e) { return e.total; })) : null;
+        return '<button class="card simc" onclick="App.simIntro(\'' + M.id + '\')"><span class="simn">' + M.id.split("-")[1] + '</span><span class="simt"><b>' + esc(M.name.replace("Goethe A1 · ", "")) + '</b><span class="mut sm">' + esc(M.topic || "") + " · 80 Min.</span></span>" +
+          (best == null ? '<span class="tag" style="flex:none">neu</span>' : '<span class="tag ' + (best >= 60 ? "ok" : "") + '" style="flex:none">' + best + "/100</span>") + "</button>";
+      }).join("");
+  }
+  function simIntro(id) {
+    var M = MOCK_LIST.filter(function (x) { return x.id === id; })[0]; if (!M) return;
+    openModal('<div class="shead"><h3>' + ic("target") + esc(M.name) + '</h3><button class="ib2" onclick="App.closeModal()">' + ic("x") + '</button></div>' +
+      '<div class="simrules"><div><b>🎧 Hören</b><span>20 Min. · 3 Teile · 15 Aufgaben · Teil 2 nur einmal hören</span></div><div><b>📖 Lesen</b><span>25 Min. · 3 Teile · 15 Aufgaben</span></div>' +
+      '<div><b>✍️ Schreiben</b><span>20 Min. · Formular + kurze Mitteilung (ca. 30 Wörter)</span></div><div><b>🗣️ Sprechen</b><span>15 Min. · Vorstellen · Fragen · Bitten</span></div></div>' +
+      '<div class="mut sm" style="margin:10px 0">Wie in der echten Prüfung: kein Wörterbuch, keine Übersetzung. Thema: ' + esc(M.topic || "") + ".</div>" +
+      '<button class="btn" onclick="App.closeModal();App.examStart(\'' + id + '\',\'all\')">' + ic("play") + "Simulation starten</button>");
   }
   function examStart(id, which) {
     if (which == null) { which = id; id = "a2-1"; }
@@ -1071,6 +1090,7 @@ var App = (function () {
     h += '<div class="mut sm" style="margin:4px 4px 0">' + (c == null ? "Mach ein Training oder einen Modelltest, dann schätzt die App deine Bestehenschance." : "Geschätzt aus Training, Modelltests und deiner Reise. Ab 60 % bestehst du.") + E(c == null ? "Do one practice set or mock test to get your chance of passing." : "Estimated from practice, mock tests and your journey. 60% = pass.") + "</div>";
 
 
+    if (org() === "goethe" && lvl() === "A1") h += simHtml2();
     h += mocksHtml();
     set(h);
   }
@@ -2404,6 +2424,7 @@ var App = (function () {
     top: top, tpFind: tpFind, tpBlock: tpBlock, tpFilter: tpFilter, tpToggle: tpToggle, tpOpen: tpOpen, tpCards: tpCards, tpFlip: tpFlip, tpGrade: tpGrade, tpQuiz: tpQuiz, tpPick: tpPick, tpNext: tpNext,
     notePhoto: notePhoto, phGo: phGo, phMode: phMode, phToggle: phToggle, phEdit: phEdit, phEditW: phEditW, phUse: phUse, phOrig: phOrig, _fixWord: function (w) { return suggestWord(w); }, phTag: phTag, phSave: phSave, onPhotoText: function (j) { window.__onPhotoText(j); },
     notes: notes, noteEdit: noteEdit, noteType: noteType, noteSave: noteSave, notePin: notePin, noteDel: noteDel, noteDelOk: noteDelOk, noteCheck: noteCheck, noteFix: noteFix, noteFind: noteFind, noteFilter: noteFilter, noteExport: noteExport, noteQuiz: noteQuiz, nqPick: nqPick, noteNext: noteNext, noteAutoEn: noteAutoEn, noteFromWord: noteFromWord,
+    simIntro: simIntro,
     setLvl: setLvl, setOrg: setOrg, wordDetail: wordDetail, _verbInfo: verbInfo, analysis: analysis, games: games, artRound: artRound, verbRound: verbRound, sentRound: sentRound, srTake: srTake, srBack: srBack, srCheck: srCheck, srNext: srNext, mqPick: mqPick, mqNext: mqNext, mqExit: mqExit, qdPick: qdPick, qdCheck: qdCheck, qSheet: qSheet, trForm: trForm, exForm: exForm, simStart: simStart, simAnswer: simAnswer, simSkip: simSkip, _smart: smartCheck, trCard: trCard, trCardsDone: trCardsDone, lvPick: lvPick, pickLv: pickLv, stageGo: stageGo, swFlip: swFlip, swMove: swMove, swDetail: swDetail, swTest: swTest, help: help, helpLook: helpLook, podcast: podcast, episode: episode, epCheck: epCheck, trainMenu: trainMenu, tapWord: tapWord, lernen: lernen, vocab: vocab, vcGrade: vcGrade, grammar: grammar, gram: gram, gramCheck: gramCheck, profil: profil,
     qotd: qotd, wquiz: wquiz, wqPick: wqPick, wqNext: wqNext, wordle: wordle, wKey: wKey, train: train, trPick: trPick, trHint: trHint, trPlay: trPlay, trCheck: trCheck, trIns: trIns, trWrite: trWrite, trSpeak: trSpeak, redemittel: redemittel, _autoFix: autoFix, _chance: chance, _wAns: wAns,
     init: init, go: go, back: back, lesson: lesson, next: nextStep, write: write, freeWrite: freeWrite,

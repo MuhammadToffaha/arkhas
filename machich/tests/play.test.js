@@ -164,9 +164,15 @@ let failed = 0; const ok = (c, m) => { if (!c) { failed++; console.log("❌", m)
   // all 10 mock exams (5×A1 + 5×A2), everything right
   await p.evaluate(() => App.go("exam"));
   for (const lv of ["A1", "A2", "B1"]) { await p.evaluate((v) => App.setLvl(v), lv); ok((await txt()).includes(lv + " · Modelltest " + 5), lv + " mocks listed"); }
+  await p.evaluate(() => { App.setLvl("A1"); App.setOrg("goethe"); });
+  ok((await txt()).includes("Prüfungssimulation Goethe A1") && (await p.$$(".simc")).length === 5, "A1: 5 exam simulations listed");
+  ok(!(await txt()).includes("Goethe A1 · Prüfungssimulation"), "simulations not mixed into Modelltests");
+  await p.click(".simc >> nth=0"); ok((await p.textContent("#mbox")).includes("Teil 2 nur einmal hören"), "simulation intro with exam rules");
+  await p.click('#mbox .btn:has-text("Simulation starten")'); ok(await p.evaluate(() => App._cur().id === "a1s-1"), "simulation starts the whole exam");
+  await p.evaluate(() => App.go("exam"));
   await p.evaluate(() => App.setLvl("A2"));
   const ids = await p.evaluate(() => MOCK_LIST.map(M => M.id));
-  ok(ids.length === 50, "50 mocks (Goethe, telc, ÖSD, DTZ)");
+  ok(ids.length === 55, "55 mocks (Goethe, telc, ÖSD, DTZ + 5 A1 simulations)");
   for (const id of ids) {
     process.stderr.write("MOCK " + id + "\n"); await p.evaluate(i => App.examStart(i, "all"), id);
     const M = await p.evaluate(() => App._cur()), E = M.ex;
