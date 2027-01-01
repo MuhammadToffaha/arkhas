@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T11:15:39Z",
+ "updated": "2027-01-01T11:25:07Z",
  "country": "eg",
  "sources": [
   "yajny.com/ar-eg"
@@ -14,6 +14,16 @@
    "expires": "2027-12-31",
    "used": 16,
    "page": "https://yajny.com/ar-eg/store/amazon",
+   "source": "yajny"
+  },
+  {
+   "store": "أيرالو العالمية",
+   "logo": "https://yajny.nyc3.digitaloceanspaces.com/public/airalo-global-website-english-logo-8576b69a-3dd3-4d49-a162-88bee813834f.webp",
+   "link": "https://www.airalo.com/ar",
+   "code": "YJ10",
+   "title": "كود خصم يصل إلي %15",
+   "expires": "2027-12-31",
+   "page": "https://yajny.com/ar-eg/coupons",
    "source": "yajny"
   },
   {
@@ -74,10 +84,10 @@
    "link": "https://yajny.com/ar-eg/store/jumia-egypt",
    "code": "AYJNN6",
    "title": "استخدم كود خصم جوميا ووفّر عند التسوق أونلاين",
+   "expires": "2027-12-31",
    "used": 1,
    "page": "https://yajny.com/ar-eg/store/jumia-egypt",
-   "source": "yajny",
-   "expires": "2027-12-31"
+   "source": "yajny"
   },
   {
    "store": "ديفاكتو مصر",
@@ -86,8 +96,7 @@
    "code": "DEFA30",
    "title": "كوبون ديفاكتو مصر اون لاين (DEFA20) مع عروض تصل إلى 10% خصم",
    "expires": "2027-06-01",
-   "used": 4,
-   "page": "https://yajny.com/ar-eg/store/defacto",
+   "page": "https://yajny.com/ar-eg/coupons",
    "source": "yajny"
   },
   {
@@ -97,8 +106,7 @@
    "code": "YJ2",
    "title": "خصم %10",
    "expires": "2027-12-31",
-   "used": 1,
-   "page": "https://yajny.com/ar-eg/store/Decathlon",
+   "page": "https://yajny.com/ar-eg/coupons",
    "source": "yajny"
   },
   {
@@ -120,16 +128,6 @@
    "expires": "2027-12-31",
    "used": 1,
    "page": "https://yajny.com/ar-eg/store/rayashop",
-   "source": "yajny"
-  },
-  {
-   "store": "راية شوب",
-   "logo": "https://yajny.nyc3.digitaloceanspaces.com/public/store/raya-shop-492d9886-7070-4516-8c6e-c58e6c480999.png",
-   "link": "https://www.rayashop.com/ar",
-   "code": "YJ1",
-   "title": "كوبون لخصم %10 على جميع الطلبات حتى 200جنية",
-   "expires": "2026-12-31",
-   "page": "https://yajny.com/ar-eg/coupons",
    "source": "yajny"
   },
   {
@@ -265,15 +263,6 @@
    "source": "yajny"
   },
   {
-   "store": "كيزيك",
-   "logo": "https://yajny.nyc3.digitaloceanspaces.com/public/download-2026-11-23t121226055-f767663a-85dd-4607-a3fc-3f25d6f794e2.png",
-   "link": "https://kizik.com/en-ae",
-   "code": "AA102",
-   "title": "خصم 20% على أحذية Kizik",
-   "page": "https://yajny.com/ar-eg/coupons",
-   "source": "yajny"
-  },
-  {
    "store": "ماجستيك فارما",
    "logo": "https://yajny.nyc3.digitaloceanspaces.com/public/download-73-378780b0-7e2b-4253-8631-4aca43d36465.png",
    "link": "https://e-majestic.com/ar",
@@ -335,42 +324,14 @@
    "source": "yajny"
   },
   {
-   "store": "ماي بروتين",
-   "logo": "https://yajny.nyc3.digitaloceanspaces.com/public/myprotien-uea-website-english-logo-0d45bd2c-1965-4727-8fc8-ee1d38c63f23.webp",
-   "link": "https://www.myprotein.com/",
-   "code": "AA40",
-   "title": "خصم 12% على جميع المنتجات",
-   "page": "https://yajny.com/ar-eg/coupons",
-   "source": "yajny"
-  },
-  {
    "store": "نون مصر",
    "logo": "https://yajny.nyc3.digitaloceanspaces.com/public/store/noon-53b95f5d-5591-43eb-a3cf-ac40abdca61c.png",
    "link": "https://www.noon.com/egypt-ar/",
    "code": "B49",
    "title": "استخدم كود خصم نون ووفّر عند التسوق أونلاين",
    "expires": "2027-12-31",
-   "used": 2,
+   "used": 3,
    "page": "https://yajny.com/ar-eg/store/noon-egypt",
-   "source": "yajny"
-  },
-  {
-   "store": "نون مصر",
-   "logo": "https://yajny.nyc3.digitaloceanspaces.com/public/store/noon-53b95f5d-5591-43eb-a3cf-ac40abdca61c.png",
-   "link": "https://www.noon.com/egypt-ar/",
-   "code": "B65",
-   "title": "كود خصم يصل إلى %10",
-   "expires": "2026-12-31",
-   "page": "https://yajny.com/ar-eg/coupons",
-   "source": "yajny"
-  },
-  {
-   "store": "واي اب سبورت",
-   "logo": "https://yajny.nyc3.digitaloceanspaces.com/public/wayup-sports-eg-website-english-logo-00f540cd-e77b-4082-ac8c-64c5ac7ffdc0.webp",
-   "link": "https://wayupsports.com/ar",
-   "code": "ARABY67",
-   "title": "كود خصم يصل إلي %10",
-   "page": "https://yajny.com/ar-eg/store/WayUp%20sports",
    "source": "yajny"
   },
   {
@@ -390,7 +351,7 @@
    "code": "WF23",
    "title": "عرض وفرها للكاش باك | وفر حتى 25 جنيه",
    "expires": "2027-12-31",
-   "used": 3,
+   "used": 4,
    "page": "https://yajny.com/ar-eg/store/waffarha",
    "source": "yajny"
   }
