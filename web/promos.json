@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T11:25:07Z",
+ "updated": "2027-01-02T10:35:55Z",
  "country": "eg",
  "sources": [
   "yajny.com/ar-eg"
@@ -237,7 +237,7 @@
    "code": "CSAA",
    "title": "وفّر مع كوبون كارفور في مصر",
    "expires": "2027-12-31",
-   "used": 21,
+   "used": 23,
    "page": "https://yajny.com/ar-eg/store/carrefour-egypt",
    "source": "yajny"
   },
@@ -351,7 +351,7 @@
    "code": "WF23",
    "title": "عرض وفرها للكاش باك | وفر حتى 25 جنيه",
    "expires": "2027-12-31",
-   "used": 4,
+   "used": 5,
    "page": "https://yajny.com/ar-eg/store/waffarha",
    "source": "yajny"
   }
